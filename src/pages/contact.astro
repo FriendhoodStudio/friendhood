@@ -156,14 +156,23 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
   .contact-gap {
     height: 26px;
   }
+  /* The top edge is scalloped: a row of half-circles (radius --scallop)
+     masked onto the card, with the solid body starting at their centres.
+     `round` fits a whole number of scallops across any width. */
   .contact-card {
-    padding: 22px 18px 22px;
-    border-radius: var(--radius-card);
+    --scallop: 9px;
+    padding: calc(22px + var(--scallop)) 18px 22px;
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
     background-color: rgb(41 40 45 / 0.55);
+    mask:
+      radial-gradient(circle var(--scallop) at 50% var(--scallop), #000 calc(100% - 0.5px), #0000 100%)
+        0 0 / calc(var(--scallop) * 2) calc(var(--scallop) * 2) round no-repeat,
+      linear-gradient(#000 0 0) 0 var(--scallop) / 100% 100% no-repeat;
   }
   @media (min-width: 768px) {
     .contact-card {
-      padding: 30px 40px 40px;
+      --scallop: 12px;
+      padding: calc(30px + var(--scallop)) 40px 40px;
     }
   }
   /* On arrival the card rises up into place, its contents following just
