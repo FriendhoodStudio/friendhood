@@ -32,7 +32,7 @@ const others = services.filter((s) => s.slug !== service.slug);
     <header class="flex w-full flex-col gap-vertical-l" data-reveal-group="service-header">
       <div class="reveal-item flex w-full flex-wrap items-start gap-gutter">
         <p class="w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">
-          Service {pad(index + 1)} / {pad(services.length)}
+          {pad(index + 1)}
         </p>
         <div class="flex min-w-0 flex-1 flex-col gap-[18px]">
           <h1 class="font-display text-h1 text-front">{service.name}</h1>
