@@ -1038,7 +1038,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
   {
     const stage = document.querySelector<HTMLElement>('[data-hero-section]');
     const headline = document.querySelector<HTMLElement>('.hero-headline-shadow');
-    const pieces = Array.from(document.querySelectorAll<HTMLElement>('.hero-split'));
     const popupLayer = document.querySelector<HTMLElement>('[data-hero-popups]');
     const tagline = document.querySelector<HTMLElement>('[data-hero-tagline]');
     const reel = document.querySelector<HTMLElement>('[data-hero-media]');
@@ -1138,44 +1137,16 @@ const afterParts = headlineAfter.split(/(\s+)/);
     const mix = (t: number) =>
       `rgb(${Math.round(dark.r + (light.r - dark.r) * t)}, ${Math.round(dark.g + (light.g - dark.g) * t)}, ${Math.round(dark.b + (light.b - dark.b) * t)})`;
 
-    // How far the headline's lines travel up/down over the transition, as a
-    // share of the screen's height — enough to carry them off screen.
-    const LINE_TRAVEL = 0.75;
-    // Stage timeline (shares of its scroll): the headline has parted and
-    // gone by HEADLINE_GONE_AT; the reel zooms up out of the dark into a
-    // soft backdrop from REEL_FROM to REEL_TO, and the statement comes up
-    // over it from STATEMENT_ARRIVES_AT, in focus by STATEMENT_LANDED_AT.
-    // (There used to be a stop on the landed reel in between; people got
-    // stuck there, so the statement now comes straight after the headline
-    // and the reel is played from it.)
-    const HEADLINE_GONE_AT = 0.45;
-    const REEL_FROM = 0.2;
-    const REEL_TO = 0.9;
-    const STATEMENT_ARRIVES_AT = 0.42;
-    const STATEMENT_LANDED_AT = 0.92;
     // The reel behind the statement: how strongly it shows, how far it's
     // zoomed and how soft it is.
     const REEL_BACKDROP_OPACITY = 0.45;
     const REEL_BACKDROP_SCALE = 1.4;
     const REEL_BACKDROP_BLUR = 18;
-    // How far through the hand-over (as a share of it) the statement and
+    // How far through the hand-over (as a share of it) the headline and
     // video have fully faded.
     const HANDOVER_FADE_BY = 0.6;
-    // How much the headline grows as it passes the viewer.
-    const LINE_GROW = 1.6;
-    // On phones the lines travel less far and grow much less — the narrow
-    // screen fills up fast, and a full-strength split sprawled. The middle
-    // line grows faster than the outer ones (and inner lines faster than
-    // outer, given more), so it reads as nearest the viewer.
-    const PHONE_LINE_TRAVEL = 0.3;
-    const PHONE_LINE_GROW = 0.35;
-    const PHONE_MIDDLE_GROW = 0.9;
     // How many steps the headline's colour takes from dark to light.
     const COLOUR_STEPS = 12;
-    // Line index of each headline word, for the split (see updateStage).
-    let pieceLines: number[] = [];
-    const easeIn = (t: number) => t * t;
-    const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 
     function updateStage() {
       if (!stage) return;
@@ -1286,7 +1257,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
         drawLogo(logoAt);
       });
 
-      // Resting points: the headline, the statement in focus, and the
+      // Resting points: the big logo, the headline on the showreel, and the
       // services section arrived at
       // the top of the screen. Scrolling stays yours — the page moves 1:1
       // with the wheel or finger, nothing holds it — the points only help
@@ -1300,7 +1271,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
       // Off with reduced motion. (CSS scroll snapping was tried first:
       // "proximity" only catches stops near a point, and "mandatory" would
       // hold the whole page.)
-      const REST_POINTS = [0, 0.975];
       const SETTLE_NUDGE_PX = 80;
       // On touch, a swipe that moves the page this far (or a quick flick)
       // goes on to the next stop that way, however short it was: a short

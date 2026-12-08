@@ -11,7 +11,7 @@ const looped = [...logos, ...logos];
 
 {logos.length > 0 && (
   <section class="reveal-item overflow-hidden pb-vertical-xl" data-logo-carousel>
-    {/* Eager, not lazy — same class of bug as ServicesCarousel.astro
+    {/* Eager, not lazy — same class of bug as the old services carousel
         (flagged by a DevTools lazy-loading audit for this component
         specifically): this marquee runs a continuous 40s loop the moment
         it's revealed, so every logo is seen within seconds regardless of
