@@ -83,8 +83,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
    * overshoots slightly before settling, which is what makes it read as a
    * physical flick rather than a fade.
    */
-  /* The logo in the middle (just the white wordmark, no glass behind it)
-     and Menu's glass bar on the right, laid out like a glass bar and a
+  /* The logo (just the white wordmark, no glass behind it) and Menu's
+     glass bar on the right, laid out like a glass bar and a
      touch smaller than their natural size, which the press tilt below works
      from. */
   .nav-pill {
@@ -126,15 +126,27 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .nav-logo {
     padding-inline: 14px;
   }
-  /* The same letter height as before the ® came off (the file's box is
-     now just the letters). */
+  /* Bigger now it's just the wordmark, with no glass behind it. */
   .nav-logo-img {
-    height: 43%;
+    height: 56%;
   }
-  /* Smaller on phones, so the centred logo keeps clear of Menu. */
+  /* Below desktop the logo sits on the left, lined up with the page
+     margin, and Menu on the right. */
+  @media (max-width: 1199px) {
+    .nav-row {
+      justify-content: flex-start;
+    }
+    .nav-pill {
+      transform-origin: left center;
+      padding-left: 0;
+    }
+    .nav-logo {
+      padding-left: 0;
+    }
+  }
   @media (max-width: 767px) {
     .nav-logo-img {
-      height: 33%;
+      height: 46%;
     }
   }
 
