@@ -48,7 +48,11 @@ const beforeParts = headlineBefore.split(/(\s+)/);
 const afterParts = headlineAfter.split(/(\s+)/);
 // The wordmark's letters, left to right, so the big logo can bring them in
 // one at a time on load.
-const logoViewBox = logoSvg.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 240.6 22.5';
+// The O's are round, so they dip a touch below the file's box (0.45 units);
+// the box is stretched down to take them in, or the bottom edge would
+// shave them flat.
+const [vbX, vbY, vbW, vbH] = (logoSvg.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 240.6 22.5').split(/\s+/).map(Number);
+const logoViewBox = `${vbX} ${vbY} ${vbW} ${vbH + 0.45}`;
 const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
 const [, , logoW, logoH] = logoViewBox.split(/\s+/).map(Number);
 const logoAspect = `${logoW} / ${logoH}`;
@@ -745,14 +749,14 @@ const logoAspect = `${logoW} / ${logoH}`;
     z-index: 10;
   }
 
-  /* The big wordmark: edge to edge, sat on the bottom edge with its feet
-     just cut off. */
+  /* The big wordmark: edge to edge, sat right on the bottom edge (whole —
+     sinking it below the edge cut the round O's off). */
   .hero-biglogo {
     left: 0;
     width: 100%;
     max-width: none;
     height: auto;
-    bottom: calc(100vw * -0.009);
+    bottom: 0;
     will-change: transform, opacity;
     /* Pure white (the file's letters are the off-white front colour). */
     filter: brightness(0) invert(1);
@@ -781,7 +785,7 @@ const logoAspect = `${logoW} / ${logoH}`;
   .hero-marquee {
     display: none;
     height: 20dvh;
-    bottom: calc(20dvh * -0.06);
+    bottom: 0;
     will-change: opacity, translate;
   }
   .hero-marquee-img {
@@ -808,12 +812,25 @@ const logoAspect = `${logoW} / ${logoH}`;
       animation: none;
     }
   }
-  @media (hover: none) and (orientation: portrait) {
+  /* Phones upright, and tablets either way up (a tablet's screen is tall
+     enough that the edge-to-edge wordmark felt oversized), get the looping
+     line instead. Keep in step with marqueeMode in the script. */
+  @media (hover: none) and (orientation: portrait), (hover: none) and (min-width: 700px) and (min-height: 600px) {
     .hero-biglogo {
       display: none;
     }
     .hero-marquee {
       display: block;
+    }
+  }
+  /* Smaller on tablets. */
+  @media (hover: none) and (min-width: 700px) and (min-height: 600px) {
+    .hero-marquee,
+    .hero-marquee-img {
+      height: 8dvh;
+    }
+    .hero-marquee-track {
+      padding-right: 3dvh;
     }
   }
   /* Before the stage script has run, the headline waits for the logo to go. */
@@ -1073,9 +1090,11 @@ const logoAspect = `${logoW} / ${logoH}`;
     const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
     // Draws the logo at t (0: big along the bottom, 1: in the nav).
     const marquees = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-marquee]'));
-    const marqueeMode = window.matchMedia('(hover: none) and (orientation: portrait)');
+    const marqueeMode = window.matchMedia(
+      '(hover: none) and (orientation: portrait), (hover: none) and (min-width: 700px) and (min-height: 600px)',
+    );
     function drawLogo(t: number) {
-      // Upright on a phone or tablet: the looping line fades and drops
+      // Upright on a phone, or on a tablet: the looping line fades and drops
       // away, and the nav's logo fades in.
       if (marqueeMode.matches && navLogo) {
         const solid = clamp(t / 0.12, 0, 1);
