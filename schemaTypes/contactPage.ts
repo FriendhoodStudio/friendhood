@@ -26,22 +26,20 @@ export default defineType({
   title: 'Contact Page',
   type: 'document',
   fieldsets: [
-    { name: 'step1', title: 'Step 1: about you' },
-    { name: 'project', title: 'Step 2: the project' },
-    { name: 'step3', title: 'Step 3: anything else' },
-    { name: 'buttons', title: 'Buttons', options: { collapsible: true, collapsed: true } },
+    { name: 'intro', title: 'Heading' },
+    { name: 'step1', title: 'About you' },
+    { name: 'project', title: 'The project' },
+    { name: 'step3', title: 'Message and sending' },
     { name: 'thanks', title: 'After sending' },
   ],
   fields: [
-    str('step1Kicker', 'Small heading', 'step1'),
-    str('step1Title', 'Heading', 'step1'),
+    str('kicker', 'Small heading', 'intro'),
+    str('title', 'Heading', 'intro'),
     str('firstNameLabel', 'First name label', 'step1'),
     str('lastNameLabel', 'Last name label', 'step1'),
     str('emailLabel', 'Email label', 'step1'),
     str('companyLabel', 'Company label', 'step1'),
 
-    str('step2Kicker', 'Small heading', 'project'),
-    str('step2Title', 'Heading', 'project'),
     str('servicesLabel', 'Services question', 'project'),
     options('services', 'Services'),
     str('budgetLabel', 'Budget question', 'project'),
@@ -49,8 +47,6 @@ export default defineType({
     str('timelineLabel', 'Timeline question', 'project'),
     options('timelines', 'Timelines'),
 
-    str('step3Kicker', 'Small heading', 'step3'),
-    str('step3Title', 'Heading', 'step3'),
     str('messageLabel', 'Message label', 'step3'),
     defineField({
       name: 'consentText',
@@ -62,8 +58,7 @@ export default defineType({
       initialValue: CONTACT_DEFAULTS.consentText,
     }),
 
-    str('nextLabel', 'Next button', 'buttons'),
-    str('sendLabel', 'Send button', 'buttons'),
+    str('sendLabel', 'Send button', 'step3'),
 
     str('thanksKicker', 'Small heading', 'thanks'),
     str('thanksTitle', 'Heading', 'thanks'),

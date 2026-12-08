@@ -1,6 +1,5 @@
 ---
-/* Start a project: the enquiry form, as one compact card in three short
-   steps. Sends to /api/enquiry, which emails hello@ (and Notion / Slack once
+/* Start a project: the enquiry form, all in one card. Sends to /api/enquiry, which emails hello@ (and Notion / Slack once
    they're set up). Everything is required except the message. The words
    come from Studio (Contact Page), falling back to src/lib/contactCopy.ts. */
 import Layout from '../layouts/Layout.astro';
@@ -25,12 +24,6 @@ const SERVICES = copy.services;
 const BUDGETS = copy.budgets;
 const TIMELINES = copy.timelines;
 
-const STEPS = [
-  { kicker: copy.step1Kicker, title: copy.step1Title },
-  { kicker: copy.step2Kicker, title: copy.step2Title },
-  { kicker: copy.step3Kicker, title: copy.step3Title },
-];
-
 // A phrase in the copy becomes a link (e.g. "privacy policy"), if it's there.
 const linkify = (text: string, phrase: string, href: string) => {
   const at = text.toLowerCase().indexOf(phrase);
@@ -43,107 +36,90 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
 ---
 
 <Layout title="Start a project | Friendhood" description="Tell us about your project and we'll be in touch.">
-  <div class="contact-page flex items-center justify-center px-[var(--page-margin)]">
+  <div class="contact-page flex justify-center px-[var(--page-margin)]">
     <div class="contact-card w-full max-w-[600px]" data-contact-card>
-      <form class="flex flex-col" data-contact-form data-next={copy.nextLabel} data-send={copy.sendLabel} novalidate>
-        <div class="contact-top">
-          <button type="button" class="contact-back" data-contact-back aria-label="Back" hidden>
-            <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-              <path d="M21 7H1M7 1 1 7l6 6" stroke="currentColor" stroke-width="1.5" />
-            </svg>
-          </button>
-          <p class="contact-count" aria-live="polite"><span data-contact-count>1</span>/{STEPS.length}</p>
+      <form class="flex flex-col" data-contact-form novalidate>
+        <p class="font-tag text-detail text-grey-300">{copy.kicker}</p>
+        <h1 class="contact-title font-display text-h3 text-front">{copy.title}</h1>
+
+        <div class="contact-fields">
+          <div class="grid grid-cols-1 gap-x-[20px] md:grid-cols-2">
+            <label class="contact-field">
+              <input name="firstName" type="text" autocomplete="given-name" placeholder=" " required />
+              <span class="contact-ph">{copy.firstNameLabel}*</span>
+              <span class="contact-err">{copy.firstNameLabel} is required</span>
+            </label>
+            <label class="contact-field">
+              <input name="lastName" type="text" autocomplete="family-name" placeholder=" " required />
+              <span class="contact-ph">{copy.lastNameLabel}*</span>
+              <span class="contact-err">{copy.lastNameLabel} is required</span>
+            </label>
+          </div>
+          <label class="contact-field">
+            <input name="email" type="email" autocomplete="email" placeholder=" " required />
+            <span class="contact-ph">{copy.emailLabel}*</span>
+            <span class="contact-err">Please enter a valid email address</span>
+          </label>
+          <label class="contact-field">
+            <input name="company" type="text" autocomplete="organization" placeholder=" " required />
+            <span class="contact-ph">{copy.companyLabel}*</span>
+            <span class="contact-err">Company is required</span>
+          </label>
         </div>
 
-        <div class="contact-steps">
-        {STEPS.map((step, i) => (
-          <section class="contact-step" data-contact-step={i} data-active={i === 0 ? '' : undefined} aria-hidden={i !== 0 ? 'true' : undefined} inert={i !== 0}>
-            <p class="font-tag text-detail text-grey-300">{step.kicker}</p>
-            <h1 class="contact-title font-display text-h3 text-front">{step.title}</h1>
+        <div class="contact-divider"></div>
 
-            {i === 0 && (
-              <div class="contact-fields">
-                <div class="grid grid-cols-1 gap-x-[20px] md:grid-cols-2">
-                  <label class="contact-field">
-                    <input name="firstName" type="text" autocomplete="given-name" placeholder=" " required />
-                    <span class="contact-ph">{copy.firstNameLabel}*</span>
-                    <span class="contact-err">{copy.firstNameLabel} is required</span>
-                  </label>
-                  <label class="contact-field">
-                    <input name="lastName" type="text" autocomplete="family-name" placeholder=" " required />
-                    <span class="contact-ph">{copy.lastNameLabel}*</span>
-                    <span class="contact-err">{copy.lastNameLabel} is required</span>
-                  </label>
-                </div>
-                <label class="contact-field">
-                  <input name="email" type="email" autocomplete="email" placeholder=" " required />
-                  <span class="contact-ph">{copy.emailLabel}*</span>
-                  <span class="contact-err">Please enter a valid email address</span>
+        <div class="contact-fields gap-[16px] md:gap-[24px]">
+          <fieldset class="contact-group" data-required-group="services">
+            <legend class="contact-legend">{copy.servicesLabel}* <span class="text-grey-300/60">Pick any</span></legend>
+            <div class="flex flex-wrap gap-[6px]">
+              {SERVICES.map((s) => (
+                <label class="contact-chip">
+                  <input type="checkbox" name="services" value={s} />
+                  <span>{s}</span>
                 </label>
-                <label class="contact-field">
-                  <input name="company" type="text" autocomplete="organization" placeholder=" " required />
-                  <span class="contact-ph">{copy.companyLabel}*</span>
-                  <span class="contact-err">Company is required</span>
+              ))}
+            </div>
+            <span class="contact-err">Pick at least one</span>
+          </fieldset>
+          <fieldset class="contact-group" data-required-group="budget">
+            <legend class="contact-legend">{copy.budgetLabel}*</legend>
+            <div class="flex flex-wrap gap-[6px]">
+              {BUDGETS.map((b) => (
+                <label class="contact-chip">
+                  <input type="radio" name="budget" value={b} />
+                  <span>{b}</span>
                 </label>
-              </div>
-            )}
+              ))}
+            </div>
+            <span class="contact-err">Pick a budget range</span>
+          </fieldset>
+          <fieldset class="contact-group" data-required-group="timeline">
+            <legend class="contact-legend">{copy.timelineLabel}*</legend>
+            <div class="flex flex-wrap gap-[6px]">
+              {TIMELINES.map((t) => (
+                <label class="contact-chip">
+                  <input type="radio" name="timeline" value={t} />
+                  <span>{t}</span>
+                </label>
+              ))}
+            </div>
+            <span class="contact-err">Pick a timeline</span>
+          </fieldset>
+        </div>
 
-            {i === 1 && (
-              <div class="contact-fields gap-[16px] md:gap-[24px]">
-                <fieldset class="contact-group" data-required-group="services">
-                  <legend class="contact-legend">{copy.servicesLabel}* <span class="text-grey-300/60">Pick any</span></legend>
-                  <div class="flex flex-wrap gap-[6px]">
-                    {SERVICES.map((s) => (
-                      <label class="contact-chip">
-                        <input type="checkbox" name="services" value={s} />
-                        <span>{s}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <span class="contact-err">Pick at least one</span>
-                </fieldset>
-                <fieldset class="contact-group" data-required-group="budget">
-                  <legend class="contact-legend">{copy.budgetLabel}*</legend>
-                  <div class="flex flex-wrap gap-[6px]">
-                    {BUDGETS.map((b) => (
-                      <label class="contact-chip">
-                        <input type="radio" name="budget" value={b} />
-                        <span>{b}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <span class="contact-err">Pick a budget range</span>
-                </fieldset>
-                <fieldset class="contact-group" data-required-group="timeline">
-                  <legend class="contact-legend">{copy.timelineLabel}*</legend>
-                  <div class="flex flex-wrap gap-[6px]">
-                    {TIMELINES.map((t) => (
-                      <label class="contact-chip">
-                        <input type="radio" name="timeline" value={t} />
-                        <span>{t}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <span class="contact-err">Pick a timeline</span>
-                </fieldset>
-              </div>
-            )}
+        <div class="contact-divider"></div>
 
-            {i === 2 && (
-              <div class="contact-fields gap-[18px] md:gap-[22px]">
-                <label class="contact-field contact-field--area">
-                  <textarea name="message" rows="4" placeholder=" "></textarea>
-                  <span class="contact-ph">{copy.messageLabel}</span>
-                </label>
-                <label class="contact-consent">
-                  <input type="checkbox" name="consent" required />
-                  <span>{consent.before}{consent.link && <a href={consent.href} class="underline underline-offset-2 hover:text-front">{consent.link}</a>}{consent.after}*</span>
-                </label>
-                <span class="contact-err contact-err--consent">Please tick the box so we can reply</span>
-              </div>
-            )}
-          </section>
-        ))}
+        <div class="contact-fields gap-[18px] md:gap-[22px]">
+          <label class="contact-field contact-field--area">
+            <textarea name="message" rows="4" placeholder=" "></textarea>
+            <span class="contact-ph">{copy.messageLabel}</span>
+          </label>
+          <label class="contact-consent">
+            <input type="checkbox" name="consent" required />
+            <span>{consent.before}{consent.link && <a href={consent.href} class="underline underline-offset-2 hover:text-front">{consent.link}</a>}{consent.after}*</span>
+          </label>
+          <span class="contact-err contact-err--consent">Please tick the box so we can reply</span>
         </div>
 
         {/* Bots fill this in; people never see it. */}
@@ -153,7 +129,7 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
         </label>
 
         <button type="submit" class="contact-next" data-contact-next>
-          <span data-contact-next-label>{copy.nextLabel}</span>
+          <span data-contact-next-label>{copy.sendLabel}</span>
         </button>
         <p class="contact-status" data-contact-status role="status" aria-live="polite"></p>
       </form>
@@ -170,78 +146,23 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
 </Layout>
 
 <style>
-  /* The card sits in the middle of the first screen, clear of the nav, and
-     every step fits without scrolling. */
   .contact-page {
-    min-height: 100svh;
-    padding-top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) + 20px);
-    padding-bottom: 20px;
+    padding-top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) + 24px);
+    padding-bottom: var(--spacing-vertical-xl);
+  }
+  .contact-divider {
+    height: 1px;
+    margin-block: 26px 20px;
+    background-color: rgb(249 247 242 / 0.12);
   }
   .contact-card {
-    padding: 16px 18px 20px;
+    padding: 22px 18px 22px;
     border-radius: var(--radius-card);
     background-color: rgb(41 40 45 / 0.55);
   }
   @media (min-width: 768px) {
     .contact-card {
       padding: 30px 40px 40px;
-    }
-  }
-  .contact-top {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 24px;
-    margin-bottom: 14px;
-  }
-  @media (min-width: 768px) {
-    .contact-top {
-      margin-bottom: 26px;
-    }
-  }
-  .contact-back {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    translate: 0 -50%;
-    padding: 6px 6px 6px 0;
-    color: var(--color-grey-300);
-    cursor: pointer;
-    transition: color 0.2s ease;
-  }
-  .contact-back:hover {
-    color: var(--color-front);
-  }
-  .contact-count {
-    font-family: var(--font-tag);
-    font-size: var(--text-detail);
-    color: var(--color-front);
-  }
-  /* All three steps share one spot, so the card is always as tall as the
-     tallest and doesn't jump about between steps. */
-  .contact-steps {
-    display: grid;
-  }
-  .contact-step {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-direction: column;
-    visibility: hidden;
-  }
-  .contact-step[data-active] {
-    visibility: visible;
-    animation: contact-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @keyframes contact-in {
-    from {
-      opacity: 0;
-      translate: 0 8px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .contact-step[data-active] {
-      animation: none;
     }
   }
   .contact-title {
@@ -450,6 +371,9 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
   [data-contact-form][hidden] {
     display: none;
   }
+  .contact-done:focus {
+    outline: none;
+  }
   .contact-done:not([hidden]) {
     display: flex;
     flex-direction: column;
@@ -458,52 +382,31 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
 </style>
 
 <script>
-  const card = document.querySelector<HTMLElement>('[data-contact-card]');
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const done = document.querySelector<HTMLElement>('[data-contact-done]');
+  const card = document.querySelector<HTMLElement>('[data-contact-card]');
   const status = document.querySelector<HTMLElement>('[data-contact-status]');
-  const next = document.querySelector<HTMLButtonElement>('[data-contact-next]');
-  const nextLabel = document.querySelector<HTMLElement>('[data-contact-next-label]');
-  const back = document.querySelector<HTMLButtonElement>('[data-contact-back]');
-  const count = document.querySelector<HTMLElement>('[data-contact-count]');
-  const steps = Array.from(document.querySelectorAll<HTMLElement>('[data-contact-step]'));
+  const submit = document.querySelector<HTMLButtonElement>('[data-contact-next]');
+  const submitLabel = document.querySelector<HTMLElement>('[data-contact-next-label]');
 
-  if (card && form && done && status && next && nextLabel && back && count && steps.length) {
-    let at = 0;
-    const last = steps.length - 1;
-    const nextText = form.dataset.next || 'Next';
-    const sendText = form.dataset.send || 'Send enquiry';
+  if (form && done && card && status && submit && submitLabel) {
+    const sendText = submitLabel.textContent ?? 'Send enquiry';
 
-    function show(i: number) {
-      at = i;
-      steps.forEach((s, n) => {
-        s.toggleAttribute('data-active', n === i);
-        s.inert = n !== i;
-        if (n === i) s.removeAttribute('aria-hidden');
-        else s.setAttribute('aria-hidden', 'true');
-      });
-      back!.hidden = i === 0;
-      count!.textContent = String(i + 1);
-      nextLabel!.textContent = i === last ? sendText : nextText;
-      status!.textContent = '';
-      // Keep the card in view on small screens.
-      if (card!.getBoundingClientRect().top < 0) card!.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // Marks what's missing on a step; returns the first problem, if any.
-    function check(step: HTMLElement): HTMLInputElement | HTMLTextAreaElement | null {
-      let first: HTMLInputElement | HTMLTextAreaElement | null = null;
-      for (const el of step.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')) {
+    // Marks what's missing; returns the first problem up the page, if any.
+    function check(): HTMLInputElement | HTMLTextAreaElement | null {
+      const problems: (HTMLInputElement | HTMLTextAreaElement)[] = [];
+      for (const el of form!.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[required]')) {
         const bad = el.type === 'checkbox' ? !(el as HTMLInputElement).checked : !el.value.trim() || !el.checkValidity();
         el.closest('.contact-field, .contact-consent')?.classList.toggle('is-invalid', bad);
-        if (bad && !first) first = el;
+        if (bad) problems.push(el);
       }
-      for (const g of step.querySelectorAll<HTMLElement>('[data-required-group]')) {
+      for (const g of form!.querySelectorAll<HTMLElement>('[data-required-group]')) {
         const bad = !g.querySelector('input:checked');
         g.classList.toggle('is-invalid', bad);
-        if (bad && !first) first = g.querySelector('input');
+        if (bad) problems.push(g.querySelector('input')!);
       }
-      return first;
+      problems.sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+      return problems[0] ?? null;
     }
 
     // Clear a red edge as soon as it's being fixed.
@@ -512,18 +415,15 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
     };
     form.addEventListener('input', clear);
     form.addEventListener('change', clear);
-    back.addEventListener('click', () => show(Math.max(0, at - 1)));
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const problem = check(steps[at]);
+      status.textContent = '';
+      const problem = check();
       if (problem) {
-        problem.focus({ preventScroll: problem.type === 'checkbox' || problem.type === 'radio' });
-        return;
-      }
-      if (at < last) {
-        show(at + 1);
-        steps[at].querySelector<HTMLElement>('input, textarea')?.focus({ preventScroll: true });
+        const spot = problem.closest('.contact-field, .contact-group, .contact-consent') ?? problem;
+        spot.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        problem.focus({ preventScroll: true });
         return;
       }
 
@@ -540,9 +440,8 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
         website: String(data.get('website') ?? ''),
       };
 
-      next.disabled = true;
-      nextLabel.textContent = 'Sending…';
-      status.textContent = '';
+      submit.disabled = true;
+      submitLabel.textContent = 'Sending…';
       try {
         const res = await fetch('/api/enquiry', {
           method: 'POST',
@@ -553,11 +452,12 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
         form.hidden = true;
         done.hidden = false;
         done.focus({ preventScroll: true });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         (window as any).gtag?.('event', 'generate_lead', { method: 'contact_form' });
       } catch {
         status.textContent = 'Sorry, that didn’t send. Please try again, or email hello@friendhood.co.uk.';
-        next.disabled = false;
-        nextLabel.textContent = sendText;
+        submit.disabled = false;
+        submitLabel.textContent = sendText;
       }
     });
   }
