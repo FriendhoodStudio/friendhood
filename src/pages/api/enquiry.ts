@@ -40,7 +40,9 @@ function parse(body: any): Enquiry | null {
     timeline: clip(body?.timeline, 40),
     message: clip(body?.message, 5000),
   };
-  if (!e.firstName || !EMAIL_RE.test(e.email) || !e.message) return null;
+  // Everything but the message is required.
+  if (!e.firstName || !e.lastName || !EMAIL_RE.test(e.email) || !e.company || !e.services.length || !e.budget || !e.timeline)
+    return null;
   return e;
 }
 
@@ -102,7 +104,7 @@ async function toSlack(e: Enquiry, notionUrl: string | null): Promise<boolean> {
       blocks: [
         { type: 'header', text: { type: 'plain_text', text: '✨ New enquiry', emoji: true } },
         { type: 'section', text: { type: 'mrkdwn', text: details.join('\n') } },
-        { type: 'section', text: { type: 'mrkdwn', text: message.replace(/^/gm, '>') } },
+        ...(message ? [{ type: 'section', text: { type: 'mrkdwn', text: message.replace(/^/gm, '>') } }] : []),
         ...(notionUrl ? [{ type: 'context', elements: [{ type: 'mrkdwn', text: `<${notionUrl}|Open in Notion>` }] }] : []),
       ],
     }),
@@ -131,7 +133,7 @@ async function toEmail(e: Enquiry, notionUrl: string | null): Promise<boolean> {
 <table cellpadding="0" cellspacing="0" style="margin-bottom:16px">${filled
     .map(([k, v]) => `<tr><td style="padding:2px 16px 2px 0;color:#777">${k}</td><td>${escapeHtml(v)}</td></tr>`)
     .join('')}</table>
-<p style="white-space:pre-wrap;margin:0 0 16px">${escapeHtml(e.message)}</p>
+${e.message ? `<p style="white-space:pre-wrap;margin:0 0 16px">${escapeHtml(e.message)}</p>` : ''}
 ${notionUrl ? `<p style="margin:0"><a href="${escapeHtml(notionUrl)}">Open in Notion</a></p>` : ''}
 </div>`;
   const send = (from: string) =>
