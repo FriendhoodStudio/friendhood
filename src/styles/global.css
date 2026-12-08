@@ -205,15 +205,15 @@
      "small" spelled out, not `--radius-s` — Tailwind reserves the bare `s`
      suffix on `rounded-*` for its own logical "start side" corner utility,
      which silently collided with this and only rounded 2 of 4 corners. */
-  /* Corner scale, doubling at each step — use only these three:
-     4px  small: labels, tags, tooltips, and chips inside a glass bar
-     8px  m:     controls (buttons, glass nav bars) and small thumbnails
-     16px card:  cards and images
-     A glass bar's 4px padding + a 4px chip = its 8px corner, so the chips
+  /* Corner scale, kept tight — use only these three:
+     2px  small: labels, tags, tooltips, and chips inside a glass bar
+     6px  m:     controls (buttons, glass nav bars) and small thumbnails
+     8px  card:  cards and images
+     A glass bar's 4px padding + a 2px chip = its 6px corner, so the chips
      sit concentrically inside it. */
-  --radius-card: 16px;
-  --radius-m: 8px;
-  --radius-small: 4px;
+  --radius-card: 8px;
+  --radius-m: 6px;
+  --radius-small: 2px;
 }
 
 /*

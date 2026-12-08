@@ -12,9 +12,9 @@
 export const SOFT_W = 240;
 export const SOFT_H = 300;
 export const SOFT_PAD = 44;
-// Corner radius at that size: the site's 16px card radius (--radius-card)
+// Corner radius at that size: the site's 8px card radius (--radius-card)
 // on an image about 270px wide.
-export const SOFT_RADIUS = 14;
+export const SOFT_RADIUS = 7;
 // Blur strength (Gaussian sigma, at that size) for the stream's two layers.
 export const SOFT_SIGMA = { near: 9, back: 14 } as const;
 export type SoftLevel = keyof typeof SOFT_SIGMA;
