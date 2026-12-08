@@ -331,6 +331,7 @@ export interface RawServiceItem {
   hoverImages?: SanityImageSource[] | null;
   overview: string;
   modules: string[];
+  caseStudy?: { title?: string; slug?: string; comingSoon?: boolean } | null;
 }
 
 export interface RawServices {
@@ -376,6 +377,10 @@ export function toServicesData(raw: RawServices): ServicesData {
         hoverImageUrls: hoverImages(item, i, raw.projectImages ?? []),
         overview: item.overview,
         modules: item.modules,
+        caseStudy:
+          item.caseStudy?.title && item.caseStudy.slug && !item.caseStudy.comingSoon
+            ? { title: item.caseStudy.title, href: `/work/${item.caseStudy.slug}` }
+            : null,
       })
     ),
   };

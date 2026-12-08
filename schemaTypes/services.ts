@@ -52,6 +52,14 @@ export default defineType({
               validation: (rule) => rule.required(),
             }),
             defineField({
+              name: 'caseStudy',
+              title: 'Case study',
+              description:
+                'Optional. A ticker with its name sits in the bottom right of the image on the Services page and links to it.',
+              type: 'reference',
+              to: [{ type: 'project' }],
+            }),
+            defineField({
               name: 'hoverImages',
               title: 'Hover images',
               description:

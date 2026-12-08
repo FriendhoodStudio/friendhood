@@ -10,6 +10,8 @@ export interface ServiceItem {
   hoverImageUrls: string[];
   overview: string;
   modules: string[];
+  /** The case study the image links to, through a ticker on it. */
+  caseStudy: { title: string; href: string } | null;
 }
 
 export interface ServicesData {
