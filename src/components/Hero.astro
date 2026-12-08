@@ -703,7 +703,8 @@ const afterParts = headlineAfter.split(/(\s+)/);
   }
 
   .hero-stage {
-    --hero-stage-scroll: 300vh;
+    /* Just the hand-over, after the first screen. */
+    --hero-stage-scroll: 100vh;
     /* The first screen (the big logo) gets its own stretch before the
        rest: set in px by the stage script, to match what it measures. */
     --hero-intro-scroll: 70vh;
@@ -1062,161 +1063,69 @@ const afterParts = headlineAfter.split(/(\s+)/);
       placeLogo(intro);
       // The headline comes in over the second half of it.
       const secondScreen = clamp(intro * 2 - 1, 0, 1);
-      if (headlineArea) headlineArea.style.opacity = String(secondScreen);
-      const phases = Math.max(1, travel - fadePx - lead);
-      const p = travel > 0 ? clamp((scrolled - lead) / phases, 0, 1) : 0;
-      const after = travel > 0 ? clamp((scrolled - lead - phases) / fadePx, 0, 1) : 0;
-      // Phases, as shares of the stage: the headline parts and goes while
-      // the reel zooms up out of the dark behind, and the statement zooms
-      // up into focus over it.
-      const out = easeIn(clamp(p / HEADLINE_GONE_AT, 0, 1));
-      const into = easeOut(clamp((p - REEL_FROM) / (REEL_TO - REEL_FROM), 0, 1));
-      const darken = clamp((p - 0.08) / 0.17, 0, 1);
-      // Fully in a little before the stage ends, so it rests there in focus.
-      const statementIn = easeOut(clamp((p - STATEMENT_ARRIVES_AT) / (STATEMENT_LANDED_AT - STATEMENT_ARRIVES_AT), 0, 1));
-      // Resting on the statement: the showreel can be played from here.
-      const reelLive = statementIn > 0.97 && after < 0.02;
-
-      if (overlay) overlay.style.opacity = String(1 - darken);
-      // The statement and the video behind it are gone a little over halfway
-      // through the hand-over, ahead of the next section arriving.
+      // After the first screen, the rest is the hand-over.
+      const after = travel > 0 ? clamp((scrolled - lead) / fadePx, 0, 1) : 0;
+      // The second screen: the headline on the showreel, playing softly
+      // and blurred behind it, where the videos were. Resting here, the
+      // showreel can be played.
+      const reelLive = intro >= 1 && after < 0.02;
       const handoverFade = 1 - clamp(after / HANDOVER_FADE_BY, 0, 1);
+      const leaving = 1 - clamp(after / 0.3, 0, 1);
+      const scrollAway = after ? `0 ${-after * fadePx}px` : '';
+
+      if (overlay) overlay.style.opacity = String(1 - intro);
       if (glow) glow.style.opacity = String(handoverFade);
-      // Text colour changes in small steps rather than every frame — a new
-      // colour means repainting the text, the slowest thing a frame can ask
-      // for, and with too much to draw Chrome holds the stage's frames back
-      // during a trackpad scroll. The tagline swaps in one go, while it's
-      // faded out between the headline and the statement.
-      // Over the background videos the text stays light throughout.
-      if (headline && !loops) headline.style.color = mix(Math.round(darken * COLOUR_STEPS) / COLOUR_STEPS);
+      if (headline && !loops) headline.style.color = mix(Math.round(intro * COLOUR_STEPS) / COLOUR_STEPS);
+      if (headlineArea) {
+        // Scrolls away with the page in the hand-over, fading as it nears
+        // the nav.
+        headlineArea.style.translate = scrollAway;
+        headlineArea.style.opacity = String(secondScreen * (1 - clamp(after / 0.4, 0, 1)));
+      }
       if (tagline) {
-        // Stays put the whole way through the stage, as a steady cue to
-        // keep scrolling, and only fades early in the hand-over as it
-        // scrolls away.
-        const taglineOpacity = secondScreen * (1 - clamp(after / 0.3, 0, 1));
-        // The colour only changes while it's showing: Safari on iPhone
-        // doesn't redraw text whose colour changed while it was faded right
-        // out, so it came back under the statement still dark.
-        if (taglineOpacity > 0 && !loops) tagline.style.color = mix(darken > 0.5 ? 1 : 0);
+        const taglineOpacity = secondScreen * leaving;
+        if (taglineOpacity > 0 && !loops) tagline.style.color = mix(1);
         tagline.style.opacity = String(taglineOpacity);
-        tagline.style.translate = after ? `0 ${-after * fadePx}px` : '';
+        tagline.style.translate = scrollAway;
       }
       const wasUnderway = stageUnderway;
-      stageUnderway = p > 0.002;
+      stageUnderway = after > 0.002;
       if (wasUnderway && !stageUnderway) window.dispatchEvent(new Event('hero-stage-rest'));
-      popups?.setPaused(p > 0.02);
-      // The videos stop once they've faded out of sight behind the reel.
-      loops?.setPaused(out >= 1);
+      popups?.setPaused(intro > 0.02);
+      // The videos go as the logo does, and stop once they're out of sight.
+      loops?.setPaused(intro >= 1);
+      if (loopsLayer) {
+        loopsLayer.style.opacity = String(1 - intro);
+        loopsLayer.style.scale = !reduceMotion && intro ? String(1 + intro * 0.15) : '';
+      }
       // The case study ticker is the first screen's: it fades as the logo
       // goes, and "Play showreel" fades in at the bottom left in its place.
       if (loopLink) {
         loopLink.style.opacity = String(1 - clamp(intro * 2, 0, 1));
         loopLink.style.visibility = intro >= 0.5 ? 'hidden' : '';
       }
-
-      // The reel comes up as a dimmed, blurred, still-playing backdrop
-      // behind the statement.
-      if (reel) reel.style.opacity = String(into * REEL_BACKDROP_OPACITY * handoverFade);
-      // The click-anywhere layer, only while resting on the statement.
+      if (reel) {
+        reel.style.opacity = String(intro * REEL_BACKDROP_OPACITY * handoverFade);
+        reel.style.scale = String(REEL_BACKDROP_SCALE);
+        reel.style.filter = `blur(${REEL_BACKDROP_BLUR}px)`;
+      }
+      // Click or tap anywhere on the second screen to play the showreel.
       if (reelHit) reelHit.style.pointerEvents = reelLive ? 'auto' : 'none';
       if (reelButton) {
-        // From the second screen until the hand-over, where it scrolls away
-        // and fades with "Find your possibility". Hidden, not just faded,
-        // so its backdrop blur isn't drawn.
-        const leaving = 1 - clamp(after / 0.3, 0, 1);
+        // Until the hand-over, where it scrolls away and fades with "Find
+        // your possibility". Hidden, not just faded, so its backdrop blur
+        // isn't drawn.
         reelButton.dataset.past = String(!(secondScreen > 0 && leaving > 0));
         reelButton.style.opacity = String(secondScreen * leaving);
-        reelButton.style.translate = after ? `0 ${-after * fadePx}px` : '';
+        reelButton.style.translate = scrollAway;
       }
-      if (statement) {
-        statement.style.opacity = String(statementIn * handoverFade);
-        // Scrolls away at the page's own speed during the hand-over.
-        statement.style.translate = after ? `0 ${-after * fadePx}px` : '';
-      }
-
-      if (loopsLayer) loopsLayer.style.opacity = String(1 - out);
-      if (reduceMotion) {
-        if (headline) headline.style.opacity = String(1 - out);
-        if (popupLayer) popupLayer.style.opacity = String(1 - out);
-        return;
-      }
-      // The videos zoom on past the viewer as they fade, along with the
-      // headline, giving way to the dark backdrop the reel zooms up out of.
-      if (loopsLayer) loopsLayer.style.scale = out ? String(1 + out * 0.35) : '';
-
-      // The headline's lines part like a curtain: lines above its middle
-      // slide up and off the top, lines below slide down and off the
-      // bottom (a middle line, when it wraps to three on phones, just
-      // fades). They travel much further and faster than the floating
-      // images (see zoomPast), and that parallax is what makes the title
-      // read as sitting in front of them. Lines are found from layout
-      // (offsetTop within the headline), which the transforms don't affect.
-      if (headline) {
-        // In front of the floating images while it parts (they normally sit
-        // in front, so a dragged image can cover it) — the title passing
-        // over them is what sells the depth.
-        headline.style.zIndex = out ? '40' : '';
-        // Which line each word is on — worked out only while the headline
-        // is at rest, then held for the whole transition, so nothing can
-        // regroup mid-scroll. Read in reading order: a new line starts
-        // wherever a word begins further left than the one before it (how
-        // wrapping looks), or clearly lower down. Positions alone weren't
-        // enough — the cycling word's window sits a little lower than the
-        // plain words, and got treated as a line of its own.
-        if (!out || !pieceLines.length) {
-          pieceLines = [];
-          let line = 0;
-          pieces.forEach((piece, i) => {
-            const prev = pieces[i - 1];
-            if (prev && (piece.offsetLeft < prev.offsetLeft || piece.offsetTop > prev.offsetTop + prev.offsetHeight * 0.75)) line++;
-            pieceLines.push(line);
-          });
-        }
-        const lineCount = pieceLines[pieceLines.length - 1] + 1;
-        const middle = (lineCount - 1) / 2;
-        const phone = window.innerWidth < 768;
-        const travel = window.innerHeight * (phone ? PHONE_LINE_TRAVEL : LINE_TRAVEL);
-        for (const [i, piece] of pieces.entries()) {
-          // Which way each line goes, and how far: on phones, where the
-          // headline wraps to more lines, the outer lines travel further
-          // than the inner ones, so it opens up between every line rather
-          // than tearing in two.
-          const side = phone && middle >= 1 ? (pieceLines[i] - middle) / middle : Math.sign(pieceLines[i] - middle);
-          if (!out) {
-            piece.style.translate = '';
-            piece.style.scale = '';
-            piece.style.filter = '';
-            piece.style.opacity = '';
-            continue;
-          }
-          // Every word grows around the same point — the headline's centre —
-          // rather than its own, so the whole headline scales up towards
-          // the viewer with its spacing intact (scaling each word around
-          // itself squashed neighbours together).
-          piece.style.transformOrigin = `${headline.offsetWidth / 2 - piece.offsetLeft}px ${headline.offsetHeight / 2 - piece.offsetTop}px`;
-          const grow = phone ? PHONE_LINE_GROW + (PHONE_MIDDLE_GROW - PHONE_LINE_GROW) * (1 - Math.abs(side)) : LINE_GROW;
-          piece.style.scale = String(1 + out * grow);
-          piece.style.translate = `0 ${side * out * travel}px`;
-          piece.style.filter = `blur(${out * 8}px)`;
-          // Moving lines stay solid until they're mostly off screen; a
-          // middle line has nowhere to go, so it fades sooner.
-          piece.style.opacity = String(side ? 1 - clamp((out - 0.5) / 0.5, 0, 1) : 1 - out);
-        }
-      }
-      popups?.zoomPast(out);
-
-      // The reel zooms up from small and blurred in the middle into the
-      // soft backdrop, as the statement zooms up out of a blur into focus
-      // over it.
-      if (reel) {
-        reel.style.scale = String(0.25 + (REEL_BACKDROP_SCALE - 0.25) * into);
-        reel.style.filter = `blur(${30 + (REEL_BACKDROP_BLUR - 30) * into}px)`;
-      }
-      if (statement) {
-        statement.style.scale = String(0.7 + 0.3 * statementIn);
-        statement.style.filter = statementIn < 1 ? `blur(${(1 - statementIn) * 20}px)` : '';
-      }
+      popups?.zoomPast(reduceMotion ? 0 : intro);
+      if (reduceMotion && popupLayer) popupLayer.style.opacity = String(1 - intro);
     }
+
+    // The statement isn't part of this version: the headline takes its
+    // place on the showreel.
+    if (statement) statement.style.display = 'none';
 
     if (stage) {
       let rafId = 0;
@@ -1271,7 +1180,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
         const top = stage.getBoundingClientRect().top + window.scrollY;
         // The logo screen first, then the headline and the statement; last,
         // the services section's top at the top of the screen.
-        const points = [0, ...REST_POINTS.map((r) => lead + r * phases), travel];
+        const points = [0, lead, travel];
         return { top, travel, phases, points, scrolled: window.scrollY - top };
       };
       let glideRaf = 0;
