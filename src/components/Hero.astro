@@ -593,7 +593,8 @@ const afterParts = headlineAfter.split(/(\s+)/);
       opacity: 1;
     }
   }
-  /* On touch screens the ticker sits at the top left, under the nav, and
+  /* On touch screens the ticker sits at the top left, its top level with
+     the Menu button's (the nav's logo only comes in once you scroll), and
      scrolls away with the page (the stage script). Only the box itself is
      a link. */
   @media (hover: none) {
@@ -602,7 +603,9 @@ const afterParts = headlineAfter.split(/(\s+)/);
     }
     .hero-loop-tip {
       left: var(--page-margin);
-      top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) + 12px);
+      /* Menu's glass bar is drawn at 90% around its middle, so its top
+         edge sits 5% of its height lower than its box. */
+      top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) * 0.05);
     }
     .hero-loop-link.is-live .hero-loop-tip {
       opacity: 1;
