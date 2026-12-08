@@ -38,7 +38,7 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
 
 <Layout title="Start a project | Friendhood" description="Tell us about your project and we'll be in touch.">
   <div class="contact-page flex justify-center px-[var(--page-margin)]">
-    <div class="contact-card w-full max-w-[660px]" data-contact-card>
+    <div class="contact-card w-full max-w-[700px]" data-contact-card>
       <form class="flex flex-col" data-contact-form novalidate>
         <h1 class="contact-title !mt-0 font-display text-h3 text-front">{copy.title}</h1>
 
@@ -332,12 +332,12 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
   .contact-chip span {
     display: inline-flex;
     align-items: center;
-    height: 36px;
-    padding-inline: 11px;
+    height: 40px;
+    padding-inline: 12px;
     border: 1px solid rgb(249 247 242 / 0.25);
     border-radius: var(--radius-small);
     font-family: var(--font-heading);
-    font-size: var(--text-body-2);
+    font-size: calc(var(--text-body-2) * 1.15);
     line-height: 1;
     white-space: nowrap;
     color: rgb(249 247 242 / 0.8);
