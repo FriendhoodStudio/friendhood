@@ -5,8 +5,9 @@
  *
  *   Notion  NOTION_TOKEN + NOTION_ENQUIRIES_DB   a row in the Enquiries database
  *   Slack   SLACK_WEBHOOK_URL                    a post in the chosen channel
- *   Email   RESEND_API_KEY                       to ENQUIRY_TO (default hello@),
- *                                                from ENQUIRY_FROM, reply-to the sender
+ *   Email   RESEND_API_KEY                       to ENQUIRY_TO (default hello@), from
+ *           (+ RESEND_EMAIL_DOMAIN)              website@RESEND_EMAIL_DOMAIN or ENQUIRY_FROM,
+ *                                                reply-to the sender
  */
 import type { APIRoute } from 'astro';
 
@@ -133,18 +134,28 @@ async function toEmail(e: Enquiry, notionUrl: string | null): Promise<boolean> {
 <p style="white-space:pre-wrap;margin:0 0 16px">${escapeHtml(e.message)}</p>
 ${notionUrl ? `<p style="margin:0"><a href="${escapeHtml(notionUrl)}">Open in Notion</a></p>` : ''}
 </div>`;
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      from: env('ENQUIRY_FROM') || 'Friendhood website <onboarding@resend.dev>',
-      to: [env('ENQUIRY_TO') || 'hello@friendhood.co.uk'],
-      reply_to: e.email,
-      subject: `New enquiry: ${fullName(e)}${e.company ? `, ${e.company}` : ''}`,
-      text,
-      html,
-    }),
-  });
+  const send = (from: string) =>
+    fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from,
+        to: [env('ENQUIRY_TO') || 'hello@friendhood.co.uk'],
+        reply_to: e.email,
+        subject: `New enquiry: ${fullName(e)}${e.company ? `, ${e.company}` : ''}`,
+        text,
+        html,
+      }),
+    });
+  // From our own domain once it's verified in Resend; until then Resend
+  // refuses that, so fall back to its shared test sender.
+  const domain = env('RESEND_EMAIL_DOMAIN');
+  const ownFrom = env('ENQUIRY_FROM') || (domain ? `Friendhood website <website@${domain}>` : '');
+  let res = ownFrom ? await send(ownFrom) : null;
+  if (!res || res.status === 403) {
+    if (res) console.warn('[enquiry] own domain refused, using Resend test sender', await res.text());
+    res = await send('Friendhood website <onboarding@resend.dev>');
+  }
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
   return true;
 }
