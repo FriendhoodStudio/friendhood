@@ -285,6 +285,61 @@ const afterParts = headlineAfter.split(/(\s+)/);
   </h1>
     {statement && <p class="hero-statement-copy font-body text-h3">{statement}</p>}
   </div>
+  {/* Then the showreel: playing muted in a card, a click or tap anywhere
+      on it plays the full reel (with a mouse, "Play showreel" follows the
+      pointer over it; on touch it sits in the bottom left corner). */}
+  <div class="hero-reel-card relative overflow-hidden rounded-card bg-grey-600">
+      {media && (
+        <div
+          class="absolute inset-0 z-0"
+          data-hero-reel-media
+        >
+          {media.type === 'video' ? (
+            <video
+              poster={media.posterUrl}
+              class="h-full w-full object-cover"
+              autoplay
+              muted
+              loop
+              playsinline
+            >
+              {/* <source media> is only evaluated once, when the browser first
+                  runs resource selection — not reactively on resize/rotate,
+                  same one-time-pick tradeoff as e.g. responsive <picture>
+                  sources. Acceptable here: the portrait clip suits the tall
+                  phone-shaped card it lands in on small screens (see
+                  .hero-stage-reel), and that doesn't need to react live
+                  either. Listed first: the browser uses the first
+                  matching <source>, falling through to the plain 16:9 file
+                  below whenever no mobile-specific clip has been uploaded. */}
+              {heroVideoMobileUrl && <source src={heroVideoMobileUrl} media="(max-width: 767px)" />}
+              <source src={media.url} />
+            </video>
+          ) : (
+            <img src={media.url} alt={media.alt} class="h-full w-full object-cover" loading="eager" />
+          )}
+
+        </div>
+      )}
+    {media && reelVideoUrl && (
+      <div class="reel-hit absolute inset-0 z-[35]" data-reel-hit>
+        <button
+          type="button"
+          data-reel-trigger
+          data-past="false"
+          aria-label="Watch our showreel"
+          class="reel-trigger-btn absolute flex h-[28px] cursor-pointer items-center gap-[7px] rounded-small bg-grey-600 px-[9px] font-tag text-detail uppercase leading-[18px] text-front backdrop-blur-[14px] transition-[opacity,visibility] duration-150 ease-out data-[past=true]:invisible data-[past=true]:opacity-0"
+        >
+          <span class="flex items-center gap-[7px]" data-reel-trigger-label>
+            <svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true">
+              <path d="M8.5 5 0.5 9.6V0.4z" />
+            </svg>
+            Play showreel
+          </span>
+        </button>
+      </div>
+    )}
+  </div>
 </section>
 
 {/* px-0 on mobile (py only) so the video can run edge-to-edge — see the
@@ -667,10 +722,29 @@ const afterParts = headlineAfter.split(/(\s+)/);
        all of it. */
     min-height: 100svh;
     padding-top: 25svh;
-    padding-bottom: 35svh;
+    padding-bottom: var(--spacing-vertical-l);
+  }
+  .hero-reel-card {
+    margin-top: calc(var(--spacing-vertical-xl) * 1.5);
+    aspect-ratio: 4 / 5;
+    max-height: calc(100svh - var(--spacing-btn-y-nav) - var(--nav-menu-height) - 24px);
+    width: 100%;
+  }
+  @media (min-width: 768px) {
+    .hero-reel-card {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  .hero-reel-card .reel-hit {
+    pointer-events: auto;
+  }
+  @media (hover: none) {
+    .hero-reel-card .reel-trigger-btn {
+      left: 16px;
+      bottom: 16px;
+    }
   }
   .hero-statement-copy {
-    max-width: 38ch;
     line-height: 1.2;
     text-wrap: pretty;
   }
