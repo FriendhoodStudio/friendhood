@@ -1169,6 +1169,7 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
     // How many steps the headline's colour takes from dark to light.
     const COLOUR_STEPS = 12;
 
+    let wasReelLive = false;
     function updateStage() {
       if (!stage) return;
       const travel = stage.offsetHeight - window.innerHeight;
@@ -1240,6 +1241,10 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
       }
       // Click or tap anywhere on the second screen to play the showreel.
       if (reelHit) reelHit.style.pointerEvents = reelLive ? 'auto' : 'none';
+      if (reelLive !== wasReelLive) {
+        wasReelLive = reelLive;
+        if (reelLive) window.dispatchEvent(new Event('hero-reel-live'));
+      }
       if (reelButton) {
         // Until the hand-over, where it scrolls away and fades with "Find
         // your possibility". Hidden, not just faded, so its backdrop blur
@@ -1366,7 +1371,7 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
       // or back to the one it's leaving if it wouldn't have got far — or
       // null to leave it be (heading out of the stage, or already there).
       const landingFor = (m: ReturnType<typeof measure>, dir: number, projected: number) => {
-        if (m.phases <= 0 || !dir) return null;
+        if (m.travel <= 0 || !dir) return null;
         if (dir > 0 && (m.scrolled >= m.travel - 2 || projected > m.travel + window.innerHeight * 0.5)) return null;
         if (dir < 0 && (m.scrolled > m.travel + 2 || m.scrolled <= 2)) return null;
         // Leaning forward: a stage ahead wins once the swipe would have got
@@ -1402,6 +1407,8 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
       let steering = false;
       // The sticky stop ahead of the current swipe (page px), if any.
       let wheelWall: number | null = null;
+      // When the current swipe was eased onto a sticky stop (0 = not held).
+      let holdingSince = 0;
       window.addEventListener(
         'wheel',
         (e) => {
@@ -1415,6 +1422,17 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
           lastWheelAbs = abs;
           if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
           const fresh = gap > 160 || abs > prevAbs * 1.4 + 3;
+          // Landed on a sticky stop: the rest of that swipe (its momentum
+          // tail, however it surges) is absorbed until the wheel goes quiet
+          // for a moment, so one swipe can't carry on through the stop.
+          if (holdingSince) {
+            if (gap < 200 && now - holdingSince < 1500) {
+              e.preventDefault();
+              return;
+            }
+            holdingSince = 0;
+            steering = false;
+          }
           if (steering) {
             if (!fresh) {
               e.preventDefault();
@@ -1429,6 +1447,7 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
           if (dy > 0 && wheelWall !== null && wheelWall - window.scrollY < abs * 8) {
             e.preventDefault();
             steering = true;
+            holdingSince = now;
             if (wheelWall - window.scrollY > 1) glideTo(wheelWall, dy / Math.min(Math.max(gap, 8), 50));
             return;
           }
@@ -1488,7 +1507,7 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
             const m = measure();
             const dir = -Math.sign(dy);
             const inside = dir > 0 ? m.scrolled < m.travel - 2 : m.scrolled > 2 && m.scrolled <= m.travel + 2;
-            touch.mode = Math.abs(x - touch.x) > Math.abs(dy) || dy === 0 || m.phases <= 0 || !inside ? 'none' : 'own';
+            touch.mode = Math.abs(x - touch.x) > Math.abs(dy) || dy === 0 || m.travel <= 0 || !inside ? 'none' : 'own';
             touch.wall = stickyAhead(m, touch.scroll - m.top);
             if (touch.mode === 'none') return;
           }
@@ -1563,11 +1582,14 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
           return;
         }
         const m = measure();
-        if (m.phases <= 0 || m.scrolled <= 0 || m.scrolled >= m.travel || m.points.some((pt) => Math.abs(pt - m.scrolled) < 2)) return;
+        if (m.travel <= 0 || m.scrolled <= 0 || m.scrolled >= m.travel || m.points.some((pt) => Math.abs(pt - m.scrolled) < 2)) return;
         const down = lastDir > 0;
         const from = down ? m.points.filter((pt) => pt < m.scrolled).pop() : m.points.find((pt) => pt > m.scrolled);
         let target = nextAhead(m, down ? 1 : -1);
-        if (from !== undefined && Math.abs(m.scrolled - from) < SETTLE_NUDGE_PX) target = from;
+        // The headline-on-the-showreel screen holds firmer: anything under
+        // a third of a screen past it (a wheel click or two) settles back.
+        const nudge = from === m.points[1] ? window.innerHeight * 0.33 : SETTLE_NUDGE_PX;
+        if (from !== undefined && Math.abs(m.scrolled - from) < nudge) target = from;
         if (target === null) return;
         glideTo(m.top + target);
       };
@@ -2029,6 +2051,29 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
         } else if (!raf) raf = requestAnimationFrame(place);
       });
       reelCard.addEventListener('pointerleave', () => reelCard.classList.remove('is-hovered'));
+      // Arriving on the showreel screen by scrolling, with the mouse still:
+      // the box comes up under the pointer straight away, rather than
+      // waiting for the mouse to move.
+      let lastX = -1;
+      let lastY = -1;
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          if (e.pointerType !== 'mouse') return;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        },
+        { passive: true }
+      );
+      window.addEventListener('hero-reel-live', () => {
+        if (lastX < 0) return;
+        const box = reelCard.getBoundingClientRect();
+        if (lastX < box.left || lastX > box.right || lastY < box.top || lastY > box.bottom) return;
+        px = lastX - box.left;
+        py = lastY - box.top;
+        place();
+        reelCard.classList.add('is-hovered');
+      });
     }
     // A click or tap anywhere on the statement screen plays the showreel,
     // on every device (the play box is just the cue).
