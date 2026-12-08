@@ -3,7 +3,7 @@
    starts a new Contact Page off with these same words. */
 export const CONTACT_DEFAULTS = {
   kicker: 'Start a project',
-  title: "Let's talk about what's next.",
+  title: "Let's start something good.",
   firstNameLabel: 'First name',
   lastNameLabel: 'Last name',
   emailLabel: 'Email',
