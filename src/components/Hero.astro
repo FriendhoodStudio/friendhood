@@ -199,14 +199,14 @@ const afterParts = headlineAfter.split(/(\s+)/);
   </div>
 </section>
 
-{/* Second: the headline on the showreel, as an ordinary block inside the
-    page margins (not pinned): it fills the screen below the nav when
-    scrolled to, and scrolls on like everything else. A click or tap
-    anywhere on it plays the full reel. */}
-<section class="hero-reel-block relative z-10 px-[var(--page-margin)]" data-hero-reel-block>
-  <div class="hero-reel-intro flex justify-center pb-vertical-m pt-vertical-l">
-  <h1
-    class="hero-headline-shadow hero-headline-fit relative z-20 text-center font-display text-h2 text-front pointer-events-none max-md:text-balance md:whitespace-nowrap"
+{/* Second: the headline and the statement under it, left aligned. They
+    scroll up over the first screen's videos (which hold still behind
+    them), then the videos fade and the page turns light around them (the
+    surface script), back to dark as Services comes in. */}
+<section class="hero-statement relative z-10 px-[var(--page-margin)]" data-hero-reel-block>
+  <div class="flex flex-col gap-vertical-m" data-hero-statement-text>
+    <h1
+    class="hero-headline-shadow relative font-display text-h2 max-md:text-balance md:whitespace-nowrap"
   >
     {loopWords.length > 0 ? (
       <Fragment>
@@ -283,77 +283,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
       headline
     )}
   </h1>
-  </div>
-  <div class="hero-reel-card relative overflow-hidden rounded-card bg-grey-600">
-      {media && (
-        <div
-          class="absolute inset-0 z-0"
-          data-hero-reel-media
-        >
-          {media.type === 'video' ? (
-            <video
-              poster={media.posterUrl}
-              class="h-full w-full object-cover"
-              autoplay
-              muted
-              loop
-              playsinline
-            >
-              {/* <source media> is only evaluated once, when the browser first
-                  runs resource selection — not reactively on resize/rotate,
-                  same one-time-pick tradeoff as e.g. responsive <picture>
-                  sources. Acceptable here: the portrait clip suits the tall
-                  phone-shaped card it lands in on small screens (see
-                  .hero-stage-reel), and that doesn't need to react live
-                  either. Listed first: the browser uses the first
-                  matching <source>, falling through to the plain 16:9 file
-                  below whenever no mobile-specific clip has been uploaded. */}
-              {heroVideoMobileUrl && <source src={heroVideoMobileUrl} media="(max-width: 767px)" />}
-              <source src={media.url} />
-            </video>
-          ) : (
-            <img src={media.url} alt={media.alt} class="h-full w-full object-cover" loading="eager" />
-          )}
-
-        </div>
-      )}
-    <p class="hero-reel-cue pointer-events-none absolute z-40 font-tag text-detail leading-[18px] text-front">
-      <span class="hero-tagline-shadow hero-tagline-pulse relative z-20 inline-flex items-baseline pointer-events-none">
-        {tagline}
-        <svg
-          class="hero-tagline-arrow ml-[0.25em] h-[0.7em] w-auto drop-shadow-[0_1px_8px_rgba(0,0,0,0.7)]"
-          viewBox="0 0 18 18"
-          fill="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M9 2.5V15.5M9 15.5L3.5 10M9 15.5L14.5 10"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </svg>
-      </span>
-    </p>
-    {media && reelVideoUrl && (
-      <div class="reel-hit absolute inset-0 z-[35]" data-reel-hit>
-        <button
-          type="button"
-          data-reel-trigger
-          data-past="false"
-          aria-label="Watch our showreel"
-          class="reel-trigger-btn absolute flex h-[28px] cursor-pointer items-center gap-[7px] rounded-small bg-grey-600 px-[9px] font-tag text-detail uppercase leading-[18px] text-front backdrop-blur-[14px] transition-[opacity,visibility] duration-150 ease-out data-[past=true]:invisible data-[past=true]:opacity-0"
-        >
-          <span class="flex items-center gap-[7px]" data-reel-trigger-label>
-            <svg width="9" height="10" viewBox="0 0 9 10" fill="currentColor" aria-hidden="true">
-              <path d="M8.5 5 0.5 9.6V0.4z" />
-            </svg>
-            Play showreel
-          </span>
-        </button>
-      </div>
-    )}
+    {statement && <p class="hero-statement-copy font-body text-h3">{statement}</p>}
   </div>
 </section>
 
@@ -720,54 +650,48 @@ const afterParts = headlineAfter.split(/(\s+)/);
     /* The first screen (the big logo) gets its own stretch before the
        rest: set in px by the stage script, to match what it measures. */
     --hero-intro-scroll: 70vh;
-    /* One plain screen: it scrolls away like any other while the big logo
-       glides up into the nav (no pinning). */
-    height: 100dvh;
+    /* The first screen holds still for one more screen while the
+       statement (the next block, pulled up over it by the margin) scrolls
+       up across it. The stage script reads the margin. */
+    height: 200dvh;
+    margin-bottom: -100dvh;
   }
 
-  /* The second block: the headline on the page, the showreel in a card
-     below it, inside the page margins. 16:9 from tablet up (never taller
-     than the screen below the nav), 4:5 on phones. */
-  .hero-reel-card {
-    aspect-ratio: 4 / 5;
-    max-height: calc(100svh - var(--spacing-btn-y-nav) - var(--nav-menu-height) - 24px);
-    width: 100%;
+  /* The statement block: it starts a quarter screen below the first
+     screen, so it rises over the videos while the logo goes up, and leaves
+     plenty of room under it once the page has turned light. */
+  .hero-statement {
+    /* At least the screen the videos are held still for, so it covers
+       all of it. */
+    min-height: 100svh;
+    padding-top: 25svh;
+    padding-bottom: 35svh;
   }
-  @media (min-width: 768px) {
-    .hero-reel-card {
-      aspect-ratio: 16 / 9;
+  .hero-statement-copy {
+    max-width: 38ch;
+    line-height: 1.2;
+    text-wrap: pretty;
+  }
+  @media (max-width: 767px) {
+    .hero-statement-copy {
+      font-size: 1.375rem;
     }
   }
-  /* Its colour follows the page's, which turns light while this block is
-     in the middle of the screen (the surface script). */
-  .hero-reel-intro h1 {
-    color: var(--color-front);
+  .hero-statement h1,
+  .hero-statement-copy {
+    color: #fff;
     transition: color 0.6s ease;
   }
-  :global(html[data-surface='light']) .hero-reel-intro h1 {
+  :global(html[data-surface='light']) .hero-statement h1,
+  :global(html[data-surface='light']) .hero-statement-copy {
     color: var(--color-back);
   }
-  /* The whole card plays the reel (the button follows the mouse over it). */
-  .hero-reel-card .reel-hit {
-    pointer-events: auto;
+  /* The videos fade out as the page turns light, and stay gone below. */
+  .hero-backdrop {
+    transition: opacity 0.6s ease;
   }
-  /* Play showreel (on touch) and "Find your possibility" sit in the card's
-     bottom corners, 16px in, on one line. */
-  .hero-reel-cue {
-    right: 16px;
-    bottom: calc(16px + 5px);
-  }
-  /* Phones: no room for both in the card, and the page plainly scrolls on. */
-  @media (max-width: 767px) {
-    .hero-reel-cue {
-      display: none;
-    }
-  }
-  @media (hover: none) {
-    .hero-reel-card .reel-trigger-btn {
-      left: 16px;
-      bottom: 16px;
-    }
+  :global(html[data-hero-past]) .hero-backdrop {
+    opacity: 0;
   }
   :global(.hero-stage + section) {
     position: relative;
@@ -1223,7 +1147,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
       const scrollAway = after ? `0 ${-after * fadePx}px` : '';
 
       if (overlay) overlay.style.opacity = String(1 - intro);
-      if (glow) glow.style.opacity = String((1 - intro) * handoverFade);
+      if (glow) glow.style.opacity = String(handoverFade);
       if (headline && !loops) headline.style.color = mix(Math.round(intro * COLOUR_STEPS) / COLOUR_STEPS);
       if (headlineArea) {
         // Scrolls away with the page in the hand-over, fading as it nears
@@ -1237,13 +1161,14 @@ const afterParts = headlineAfter.split(/(\s+)/);
         tagline.style.opacity = String(taglineOpacity);
       }
       const wasUnderway = stageUnderway;
-      stageUnderway = after > 0.002;
+      // Nothing pinned plays out after the first screen now, so the
+      // headline's word keeps changing throughout.
+      stageUnderway = false;
       if (wasUnderway && !stageUnderway) window.dispatchEvent(new Event('hero-stage-rest'));
       popups?.setPaused(intro > 0.02);
       // The videos go as the logo does, and stop once they're out of sight.
       loops?.setPaused(intro >= 1);
       if (loopsLayer) {
-        loopsLayer.style.opacity = String(1 - intro);
         loopsLayer.style.scale = !reduceMotion && intro ? String(1 + intro * 0.15) : '';
       }
       // The case study ticker belongs to the first screen. With a mouse
@@ -1252,6 +1177,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
       const onTouch = touch.matches;
       if (loopLink) {
         loopLink.style.visibility = (onTouch ? intro >= 1 : intro > 0.02) ? 'hidden' : '';
+        loopLink.style.translate = onTouch && scrolled > 0 ? `0 ${-Math.min(scrolled, lead)}px` : '';
       }
       // On touch, the play box and "Find your possibility" come up from
       // below with the page into the bottom corners, and scroll on away
@@ -2009,10 +1935,13 @@ const afterParts = headlineAfter.split(/(\s+)/);
       const setSurface = () => {
         raf = 0;
         const box = block.getBoundingClientRect();
+        const text = block.querySelector<HTMLElement>('[data-hero-statement-text]')!.getBoundingClientRect();
         const mid = window.innerHeight / 2;
-        const light = box.top < mid && box.bottom > mid;
+        const past = text.top < mid;
+        const light = past && box.bottom > mid;
         if (light) root.dataset.surface = 'light';
         else delete root.dataset.surface;
+        root.toggleAttribute('data-hero-past', past);
       };
       const onScroll = () => {
         if (!raf) raf = requestAnimationFrame(setSurface);

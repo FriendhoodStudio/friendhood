@@ -37,9 +37,9 @@ export default defineType({
     }),
     defineField({
       name: 'statement',
-      title: 'Secondary headline',
+      title: 'Statement',
       description:
-        'The large line the showreel zooms into as you scroll down, e.g. "Get your brand in the hands and hearts of the people that matter most".',
+        'A couple of sentences shown under the headline on the second screen (around 25 words reads best), e.g. "Friendhood is a strategic branding studio for people thinking about tomorrow…".',
       type: 'text',
       rows: 2,
     }),
