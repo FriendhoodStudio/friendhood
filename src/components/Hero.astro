@@ -873,37 +873,20 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
   .reel-hit {
     pointer-events: none;
   }
-  /* The play box: with a mouse it's the cursor over the showreel screen;
-     on touch screens it comes up from below into the bottom left as you
-     scroll, with "Find your possibility" at the bottom right. */
-  @media (hover: hover) {
-    [data-reel-hit] {
-      cursor: none;
-    }
-    .reel-trigger-btn {
-      left: 0;
-      top: 0;
-      opacity: 0;
-      pointer-events: none;
-    }
-    [data-reel-hit].is-hovered .reel-trigger-btn {
-      opacity: 1;
-    }
+  /* The play box comes up from below into the bottom left as you reach
+     the showreel screen, with "Find your possibility" at the bottom
+     right. The whole screen plays the reel on a click or tap. */
+  [data-reel-hit] {
+    cursor: pointer;
   }
-  @media (hover: none) {
-    .reel-trigger-btn {
-      left: var(--page-margin);
-      bottom: calc(28px + 0.48em - 14px);
-    }
-    .has-loops [data-hero-tagline] {
-      text-align: right;
-      padding-right: var(--page-margin);
-    }
+  .reel-trigger-btn {
+    left: var(--page-margin);
+    bottom: calc(28px + 0.48em - 14px);
+    pointer-events: auto;
   }
-  @media (hover: none) {
-    .reel-trigger-btn {
-      pointer-events: auto;
-    }
+  .has-loops [data-hero-tagline] {
+    text-align: right;
+    padding-right: var(--page-margin);
   }
   /* The case study ticker and the play box are the same size. */
   .hero-loop-tip,
@@ -1169,7 +1152,6 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
     // How many steps the headline's colour takes from dark to light.
     const COLOUR_STEPS = 12;
 
-    let wasReelLive = false;
     function updateStage() {
       if (!stage) return;
       const travel = stage.offsetHeight - window.innerHeight;
@@ -1208,7 +1190,7 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
         headlineArea.style.opacity = String(secondScreen * (1 - clamp(after / 0.4, 0, 1)));
       }
       if (tagline) {
-        const taglineOpacity = (touch.matches ? 1 : secondScreen) * leaving;
+        const taglineOpacity = leaving;
         if (taglineOpacity > 0 && !loops) tagline.style.color = mix(1);
         tagline.style.opacity = String(taglineOpacity);
       }
@@ -1230,9 +1212,9 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
         loopLink.style.visibility = (onTouch ? intro >= 1 : intro > 0.02) ? 'hidden' : '';
         loopLink.style.translate = onTouch && scrolled > 0 ? `0 ${-Math.min(scrolled, lead)}px` : '';
       }
-      // On touch, the play box and "Find your possibility" come up from
-      // below with the page into the bottom corners, and scroll on away
-      // in the hand-over.
+      // The play box and "Find your possibility" come up from below with
+      // the page into the bottom corners, and scroll on away in the
+      // hand-over.
       const riseAndGo = `0 ${(1 - intro) * lead - after * fadePx}px`;
       if (reel) {
         reel.style.opacity = String(intro * REEL_BACKDROP_OPACITY * handoverFade);
@@ -1241,21 +1223,15 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
       }
       // Click or tap anywhere on the second screen to play the showreel.
       if (reelHit) reelHit.style.pointerEvents = reelLive ? 'auto' : 'none';
-      if (reelLive !== wasReelLive) {
-        wasReelLive = reelLive;
-        if (reelLive) window.dispatchEvent(new Event('hero-reel-live'));
-      }
       if (reelButton) {
         // Until the hand-over, where it scrolls away and fades with "Find
         // your possibility". Hidden, not just faded, so its backdrop blur
         // isn't drawn.
-        // With a mouse, only while resting on the showreel screen (as the
-        // cursor). On touch, until the hand-over.
-        reelButton.dataset.past = String(!(onTouch ? leaving > 0 : reelLive));
-        reelButton.style.opacity = onTouch ? String(leaving) : '';
-        if (onTouch) reelButton.style.translate = riseAndGo;
+        reelButton.dataset.past = String(!(leaving > 0));
+        reelButton.style.opacity = String(leaving);
+        reelButton.style.translate = riseAndGo;
       }
-      if (tagline) tagline.style.translate = onTouch ? riseAndGo : scrollAway;
+      if (tagline) tagline.style.translate = riseAndGo;
       popups?.zoomPast(reduceMotion ? 0 : intro);
       if (reduceMotion && popupLayer) popupLayer.style.opacity = String(1 - intro);
     }
@@ -2030,51 +2006,7 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
 
     reelTrigger.addEventListener('click', openReel);
 
-    // With a mouse the play box is the cursor over the showreel screen.
     const reelCard = document.querySelector<HTMLElement>('[data-reel-hit]');
-    if (reelCard && window.matchMedia('(hover: hover)').matches) {
-      let px = 0;
-      let py = 0;
-      let raf = 0;
-      const place = () => {
-        raf = 0;
-        reelTrigger.style.translate = `${px - reelTrigger.offsetWidth / 2}px ${py - reelTrigger.offsetHeight / 2}px`;
-      };
-      reelCard.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const box = reelCard.getBoundingClientRect();
-        px = e.clientX - box.left;
-        py = e.clientY - box.top;
-        if (!reelCard.classList.contains('is-hovered')) {
-          place();
-          reelCard.classList.add('is-hovered');
-        } else if (!raf) raf = requestAnimationFrame(place);
-      });
-      reelCard.addEventListener('pointerleave', () => reelCard.classList.remove('is-hovered'));
-      // Arriving on the showreel screen by scrolling, with the mouse still:
-      // the box comes up under the pointer straight away, rather than
-      // waiting for the mouse to move.
-      let lastX = -1;
-      let lastY = -1;
-      window.addEventListener(
-        'pointermove',
-        (e) => {
-          if (e.pointerType !== 'mouse') return;
-          lastX = e.clientX;
-          lastY = e.clientY;
-        },
-        { passive: true }
-      );
-      window.addEventListener('hero-reel-live', () => {
-        if (lastX < 0) return;
-        const box = reelCard.getBoundingClientRect();
-        if (lastX < box.left || lastX > box.right || lastY < box.top || lastY > box.bottom) return;
-        px = lastX - box.left;
-        py = lastY - box.top;
-        place();
-        reelCard.classList.add('is-hovered');
-      });
-    }
     // A click or tap anywhere on the statement screen plays the showreel,
     // on every device (the play box is just the cue).
     reelCard?.addEventListener('click', (e) => {
