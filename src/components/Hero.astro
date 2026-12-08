@@ -204,6 +204,86 @@ const afterParts = headlineAfter.split(/(\s+)/);
     scrolled to, and scrolls on like everything else. A click or tap
     anywhere on it plays the full reel. */}
 <section class="hero-reel-block relative z-10 px-[var(--page-margin)]" data-hero-reel-block>
+  <div class="hero-reel-intro flex justify-center pb-vertical-m pt-vertical-l">
+  <h1
+    class="hero-headline-shadow hero-headline-fit relative z-20 text-center font-display text-h2 text-front pointer-events-none max-md:text-balance md:whitespace-nowrap"
+  >
+    {loopWords.length > 0 ? (
+      <Fragment>
+        {/* The cycling word sits inside a plain h-[1em] window, same as
+            the static headline text's own line box — the Heavy
+            weight's top/bottom clipping traced back to the font FILE's
+            own declared ascent/descent metrics running well past its
+            actual ink, fixed at the font-face level (see the
+            ascent-override/descent-override comment in global.css), not
+            here. That fix alone wasn't enough to stop next-word
+            show-through during the roll's overshoot, though (confirmed on
+            real mobile devices even with the overshoot fraction shrunk
+            repeatedly) — the actual fix for THAT is the track's own
+            gap-[0.15em] (see data-hero-word-track): stacked frames used
+            to sit directly flush against each other, so an overshoot
+            peeking even slightly past the target frame landed straight on
+            the next word's own ink with zero buffer. The gap gives any
+            reasonable overshoot real empty space to travel through first
+            — see the script's playWordRoll for the matching pixel-based
+            (not percentage-based) roll math this requires.
+            Separately: the window's WIDTH is set to the exact measured
+            advance-width of the current word (see the script below), and
+            this font's rounded terminals paint slightly past that advance
+            width on the right regardless (confirmed live: a Range over
+            the text node measures flush with the window's edge, "govs"/
+            "orgs"/etc.'s trailing "s" is still visibly clipped there).
+            .hero-word-window-clip's clip-path expands the paint region a
+            few px past the window's right edge to cover exactly that —
+            deliberately NOT done by padding the window's actual WIDTH
+            (tried first): that adds dead space only on the right, making
+            the gap to "thinking" visibly bigger than the gap from "For"
+            on the left. clip-path is paint-only, so it can't do that.
+            Bottom inset is likewise NOT flush (-6px, not 0) — confirmed
+            live that "orgs"/"govs" ("g" followed immediately by another
+            letter) flat-clip their descender's tail right at the window's
+            own 1em box edge otherwise. That box height is a literal
+            `1 x font-size` length, unrelated to the font-face's
+            ascent-override/descent-override (tried raising
+            descent-override first — zero visual effect, since those
+            metrics place the baseline within the line box but don't
+            change the box's own fixed height that clip-path clips flush
+            to). The -6px gives the descender real paint room instead,
+            same idea as the right-edge fix above. Widened the track's
+            gap-[0.15em] to gap-[0.25em] to compensate — that gap is also
+            the roll overshoot's safety margin (see playWordRoll), and
+            eating 6px of it here would have reopened the exact
+            adjacent-word show-through bug that gap was added to fix. */}
+        {beforeParts.map((part) => (/^\s*$/.test(part) ? part : <span class="hero-split">{part}</span>))}<span class="hero-split"><span
+          class="hero-word-window-clip relative inline-block h-[1em] align-bottom overflow-visible"
+          data-hero-word-window
+        ><span class="flex flex-col items-start gap-[0.25em]" data-hero-word-track>
+          {/* Only the resting word (frame 0) is real text. The rest paint
+              their word via CSS (::before + data-word, see the style
+              block) so the H1's actual text content — what Google and
+              screen readers read — is just the plain headline, not every
+              alternate word run together ("For peopleplacesbrands…").
+              Pseudo-element text still contributes to each frame's box,
+              so the script's width/height measurements are unaffected. */}
+          {loopWords.map((word, i) =>
+            i === 0 ? (
+              <span class="block h-[1em] whitespace-nowrap leading-none" data-hero-word>{word}</span>
+            ) : (
+              <span
+                class="block h-[1em] whitespace-nowrap leading-none"
+                data-hero-word
+                data-word={word}
+                aria-hidden="true"
+              ></span>
+            )
+          )}
+        </span></span></span><br class="hero-mobile-break" />{afterParts.map((part) => (/^\s*$/.test(part) ? part : <span class="hero-split">{part}</span>))}
+      </Fragment>
+    ) : (
+      headline
+    )}
+  </h1>
+  </div>
   <div class="hero-reel-card relative overflow-hidden rounded-card bg-grey-600">
       {media && (
         <div
@@ -237,87 +317,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
 
         </div>
       )}
-    <div class="pointer-events-none absolute inset-0 z-10 bg-back/35" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-[var(--page-margin)]">
-    <h1
-      class="hero-headline-shadow hero-headline-fit relative z-20 text-center font-display text-h2 text-front pointer-events-none max-md:text-balance md:whitespace-nowrap"
-    >
-      {loopWords.length > 0 ? (
-        <Fragment>
-          {/* The cycling word sits inside a plain h-[1em] window, same as
-              the static headline text's own line box — the Heavy
-              weight's top/bottom clipping traced back to the font FILE's
-              own declared ascent/descent metrics running well past its
-              actual ink, fixed at the font-face level (see the
-              ascent-override/descent-override comment in global.css), not
-              here. That fix alone wasn't enough to stop next-word
-              show-through during the roll's overshoot, though (confirmed on
-              real mobile devices even with the overshoot fraction shrunk
-              repeatedly) — the actual fix for THAT is the track's own
-              gap-[0.15em] (see data-hero-word-track): stacked frames used
-              to sit directly flush against each other, so an overshoot
-              peeking even slightly past the target frame landed straight on
-              the next word's own ink with zero buffer. The gap gives any
-              reasonable overshoot real empty space to travel through first
-              — see the script's playWordRoll for the matching pixel-based
-              (not percentage-based) roll math this requires.
-              Separately: the window's WIDTH is set to the exact measured
-              advance-width of the current word (see the script below), and
-              this font's rounded terminals paint slightly past that advance
-              width on the right regardless (confirmed live: a Range over
-              the text node measures flush with the window's edge, "govs"/
-              "orgs"/etc.'s trailing "s" is still visibly clipped there).
-              .hero-word-window-clip's clip-path expands the paint region a
-              few px past the window's right edge to cover exactly that —
-              deliberately NOT done by padding the window's actual WIDTH
-              (tried first): that adds dead space only on the right, making
-              the gap to "thinking" visibly bigger than the gap from "For"
-              on the left. clip-path is paint-only, so it can't do that.
-              Bottom inset is likewise NOT flush (-6px, not 0) — confirmed
-              live that "orgs"/"govs" ("g" followed immediately by another
-              letter) flat-clip their descender's tail right at the window's
-              own 1em box edge otherwise. That box height is a literal
-              `1 x font-size` length, unrelated to the font-face's
-              ascent-override/descent-override (tried raising
-              descent-override first — zero visual effect, since those
-              metrics place the baseline within the line box but don't
-              change the box's own fixed height that clip-path clips flush
-              to). The -6px gives the descender real paint room instead,
-              same idea as the right-edge fix above. Widened the track's
-              gap-[0.15em] to gap-[0.25em] to compensate — that gap is also
-              the roll overshoot's safety margin (see playWordRoll), and
-              eating 6px of it here would have reopened the exact
-              adjacent-word show-through bug that gap was added to fix. */}
-          {beforeParts.map((part) => (/^\s*$/.test(part) ? part : <span class="hero-split">{part}</span>))}<span class="hero-split"><span
-            class="hero-word-window-clip relative inline-block h-[1em] align-bottom overflow-visible"
-            data-hero-word-window
-          ><span class="flex flex-col items-start gap-[0.25em]" data-hero-word-track>
-            {/* Only the resting word (frame 0) is real text. The rest paint
-                their word via CSS (::before + data-word, see the style
-                block) so the H1's actual text content — what Google and
-                screen readers read — is just the plain headline, not every
-                alternate word run together ("For peopleplacesbrands…").
-                Pseudo-element text still contributes to each frame's box,
-                so the script's width/height measurements are unaffected. */}
-            {loopWords.map((word, i) =>
-              i === 0 ? (
-                <span class="block h-[1em] whitespace-nowrap leading-none" data-hero-word>{word}</span>
-              ) : (
-                <span
-                  class="block h-[1em] whitespace-nowrap leading-none"
-                  data-hero-word
-                  data-word={word}
-                  aria-hidden="true"
-                ></span>
-              )
-            )}
-          </span></span></span><br class="hero-mobile-break" />{afterParts.map((part) => (/^\s*$/.test(part) ? part : <span class="hero-split">{part}</span>))}
-        </Fragment>
-      ) : (
-        headline
-      )}
-    </h1>
-    </div>
     <p class="hero-reel-cue pointer-events-none absolute z-40 font-tag text-detail leading-[18px] text-front">
       <span class="hero-tagline-shadow hero-tagline-pulse relative z-20 inline-flex items-baseline pointer-events-none">
         {tagline}
@@ -726,19 +725,27 @@ const afterParts = headlineAfter.split(/(\s+)/);
     height: 100dvh;
   }
 
-  /* The showreel block: fills the screen below the nav (12px under it,
-     the page margin above the screen's bottom edge) once scrolled to. */
-  .hero-reel-block {
-    padding-top: var(--page-margin);
-  }
+  /* The second block: the headline on the page, the showreel in a card
+     below it, inside the page margins. 16:9 from tablet up (never taller
+     than the screen below the nav), 4:5 on phones. */
   .hero-reel-card {
-    height: calc(
-      100svh - var(--spacing-btn-y-nav) - var(--nav-menu-height) * 0.95 - 12px - var(--page-margin)
-    );
-    min-height: 420px;
+    aspect-ratio: 4 / 5;
+    max-height: calc(100svh - var(--spacing-btn-y-nav) - var(--nav-menu-height) - 24px);
+    width: 100%;
   }
-  .hero-reel-card h1 {
-    color: #fff;
+  @media (min-width: 768px) {
+    .hero-reel-card {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  /* Its colour follows the page's, which turns light while this block is
+     in the middle of the screen (the surface script). */
+  .hero-reel-intro h1 {
+    color: var(--color-front);
+    transition: color 0.6s ease;
+  }
+  :global(html[data-surface='light']) .hero-reel-intro h1 {
+    color: var(--color-back);
   }
   /* The whole card plays the reel (the button follows the mouse over it). */
   .hero-reel-card .reel-hit {
@@ -749,6 +756,12 @@ const afterParts = headlineAfter.split(/(\s+)/);
   .hero-reel-cue {
     right: 16px;
     bottom: calc(16px + 5px);
+  }
+  /* Phones: no room for both in the card, and the page plainly scrolls on. */
+  @media (max-width: 767px) {
+    .hero-reel-cue {
+      display: none;
+    }
   }
   @media (hover: none) {
     .hero-reel-card .reel-trigger-btn {
@@ -789,6 +802,16 @@ const afterParts = headlineAfter.split(/(\s+)/);
     max-width: none;
     padding-right: 6dvh;
     filter: brightness(0) invert(1);
+  }
+  /* On its way up it turns dark with the page when that goes light (see
+     the surface script), so it stays readable. */
+  .hero-biglogo,
+  .hero-marquee-img {
+    transition: filter 0.6s ease;
+  }
+  :global(html[data-surface='light']) .hero-biglogo,
+  :global(html[data-surface='light']) .hero-marquee-img {
+    filter: brightness(0);
   }
   /* Each copy slides left by its own width and starts again, so the two
      side by side read as one endless line. */
@@ -1200,7 +1223,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
       const scrollAway = after ? `0 ${-after * fadePx}px` : '';
 
       if (overlay) overlay.style.opacity = String(1 - intro);
-      if (glow) glow.style.opacity = String(handoverFade);
+      if (glow) glow.style.opacity = String((1 - intro) * handoverFade);
       if (headline && !loops) headline.style.color = mix(Math.round(intro * COLOUR_STEPS) / COLOUR_STEPS);
       if (headlineArea) {
         // Scrolls away with the page in the hand-over, fading as it nears
@@ -1975,6 +1998,31 @@ const afterParts = headlineAfter.split(/(\s+)/);
   // controls. A separate <video> element rather than relocating the
   // existing one, so the background loop keeps playing behind it untouched
   // and there's nothing to move back afterwards.
+  // The page turns light while the headline-and-showreel block crosses the
+  // middle of the screen, and back to dark as Services takes over (the
+  // colours fade, see global.css).
+  {
+    const block = document.querySelector<HTMLElement>('[data-hero-reel-block]');
+    if (block) {
+      const root = document.documentElement;
+      let raf = 0;
+      const setSurface = () => {
+        raf = 0;
+        const box = block.getBoundingClientRect();
+        const mid = window.innerHeight / 2;
+        const light = box.top < mid && box.bottom > mid;
+        if (light) root.dataset.surface = 'light';
+        else delete root.dataset.surface;
+      };
+      const onScroll = () => {
+        if (!raf) raf = requestAnimationFrame(setSurface);
+      };
+      setSurface();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+    }
+  }
+
   const reelTrigger = document.querySelector<HTMLButtonElement>('[data-reel-trigger]');
   const reelOverlay = document.querySelector<HTMLElement>('[data-reel-overlay]');
   const reelClose = document.querySelector<HTMLButtonElement>('[data-reel-close]');

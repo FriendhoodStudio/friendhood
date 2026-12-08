@@ -511,3 +511,21 @@
   padding-inline: 12px;
   font-size: var(--text-detail);
 }
+
+/*
+  Light surface: while a block marked for it is in the middle of the screen
+  (Home's headline-and-showreel block, see Hero.astro), the page fades to
+  the light colour, and the nav logo to dark to stay readable.
+*/
+body {
+  transition: background-color 0.6s ease;
+}
+html[data-surface='light'] body {
+  background-color: var(--color-front);
+}
+.nav-logo-img {
+  transition: filter 0.6s ease;
+}
+html[data-surface='light'] .nav-logo-img {
+  filter: invert(1);
+}
