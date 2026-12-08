@@ -30,7 +30,7 @@ const others = services.filter((s) => s.slug !== service.slug);
 <Layout title={`${service.name} | Friendhood`} description={service.overview} image={service.largeImageUrl}>
   <div class="flex flex-col gap-vertical-xl px-[var(--page-margin)] pt-vertical-xl pb-vertical-xl">
     <header class="flex w-full flex-col gap-vertical-l" data-reveal-group="service-header">
-      <div class="reveal-item flex w-full flex-wrap items-start gap-gutter">
+      <div class="reveal-item flex w-full flex-wrap items-baseline gap-gutter">
         <p class="w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">
           {pad(index + 1)}
         </p>
@@ -48,7 +48,7 @@ const others = services.filter((s) => s.slug !== service.slug);
     {service.overview && (
       <section class="flex w-full flex-col gap-[14px]" data-reveal-group="service-overview">
         <div class="reveal-item h-px w-full bg-front/20"></div>
-        <div class="reveal-item flex w-full flex-wrap items-start gap-gutter">
+        <div class="reveal-item flex w-full flex-wrap items-baseline gap-gutter">
           <h2 class="w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">Overview</h2>
           <p class="min-w-0 flex-1 font-display text-h2 text-front">{service.overview}</p>
         </div>
@@ -58,7 +58,7 @@ const others = services.filter((s) => s.slug !== service.slug);
     {service.modules.length > 0 && (
       <section class="flex w-full flex-col gap-[14px]" data-reveal-group="service-modules">
         <div class="reveal-item h-px w-full bg-front/20"></div>
-        <div class="flex w-full flex-wrap items-start gap-gutter">
+        <div class="flex w-full flex-wrap items-baseline gap-gutter">
           <h2 class="reveal-item w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">What's included</h2>
           <ul class="min-w-0 flex-1">
             {service.modules.map((moduleName, i) => (
@@ -75,7 +75,7 @@ const others = services.filter((s) => s.slug !== service.slug);
     {others.length > 0 && (
       <section class="flex w-full flex-col gap-[14px]" data-reveal-group="service-more">
         <div class="reveal-item h-px w-full bg-front/20"></div>
-        <div class="flex w-full flex-wrap items-start gap-gutter">
+        <div class="flex w-full flex-wrap items-baseline gap-gutter">
           <h2 class="reveal-item w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">More services</h2>
           <ul class="more-services min-w-0 flex-1">
             {others.map((other) => (
@@ -99,6 +99,9 @@ const others = services.filter((s) => s.slug !== service.slug);
 <style>
   .more-row {
     transition: opacity 0.3s ease;
+  }
+  .more-services li:first-child .more-row {
+    padding-top: 0;
   }
   @media (hover: hover) and (pointer: fine) {
     .more-services:hover .more-row:not(:hover) {
