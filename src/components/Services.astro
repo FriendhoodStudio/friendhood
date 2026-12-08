@@ -31,6 +31,7 @@ const serviceList: ServiceItem[] =
     cardTitle: name,
     imageUrl: serviceIcon.src,
     largeImageUrl: serviceIcon.src,
+    hoverImageUrls: [serviceIcon.src, serviceIcon.src, serviceIcon.src],
     overview: '',
     modules: [],
   }));
@@ -48,8 +49,8 @@ const serviceList: ServiceItem[] =
 
   {/* An index, not a grid of tiles: one big row per service, numbered,
       with hairlines between. On a mouse, the hovered row nudges along, the
-      others dim, and that service's picture follows the cursor (see the
-      script). On touch the picture sits small at the row's end instead.
+      others dim, and three of that service's pictures fan out beside the
+      cursor one after another (see the script). On touch the picture sits small at the row's end instead.
       Each row goes to that service on the Services page. */}
   <ol class="services-index w-full border-b border-front/15" data-services-index>
     {serviceList.map((service, i) => (
@@ -57,7 +58,7 @@ const serviceList: ServiceItem[] =
         <a
           href={`/services#${service.slug}`}
           class="services-row group flex w-full cursor-pointer items-center gap-[16px] py-[18px] text-left md:gap-[32px] md:py-[26px]"
-          data-image={service.imageUrl}
+          data-images={service.hoverImageUrls.join(' ')}
         >
           <span class="w-[2.5ch] shrink-0 self-start pt-[0.55em] font-tag text-detail text-grey-300">
             {String(i + 1).padStart(2, '0')}
@@ -77,8 +78,12 @@ const serviceList: ServiceItem[] =
       </li>
     ))}
   </ol>
-  <div class="services-peek pointer-events-none fixed left-0 top-0 z-30 overflow-hidden rounded-small" data-services-peek aria-hidden="true">
-    <img alt="" class="h-full w-full object-cover" data-services-peek-img />
+  <div class="services-peek pointer-events-none fixed left-0 top-0 z-30" data-services-peek aria-hidden="true">
+    {[0, 1, 2].map((n) => (
+      <span class="services-peek-card absolute inset-0 overflow-hidden rounded-small" style={`--n: ${n}`}>
+        <img alt="" class="h-full w-full object-cover" data-services-peek-img />
+      </span>
+    ))}
   </div>
 </section>
 
@@ -142,24 +147,32 @@ const serviceList: ServiceItem[] =
       display: none;
     }
   }
+  /* The splay: three pictures dealt out one after another, fanning from
+     left to right, each landing on top of the one before. */
   .services-peek {
-    width: clamp(200px, 20vw, 320px);
+    width: clamp(150px, 13vw, 210px);
     aspect-ratio: 4 / 5;
-    opacity: 0;
-    scale: 0.6;
-    transition:
-      opacity 0.35s ease,
-      scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
   }
-  .services-peek.is-on {
+  .services-peek-card {
+    --angle: calc((var(--n) - 1) * 9deg);
+    --shift: calc((var(--n) - 1) * 62%);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.35);
+    opacity: 0;
+    transform: translate(calc(var(--shift) * 0.4), 14px) rotate(calc(var(--angle) * 0.3)) scale(0.7);
+    transition:
+      opacity 0.25s ease,
+      transform 0.55s cubic-bezier(0.22, 1.2, 0.36, 1);
+  }
+  .services-peek.is-on .services-peek-card {
     opacity: 1;
-    scale: 1;
+    transform: translate(var(--shift), calc(var(--n) * -4px)) rotate(var(--angle));
+    transition-delay: calc(var(--n) * 90ms);
   }
   @media (prefers-reduced-motion: reduce) {
     .services-name,
     .services-title,
-    .services-peek {
+    .services-peek-card {
       transition: opacity 0.2s ease;
     }
     .services-row:hover .services-name,
@@ -178,14 +191,29 @@ const serviceList: ServiceItem[] =
   // and their resting position — easy to scroll straight past mid-fade.
   initScrollRevealGroup('services', { staggerVh: 0.02, endVh: 0.78 });
 
-  // The picture that follows the cursor over the index: it eases after
-  // the pointer (rather than sticking to it) and tilts a little with the
-  // speed it's moving, then shrinks away when the pointer leaves.
+  // The pictures that follow the cursor over the index: they ease after
+  // the pointer (rather than sticking to it) and tilt a little with the
+  // speed it's moving. Moving onto another service deals its three out
+  // again; they fold away when the pointer leaves.
   const index = document.querySelector<HTMLElement>('[data-services-index]');
   const peek = document.querySelector<HTMLElement>('[data-services-peek]');
-  const peekImg = document.querySelector<HTMLImageElement>('[data-services-peek-img]');
+  const peekImgs = Array.from(document.querySelectorAll<HTMLImageElement>('[data-services-peek-img]'));
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
-  if (index && peek && peekImg) {
+  if (index && peek && peekImgs.length) {
+    // Loads every service's pictures once the pointer first comes near, so
+    // they're there by the time they're dealt out.
+    let preloaded = false;
+    const preload = () => {
+      if (preloaded) return;
+      preloaded = true;
+      index.querySelectorAll<HTMLElement>('[data-images]').forEach((row) =>
+        row.dataset.images!.split(' ').forEach((src) => {
+          new Image().src = src;
+        })
+      );
+    };
+    index.addEventListener('pointerenter', preload);
+    let current: HTMLElement | null = null;
     let x = 0;
     let y = 0;
     let tx = 0;
@@ -211,12 +239,26 @@ const serviceList: ServiceItem[] =
       if (!fine.matches) return;
       const row = (e.target as HTMLElement).closest<HTMLElement>('.services-row');
       // Follows the pointer, but never further left than just past the
-      // hovered name, so it never covers it.
+      // hovered name, so the fan (which reaches out to the left of the
+      // middle picture) never covers it.
       const name = row?.querySelector<HTMLElement>('.services-name');
-      const clear = name ? name.getBoundingClientRect().left + nameWidth(name) + 28 : 0;
-      tx = Math.max(e.clientX + 24, clear);
+      const reach = peek.offsetWidth * 0.62;
+      const clear = name ? name.getBoundingClientRect().left + nameWidth(name) + 28 + reach : 0;
+      tx = Math.max(e.clientX + 24 + reach, clear);
       ty = e.clientY;
-      if (row?.dataset.image && peekImg.getAttribute('src') !== row.dataset.image) peekImg.src = row.dataset.image;
+      if (row && row !== current) {
+        current = row;
+        const srcs = row.dataset.images?.split(' ') ?? [];
+        peekImgs.forEach((img, n) => {
+          if (srcs[n]) img.src = srcs[n];
+        });
+        // Deal them out again for the new service.
+        if (shown) {
+          peek.classList.remove('is-on');
+          void peek.offsetWidth;
+          peek.classList.add('is-on');
+        }
+      }
       if (!shown) {
         if (!raf) {
           x = tx;
@@ -229,6 +271,7 @@ const serviceList: ServiceItem[] =
     });
     const hide = () => {
       shown = false;
+      current = null;
       peek.classList.remove('is-on');
     };
     index.addEventListener('pointerleave', hide);

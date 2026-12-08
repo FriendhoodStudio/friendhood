@@ -184,7 +184,8 @@ export async function fetchHero(): Promise<HeroData | null> {
 const SERVICES_QUERY = `*[_type == "services"][0]{
   descriptor,
   paragraph,
-  services[]{ name, cardTitle, image, overview, "modules": modules[]->title }
+  services[]{ name, cardTitle, image, hoverImages, overview, "modules": modules[]->title },
+  "projectImages": *[_type == "project" && defined(heroImage.asset) && comingSoon != true] | order(orderRank) [0...18].heroImage
 }`;
 
 export async function fetchServices(): Promise<ServicesData | null> {

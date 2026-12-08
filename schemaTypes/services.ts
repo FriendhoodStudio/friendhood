@@ -52,6 +52,15 @@ export default defineType({
               validation: (rule) => rule.required(),
             }),
             defineField({
+              name: 'hoverImages',
+              title: 'Hover images',
+              description:
+                'Up to three pictures that fan out beside the service name when it is hovered on the home page. Until three are set, the service image and case study pictures fill in.',
+              type: 'array',
+              of: [{ type: 'image', options: { hotspot: true } }],
+              validation: (rule) => rule.max(3),
+            }),
+            defineField({
               name: 'overview',
               title: 'Overview',
               type: 'text',

@@ -6,6 +6,8 @@ export interface ServiceItem {
   imageUrl: string;
   /** The same picture, big enough for the top of its own page. */
   largeImageUrl: string;
+  /** Three pictures that fan out beside the name on hover. */
+  hoverImageUrls: string[];
   overview: string;
   modules: string[];
 }
