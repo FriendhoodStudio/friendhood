@@ -13,6 +13,7 @@ const SINGLETON_TYPES = new Set([
   'about',
   'siteSettings',
   'privacyPolicy',
+  'contactPage',
 ]);
 const ORDERABLE_TYPES = new Set(['project']);
 
@@ -68,6 +69,10 @@ export default defineConfig({
               .title('Site Settings')
               .id('siteSettings')
               .child(S.document().schemaType('siteSettings').documentId('siteSettings')),
+            S.listItem()
+              .title('Contact Page')
+              .id('contactPage')
+              .child(S.document().schemaType('contactPage').documentId('contactPage')),
             S.listItem()
               .title('Privacy Policy')
               .id('privacyPolicy')

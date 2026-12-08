@@ -1,24 +1,51 @@
 ---
 /* Start a project: the enquiry form, as one compact card in three short
    steps. Sends to /api/enquiry, which emails hello@ (and Notion / Slack once
-   they're set up). Everything is required except the message. */
+   they're set up). Everything is required except the message. The words
+   come from Studio (Contact Page), falling back to src/lib/contactCopy.ts. */
 import Layout from '../layouts/Layout.astro';
+import { fetchContactPage } from '../lib/sanity/queries';
+import { CONTACT_DEFAULTS, type ContactCopy } from '../lib/contactCopy';
 
-const SERVICES = ['Strategy', 'Brand', 'Digital', 'Engagement', 'Campaigns', 'Production', 'Other'];
-const BUDGETS = ['Under £10k', '£10–25k', '£25–50k', '£50k+', 'Not sure'];
-const TIMELINES = ['0–3 months', '3–6 months', '6–12 months', '12+ months', 'Not sure'];
+const fromStudio = (await fetchContactPage()) ?? {};
+// Anything left blank in Studio keeps its default.
+const copy = Object.fromEntries(
+  Object.entries(CONTACT_DEFAULTS).map(([key, fallback]) => {
+    const value = (fromStudio as Record<string, unknown>)[key];
+    const cleaned = Array.isArray(value)
+      ? value.map((v) => String(v ?? '').trim()).filter(Boolean)
+      : typeof value === 'string'
+        ? value.trim()
+        : '';
+    return [key, cleaned.length ? cleaned : fallback];
+  }),
+) as ContactCopy;
+
+const SERVICES = copy.services;
+const BUDGETS = copy.budgets;
+const TIMELINES = copy.timelines;
 
 const STEPS = [
-  { kicker: 'Start a project', title: "Let's talk about what's next." },
-  { kicker: 'The project', title: 'What do you need?' },
-  { kicker: 'Nearly there', title: 'Anything else we should know?' },
+  { kicker: copy.step1Kicker, title: copy.step1Title },
+  { kicker: copy.step2Kicker, title: copy.step2Title },
+  { kicker: copy.step3Kicker, title: copy.step3Title },
 ];
+
+// A phrase in the copy becomes a link (e.g. "privacy policy"), if it's there.
+const linkify = (text: string, phrase: string, href: string) => {
+  const at = text.toLowerCase().indexOf(phrase);
+  return at === -1
+    ? { before: text, link: '', after: '', href }
+    : { before: text.slice(0, at), link: text.slice(at, at + phrase.length), after: text.slice(at + phrase.length), href };
+};
+const consent = linkify(copy.consentText, 'privacy policy', '/privacy');
+const thanks = linkify(copy.thanksText, 'our work', '/work');
 ---
 
 <Layout title="Start a project | Friendhood" description="Tell us about your project and we'll be in touch.">
   <div class="flex justify-center px-[var(--page-margin)] pt-vertical-xl pb-vertical-xl">
     <div class="contact-card w-full max-w-[600px]" data-contact-card>
-      <form class="flex flex-col" data-contact-form novalidate>
+      <form class="flex flex-col" data-contact-form data-next={copy.nextLabel} data-send={copy.sendLabel} novalidate>
         <div class="contact-top">
           <button type="button" class="contact-back" data-contact-back aria-label="Back" hidden>
             <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
@@ -38,23 +65,23 @@ const STEPS = [
                 <div class="grid grid-cols-1 gap-x-[20px] md:grid-cols-2">
                   <label class="contact-field">
                     <input name="firstName" type="text" autocomplete="given-name" placeholder=" " required />
-                    <span class="contact-ph">First name*</span>
-                    <span class="contact-err">First name is required</span>
+                    <span class="contact-ph">{copy.firstNameLabel}*</span>
+                    <span class="contact-err">{copy.firstNameLabel} is required</span>
                   </label>
                   <label class="contact-field">
                     <input name="lastName" type="text" autocomplete="family-name" placeholder=" " required />
-                    <span class="contact-ph">Last name*</span>
-                    <span class="contact-err">Last name is required</span>
+                    <span class="contact-ph">{copy.lastNameLabel}*</span>
+                    <span class="contact-err">{copy.lastNameLabel} is required</span>
                   </label>
                 </div>
                 <label class="contact-field">
                   <input name="email" type="email" autocomplete="email" placeholder=" " required />
-                  <span class="contact-ph">Email*</span>
+                  <span class="contact-ph">{copy.emailLabel}*</span>
                   <span class="contact-err">Please enter a valid email address</span>
                 </label>
                 <label class="contact-field">
                   <input name="company" type="text" autocomplete="organization" placeholder=" " required />
-                  <span class="contact-ph">Company / organisation*</span>
+                  <span class="contact-ph">{copy.companyLabel}*</span>
                   <span class="contact-err">Company is required</span>
                 </label>
               </div>
@@ -63,7 +90,7 @@ const STEPS = [
             {i === 1 && (
               <div class="contact-fields gap-[26px]">
                 <fieldset class="contact-group" data-required-group="services">
-                  <legend class="contact-legend">What can we help with?* <span class="text-grey-300/60">Pick any</span></legend>
+                  <legend class="contact-legend">{copy.servicesLabel}* <span class="text-grey-300/60">Pick any</span></legend>
                   <div class="flex flex-wrap gap-[6px]">
                     {SERVICES.map((s) => (
                       <label class="contact-chip">
@@ -75,7 +102,7 @@ const STEPS = [
                   <span class="contact-err">Pick at least one</span>
                 </fieldset>
                 <fieldset class="contact-group" data-required-group="budget">
-                  <legend class="contact-legend">Budget*</legend>
+                  <legend class="contact-legend">{copy.budgetLabel}*</legend>
                   <div class="flex flex-wrap gap-[6px]">
                     {BUDGETS.map((b) => (
                       <label class="contact-chip">
@@ -87,7 +114,7 @@ const STEPS = [
                   <span class="contact-err">Pick a budget range</span>
                 </fieldset>
                 <fieldset class="contact-group" data-required-group="timeline">
-                  <legend class="contact-legend">Timeline*</legend>
+                  <legend class="contact-legend">{copy.timelineLabel}*</legend>
                   <div class="flex flex-wrap gap-[6px]">
                     {TIMELINES.map((t) => (
                       <label class="contact-chip">
@@ -105,11 +132,11 @@ const STEPS = [
               <div class="contact-fields gap-[22px]">
                 <label class="contact-field contact-field--area">
                   <textarea name="message" rows="4" placeholder=" "></textarea>
-                  <span class="contact-ph">Tell us more (optional)</span>
+                  <span class="contact-ph">{copy.messageLabel}</span>
                 </label>
                 <label class="contact-consent">
                   <input type="checkbox" name="consent" required />
-                  <span>I've read the <a href="/privacy" class="underline underline-offset-2 hover:text-front">privacy policy</a> and I'm happy for Friendhood to use these details to reply.*</span>
+                  <span>{consent.before}{consent.link && <a href={consent.href} class="underline underline-offset-2 hover:text-front">{consent.link}</a>}{consent.after}*</span>
                 </label>
                 <span class="contact-err contact-err--consent">Please tick the box so we can reply</span>
               </div>
@@ -124,16 +151,16 @@ const STEPS = [
         </label>
 
         <button type="submit" class="contact-next" data-contact-next>
-          <span data-contact-next-label>Next</span>
+          <span data-contact-next-label>{copy.nextLabel}</span>
         </button>
         <p class="contact-status" data-contact-status role="status" aria-live="polite"></p>
       </form>
 
       <div class="contact-done" data-contact-done tabindex="-1" hidden>
-        <p class="font-tag text-detail text-grey-300">Sent</p>
-        <p class="contact-title font-display text-h3 text-front">Thanks, that's with us.</p>
+        <p class="font-tag text-detail text-grey-300">{copy.thanksKicker}</p>
+        <p class="contact-title font-display text-h3 text-front">{copy.thanksTitle}</p>
         <p class="font-body text-body-3 text-grey-300">
-          We'll be in touch within a couple of working days. In the meantime, have a look at <a href="/work" class="text-front underline underline-offset-2">our work</a>.
+          {thanks.before}{thanks.link && <a href={thanks.href} class="text-front underline underline-offset-2">{thanks.link}</a>}{thanks.after}
         </p>
       </div>
     </div>
@@ -414,13 +441,15 @@ const STEPS = [
   if (card && form && done && status && next && nextLabel && back && count && steps.length) {
     let at = 0;
     const last = steps.length - 1;
+    const nextText = form.dataset.next || 'Next';
+    const sendText = form.dataset.send || 'Send enquiry';
 
     function show(i: number) {
       at = i;
       steps.forEach((s, n) => (s.hidden = n !== i));
       back!.hidden = i === 0;
       count!.textContent = String(i + 1);
-      nextLabel!.textContent = i === last ? 'Send enquiry' : 'Next';
+      nextLabel!.textContent = i === last ? sendText : nextText;
       status!.textContent = '';
       // Keep the card in view on small screens.
       if (card!.getBoundingClientRect().top < 0) card!.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -493,7 +522,7 @@ const STEPS = [
       } catch {
         status.textContent = 'Sorry, that didn’t send. Please try again, or email hello@friendhood.co.uk.';
         next.disabled = false;
-        nextLabel.textContent = 'Send enquiry';
+        nextLabel.textContent = sendText;
       }
     });
   }

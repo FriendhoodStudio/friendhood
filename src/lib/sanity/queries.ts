@@ -1,4 +1,5 @@
 import { sanityClient } from 'sanity:client';
+import type { ContactCopy } from '../contactCopy';
 import {
   toProjectCardDataList,
   toHeroData,
@@ -203,6 +204,12 @@ export interface PrivacyPolicyData {
 
 export async function fetchPrivacyPolicy(): Promise<PrivacyPolicyData | null> {
   return sanityClient.fetch<PrivacyPolicyData | null>(PRIVACY_QUERY);
+}
+
+const CONTACT_PAGE_QUERY = `*[_type == "contactPage"][0]`;
+
+export async function fetchContactPage(): Promise<Partial<ContactCopy> | null> {
+  return sanityClient.fetch<Partial<ContactCopy> | null>(CONTACT_PAGE_QUERY);
 }
 
 const FEATURED_WORK_QUERY = `*[_type == "featuredWork"][0]{ descriptor, heading, buttonLabel, buttonHref }`;
