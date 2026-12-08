@@ -57,23 +57,24 @@ import logo from '../assets/nav/friendhood-logo.svg';
 
   /* Same 4-tier breakpoint scale as the rest of the site (0/768/1200/1920) —
      smaller on mobile so it doesn't crowd the headline on a short viewport,
-     scaling back up to the 32px it was sized at on desktop. */
+     scaling back up on desktop. (Heights are three quarters of what they
+     were when the logo file still had room for a ® above the letters.) */
   .backsoon-logo {
-    height: 22px;
+    height: 16.5px;
   }
   @media (min-width: 768px) {
     .backsoon-logo {
-      height: 28px;
+      height: 21px;
     }
   }
   @media (min-width: 1200px) {
     .backsoon-logo {
-      height: 32px;
+      height: 24px;
     }
   }
   @media (min-width: 1920px) {
     .backsoon-logo {
-      height: 36px;
+      height: 27px;
     }
   }
 </style>

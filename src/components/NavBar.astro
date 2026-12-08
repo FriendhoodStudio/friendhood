@@ -35,9 +35,6 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       data-nav-pill
     >
       <a href="/" class="nav-logo glass-chip" data-nav-logo>
-        {/* Left padding is wider than the right on purpose: the logo SVG's own bounding box already
-            reserves ~7px on the right for the ® mark past the last full-height letter, so equal
-            code-level padding would leave the wordmark itself sitting closer to the left edge. */}
         <img src={logo.src} alt="Friendhood — Home" class="nav-logo-img w-auto" />
       </a>
     </div>
@@ -126,14 +123,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     transition: none;
   }
 
-  /* The wordmark's own box reserves a little room on the right for the
-     ® mark, so its chip has a touch less padding there. */
   .nav-logo {
-    padding-left: 16px;
-    padding-right: 12px;
+    padding-inline: 14px;
   }
+  /* The same letter height as before the ® came off (the file's box is
+     now just the letters). */
   .nav-logo-img {
-    height: 58%;
+    height: 43%;
   }
   /* Smaller on phones, so the centred logo keeps clear of Menu. */
   @media (max-width: 767px) {
