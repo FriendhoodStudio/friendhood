@@ -142,6 +142,16 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     .nav-toggle {
       display: none;
     }
+    /* With Menu gone the centre bar is just the wordmark: no glass behind
+       it, just the white logo. */
+    .nav-pill {
+      background-color: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .nav-logo:hover {
+      background-color: transparent;
+    }
   }
 
 </style>
