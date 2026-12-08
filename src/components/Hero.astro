@@ -1,6 +1,5 @@
 ---
 import { fetchHero } from '../lib/sanity/queries';
-import logo from '../assets/nav/friendhood-logo.svg';
 import logoSvg from '../assets/nav/friendhood-logo.svg?raw';
 
 const hero = await fetchHero();
@@ -51,6 +50,8 @@ const afterParts = headlineAfter.split(/(\s+)/);
 // one at a time on load.
 const logoViewBox = logoSvg.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 240.6 22.5';
 const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1]);
+const [, , logoW, logoH] = logoViewBox.split(/\s+/).map(Number);
+const logoAspect = `${logoW} / ${logoH}`;
 ---
 
 {/* pb-vertical-m: the section (and its dark gradient backdrop below, which
@@ -180,7 +181,9 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
       <div class="hero-marquee-row flex w-max">
         {[0, 1].map(() => (
           <span class="hero-marquee-track flex shrink-0">
-            <img src={logo.src} alt="" class="hero-marquee-img" />
+            <svg viewBox={logoViewBox} class="hero-marquee-img block overflow-visible" style={`aspect-ratio: ${logoAspect}`} fill="#F9F7F2">
+              {logoLetters.map((d, i) => <path d={d} class="hero-biglogo-letter" style={`--i: ${i}`} />)}
+            </svg>
           </span>
         ))}
       </div>
@@ -785,8 +788,10 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
     height: 20dvh;
     width: auto;
     max-width: none;
-    padding-right: 6dvh;
     filter: brightness(0) invert(1);
+  }
+  .hero-marquee-track {
+    padding-right: 6dvh;
   }
   /* Each copy slides left by its own width and starts again, so the two
      side by side read as one endless line. */
