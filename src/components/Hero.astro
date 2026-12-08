@@ -1015,9 +1015,13 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
   // change of the headline's word pushes on to the next one.
   const loopsLayer = document.querySelector<HTMLElement>('[data-hero-loops]');
   const loops = loopsLayer ? initHeroLoops(loopsLayer, reduceMotion) : null;
-  // How long the headline holds each word: longer over the videos, since
-  // each word change brings in a new one.
+  // How long the headline holds each word: longer while the videos are on
+  // show, since each word change brings in a new one; quicker on the
+  // showreel screen, where it's just the words.
   const WORD_MS = loops ? 5000 : 2000;
+  const WORD_ON_REEL_MS = 2000;
+  // True once the stage has moved on from the videos to the showreel screen.
+  let pastLoops = false;
   // With reduced motion the word doesn't cycle, so the videos move on by
   // themselves (crossfading rather than pushing).
   if (loops && reduceMotion) window.setInterval(() => loops.next(), WORD_MS);
@@ -1196,6 +1200,7 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
       }
       const wasUnderway = stageUnderway;
       stageUnderway = after > 0.002;
+      pastLoops = intro >= 1;
       if (wasUnderway && !stageUnderway) window.dispatchEvent(new Event('hero-stage-rest'));
       popups?.setPaused(intro > 0.02);
       // The videos go as the logo does, and stop once they're out of sight.
@@ -1842,7 +1847,13 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
 
     // Auto-advances on a timer on every screen, not just touch/no-hover
     // devices — desktop visitors who never hover the word still see it cycle.
-    window.setInterval(advance, WORD_MS);
+    let lastAdvance = performance.now();
+    window.setInterval(() => {
+      const now = performance.now();
+      if (now - lastAdvance < (pastLoops ? WORD_ON_REEL_MS : WORD_MS) - 50) return;
+      lastAdvance = now;
+      advance();
+    }, 250);
 
     let resizeRafId = 0;
     const remeasureWord = () => {
