@@ -64,7 +64,14 @@ const serviceList: ServiceItem[] =
             {String(i + 1).padStart(2, '0')}
           </span>
           <span class="services-name min-w-0 flex-1 font-display text-h2 leading-[0.95] text-front md:text-h1">
-            {service.name}
+            {(() => {
+              // On phones the first word sits on its own line so every
+              // name reads as two lines, whatever its length.
+              const [first, ...rest] = service.name.trim().split(/\s+/);
+              return rest.length ? (
+                <><span class="services-name-first">{first}</span> {rest.join(' ')}</>
+              ) : first;
+            })()}
           </span>
           {service.cardTitle && service.cardTitle !== service.name && (
             <span class="services-title hidden w-[28ch] shrink-0 whitespace-nowrap font-tag text-detail text-grey-300 lg:block">
@@ -116,6 +123,11 @@ const serviceList: ServiceItem[] =
     }
   }
 
+  @media (max-width: 767px) {
+    .services-name-first {
+      display: block;
+    }
+  }
   /* The index. Names step along and the rest dim on a mouse; touch
      devices keep everything still and show the thumbnail instead. */
   .services-name,
