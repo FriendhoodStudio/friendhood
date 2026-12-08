@@ -103,21 +103,21 @@ const tabNames: Record<string, string> = {
   }
   /* Once the row sticks, a band of the page's black sits behind it and the
      nav, the width of the screen, so the sections don't show through the
-     glass as they scroll under. Its bottom edge softens into a short blur
-     rather than a hard line. */
+     glass as they scroll under. Just below the row its edge softens over
+     a few pixels rather than ending in a hard line. */
   .services-tabs::before {
     content: '';
     position: absolute;
     z-index: -1;
     top: calc(-1 * var(--stuck-top));
-    bottom: -28px;
+    bottom: -20px;
     left: calc(-1 * var(--page-margin));
     right: calc(-1 * var(--page-margin));
     background: var(--color-back);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 200ms ease;
@@ -220,7 +220,9 @@ const tabNames: Record<string, string> = {
     if (!tabsNav || !intro) return;
     const stuckAt = parseFloat(getComputedStyle(tabsNav).top) || 0;
     const sticksFrom = intro.getBoundingClientRect().bottom + window.scrollY - stuckAt;
-    const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+    // The section's top (and the line ending the one before it) lands just
+    // under the stuck row, behind the black band.
+    const margin = stuckAt + tabsNav.offsetHeight + 4;
     const top = Math.max(section.getBoundingClientRect().top + window.scrollY - margin, sticksFrom);
     window.scrollTo({ top: Math.ceil(top), behavior });
   };
