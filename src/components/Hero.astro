@@ -206,7 +206,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
 <section class="hero-statement relative z-10 px-[var(--page-margin)]" data-hero-reel-block>
   <div class="flex flex-col gap-vertical-m" data-hero-statement-text>
     <h1
-    class="hero-headline-shadow relative font-display text-h2 max-md:text-balance md:whitespace-nowrap"
+    class="hero-headline-shadow relative font-display text-h1 max-md:text-balance md:whitespace-nowrap"
   >
     {loopWords.length > 0 ? (
       <Fragment>
@@ -577,7 +577,9 @@ const afterParts = headlineAfter.split(/(\s+)/);
   .hero-mobile-break {
     display: none;
   }
-  @media (max-width: 767px) {
+  /* At H1 size the headline only fits on one line, with its longest word,
+     from 1440px wide: below that it breaks after the word. */
+  @media (max-width: 1439px) {
     .hero-mobile-break {
       display: block;
     }
@@ -1937,7 +1939,10 @@ const afterParts = headlineAfter.split(/(\s+)/);
         const box = block.getBoundingClientRect();
         const text = block.querySelector<HTMLElement>('[data-hero-statement-text]')!.getBoundingClientRect();
         const mid = window.innerHeight / 2;
-        const past = text.top < mid;
+        // Turns light as the headline passes three quarters of the way
+        // down the screen, so the fade has finished by the time it reaches
+        // the middle.
+        const past = text.top < window.innerHeight * 0.75;
         const light = past && box.bottom > mid;
         if (light) root.dataset.surface = 'light';
         else delete root.dataset.surface;
