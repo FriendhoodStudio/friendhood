@@ -1,0 +1,117 @@
+---
+/* A page for each service, reached from the services list on Home and
+   About: the name and its line, one big picture, what it is, what's in it,
+   and the other services to move on to. Quiet on purpose, in the same
+   label-column-and-hairline language as the case studies. */
+import Layout from '../../layouts/Layout.astro';
+import { fetchServices } from '../../lib/sanity/queries';
+import type { ServiceItem } from '../../types/services';
+
+export async function getStaticPaths() {
+  const data = await fetchServices();
+  const services = data?.services ?? [];
+  return services.map((service, i) => ({
+    params: { slug: service.slug },
+    props: { service, index: i, services },
+  }));
+}
+
+interface Props {
+  service: ServiceItem;
+  index: number;
+  services: ServiceItem[];
+}
+
+const { service, index, services } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+const others = services.filter((s) => s.slug !== service.slug);
+---
+
+<Layout title={`${service.name} | Friendhood`} description={service.overview} image={service.largeImageUrl}>
+  <div class="flex flex-col gap-vertical-xl px-[var(--page-margin)] pt-vertical-xl pb-vertical-xl">
+    <header class="flex w-full flex-col gap-vertical-l" data-reveal-group="service-header">
+      <div class="reveal-item flex w-full flex-wrap items-start gap-gutter">
+        <p class="w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">
+          Service {pad(index + 1)} / {pad(services.length)}
+        </p>
+        <div class="flex min-w-0 flex-1 flex-col gap-[18px]">
+          <h1 class="font-display text-h1 text-front">{service.name}</h1>
+          <p class="font-body text-body-1 text-grey-300">{service.cardTitle}</p>
+        </div>
+      </div>
+
+      <div class="reveal-item aspect-[16/9] w-full overflow-hidden rounded-small">
+        <img src={service.largeImageUrl} alt="" class="h-full w-full object-cover" loading="eager" />
+      </div>
+    </header>
+
+    {service.overview && (
+      <section class="flex w-full flex-col gap-[14px]" data-reveal-group="service-overview">
+        <div class="reveal-item h-px w-full bg-front/20"></div>
+        <div class="reveal-item flex w-full flex-wrap items-start gap-gutter">
+          <h2 class="w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">Overview</h2>
+          <p class="min-w-0 flex-1 font-display text-h2 text-front">{service.overview}</p>
+        </div>
+      </section>
+    )}
+
+    {service.modules.length > 0 && (
+      <section class="flex w-full flex-col gap-[14px]" data-reveal-group="service-modules">
+        <div class="reveal-item h-px w-full bg-front/20"></div>
+        <div class="flex w-full flex-wrap items-start gap-gutter">
+          <h2 class="reveal-item w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">What's included</h2>
+          <ul class="min-w-0 flex-1">
+            {service.modules.map((moduleName, i) => (
+              <li class="reveal-item flex items-baseline gap-[16px] border-b border-front/15 py-[16px] first:pt-0">
+                <span class="w-[2.5ch] shrink-0 font-tag text-detail text-grey-300">{pad(i + 1)}</span>
+                <span class="font-body text-body-1 text-front">{moduleName}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    {others.length > 0 && (
+      <section class="flex w-full flex-col gap-[14px]" data-reveal-group="service-more">
+        <div class="reveal-item h-px w-full bg-front/20"></div>
+        <div class="flex w-full flex-wrap items-start gap-gutter">
+          <h2 class="reveal-item w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">More services</h2>
+          <ul class="more-services min-w-0 flex-1">
+            {others.map((other) => (
+              <li class="reveal-item border-b border-front/15">
+                <a
+                  href={`/services/${other.slug}`}
+                  class="more-row flex items-baseline justify-between gap-[16px] py-[16px]"
+                >
+                  <span class="font-body text-body-1 text-front">{other.name}</span>
+                  <span class="hidden text-right font-tag text-detail text-grey-300 md:block">{other.cardTitle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .more-row {
+    transition: opacity 0.3s ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .more-services:hover .more-row:not(:hover) {
+      opacity: 0.35;
+    }
+  }
+</style>
+
+<script>
+  import { initScrollRevealGroup } from '../../lib/scrollReveal';
+
+  initScrollRevealGroup('service-header');
+  initScrollRevealGroup('service-overview');
+  initScrollRevealGroup('service-modules');
+  initScrollRevealGroup('service-more');
+</script>

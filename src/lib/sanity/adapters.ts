@@ -338,6 +338,15 @@ export interface RawServices {
   services: RawServiceItem[];
 }
 
+/** "Creative engagement" → "creative-engagement". */
+export function serviceSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/&/g, 'and')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 export function toServicesData(raw: RawServices): ServicesData {
   return {
     descriptor: raw.descriptor,
@@ -345,8 +354,10 @@ export function toServicesData(raw: RawServices): ServicesData {
     services: raw.services.map(
       (item): ServiceItem => ({
         name: item.name,
+        slug: serviceSlug(item.name),
         cardTitle: item.cardTitle,
         imageUrl: urlFor(item.image).width(IMAGE_WIDTH.sm).fit('max').url(),
+        largeImageUrl: urlFor(item.image).width(IMAGE_WIDTH.xl).fit('max').url(),
         overview: item.overview,
         modules: item.modules,
       })
