@@ -3,8 +3,7 @@ import logo from '../assets/nav/friendhood-logo.svg';
 import NavMenuOverlay from './NavMenuOverlay.astro';
 
 // On desktop the pages sit right in the bar as chips (the Menu button is
-// for smaller screens); "Talk to us" goes to the footer on whichever page
-// you're on.
+// for smaller screens); "Talk to us" opens the Start a project form.
 const desktopLinks = [
   { label: 'Work', href: '/work' },
   { label: 'Services', href: '/services' },
@@ -28,7 +27,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
           {link.label}
         </a>
       ))}
-      <a href="#contact" class="glass-chip glass-chip--accent ml-[6px]">Talk to us</a>
+      <a href="/contact" class="glass-chip glass-chip--accent ml-[6px]">Talk to us</a>
     </nav>
     <div
       class="nav-pill pointer-events-auto"

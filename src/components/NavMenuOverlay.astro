@@ -72,12 +72,24 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
         )}
       </div>
     </div>
+
+    <a
+      href="/contact"
+      class="menu-item menu-link glass-chip glass-chip--accent menu-cta"
+      data-delay={(pageLinks.length + 1 + contactLinks.length) * STAGGER_MS}
+    >
+      Start a project
+    </a>
   </div>
 </div>
 
 <style>
   .menu-item {
     opacity: 0;
+  }
+  .menu-cta {
+    height: 48px;
+    padding-inline: 22px;
   }
 
   /* Applied once the WAAPI entrance animation finishes and is cancelled —
