@@ -281,7 +281,7 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
 
   {/* gap reduced from gap-vertical-s to gap-vertical-xs — brings the
       tagline right up close to the showreel below it. */}
-    <p class="absolute inset-x-0 bottom-[28px] z-40 text-center font-tag text-detail text-front" data-hero-tagline>
+    <p class="pointer-events-none absolute inset-x-0 bottom-[28px] z-40 text-center font-tag text-detail text-front" data-hero-tagline>
       <span class="hero-tagline-shadow hero-tagline-pulse relative z-20 inline-flex items-baseline pointer-events-none">
         {tagline}
         <svg
