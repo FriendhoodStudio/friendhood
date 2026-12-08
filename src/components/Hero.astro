@@ -183,7 +183,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
     </div>
   ))}
 
-  <div class="hero-headline-area absolute inset-0 flex items-center justify-center px-[var(--page-margin)]" data-hero-headline-area>
+  <div class="hero-headline-area pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-[var(--page-margin)]" data-hero-headline-area>
     {/* Project images, filled in by the script below: by default a stream
         of soft bubbles rising behind the headline (initHeroStream, which
         sets the layer's own stacking and size), or with ?hero=field the
