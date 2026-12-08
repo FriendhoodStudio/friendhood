@@ -164,6 +164,9 @@ const serviceList: ServiceItem[] =
       opacity 0.25s ease,
       transform 0.55s cubic-bezier(0.22, 1.2, 0.36, 1);
   }
+  .services-peek.is-resetting .services-peek-card {
+    transition: none;
+  }
   .services-peek.is-on .services-peek-card {
     opacity: 1;
     transform: translate(var(--shift), calc(var(--n) * -4px)) rotate(var(--angle));
@@ -248,14 +251,19 @@ const serviceList: ServiceItem[] =
       ty = e.clientY;
       if (row && row !== current) {
         current = row;
+        // Deal them out again for the new service: gathered back up at
+        // once (no transition), pictures swapped, then dealt out one by one.
+        if (shown) {
+          peek.classList.add('is-resetting');
+          peek.classList.remove('is-on');
+          void peek.offsetWidth;
+        }
         const srcs = row.dataset.images?.split(' ') ?? [];
         peekImgs.forEach((img, n) => {
           if (srcs[n]) img.src = srcs[n];
         });
-        // Deal them out again for the new service.
         if (shown) {
-          peek.classList.remove('is-on');
-          void peek.offsetWidth;
+          peek.classList.remove('is-resetting');
           peek.classList.add('is-on');
         }
       }
