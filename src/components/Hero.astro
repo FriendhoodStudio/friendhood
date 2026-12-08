@@ -1399,10 +1399,14 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
           if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
           const fresh = gap > 160 || abs > prevAbs * 1.4 + 3;
           // Landed on a sticky stop: the rest of that swipe (its momentum
-          // tail, however it surges) is absorbed until the wheel goes quiet
-          // for a moment, so one swipe can't carry on through the stop.
+          // tail) is absorbed until the wheel goes quiet for a moment, so
+          // one swipe can't carry on through the stop. A deliberate new
+          // swipe (a surge) gets through after a beat, and the hold never
+          // lasts long.
           if (holdingSince) {
-            if (gap < 200 && now - holdingSince < 1500) {
+            const held = now - holdingSince;
+            const surge = abs > prevAbs * 1.4 + 3;
+            if (gap < 200 && held < 800 && !(surge && held > 250)) {
               e.preventDefault();
               return;
             }
@@ -1563,8 +1567,8 @@ const logoLetters = [...logoSvg.matchAll(/<path d="([^"]+)"/g)].map((m) => m[1])
         const from = down ? m.points.filter((pt) => pt < m.scrolled).pop() : m.points.find((pt) => pt > m.scrolled);
         let target = nextAhead(m, down ? 1 : -1);
         // The headline-on-the-showreel screen holds firmer: anything under
-        // a third of a screen past it (a wheel click or two) settles back.
-        const nudge = from === m.points[1] ? window.innerHeight * 0.33 : SETTLE_NUDGE_PX;
+        // a fifth of a screen past it (a wheel click or two) settles back.
+        const nudge = from === m.points[1] ? window.innerHeight * 0.2 : SETTLE_NUDGE_PX;
         if (from !== undefined && Math.abs(m.scrolled - from) < nudge) target = from;
         if (target === null) return;
         glideTo(m.top + target);
