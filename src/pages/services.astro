@@ -13,6 +13,16 @@ const intro =
   data?.paragraph ??
   "We're a strategic branding studio built to help you understand now and make what's coming next.";
 const pad = (n: number) => String(n).padStart(2, '0');
+// The sticky row uses short names so it fits; a service not listed here
+// shows its full name.
+const tabNames: Record<string, string> = {
+  'brand-strategy': 'Strategy',
+  'brand-identity': 'Brand',
+  'digital-design': 'Digital',
+  'creative-engagement': 'Engagement',
+  'creative-campaigns': 'Campaigns',
+  'creative-production': 'Production',
+};
 ---
 
 <Layout
@@ -32,7 +42,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <li>
             <a href={`#${service.slug}`} class="glass-chip" data-services-tab={service.slug}>
               <span class="opacity-50">{pad(i + 1)}</span>
-              {service.name}
+              {tabNames[service.slug] ?? service.name}
             </a>
           </li>
         ))}
