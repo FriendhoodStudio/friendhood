@@ -33,7 +33,6 @@ export default defineType({
     { name: 'thanks', title: 'After sending' },
   ],
   fields: [
-    str('kicker', 'Small heading', 'intro'),
     str('title', 'Heading', 'intro'),
     str('firstNameLabel', 'First name label', 'step1'),
     str('lastNameLabel', 'Last name label', 'step1'),
