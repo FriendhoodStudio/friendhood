@@ -12,6 +12,7 @@ const SINGLETON_TYPES = new Set([
   'featuredWork',
   'about',
   'siteSettings',
+  'privacyPolicy',
 ]);
 const ORDERABLE_TYPES = new Set(['project']);
 
@@ -67,6 +68,10 @@ export default defineConfig({
               .title('Site Settings')
               .id('siteSettings')
               .child(S.document().schemaType('siteSettings').documentId('siteSettings')),
+            S.listItem()
+              .title('Privacy Policy')
+              .id('privacyPolicy')
+              .child(S.document().schemaType('privacyPolicy').documentId('privacyPolicy')),
             S.divider(),
             orderableDocumentListDeskItem({ type: 'project', title: 'Project', S, context }),
             ...S.documentTypeListItems().filter(

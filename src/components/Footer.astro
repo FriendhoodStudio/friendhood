@@ -83,7 +83,11 @@ const year = new Date().getFullYear();
 
   <div class="footer-legal-row flex w-full flex-col items-start gap-[8px]">
     <p class="footer-legal font-body text-front">{descriptor}</p>
-    <p class="footer-legal font-body text-front">All rights reserved &copy;<span data-footer-year>{year}</span></p>
+    <p class="footer-legal font-body text-front">
+      All rights reserved &copy;<span data-footer-year>{year}</span>
+      <span class="mx-[0.5em] opacity-40">·</span><a href="/privacy" class="underline-offset-2 hover:underline">Privacy</a>
+      <span class="mx-[0.5em] opacity-40">·</span><button type="button" class="cursor-pointer underline-offset-2 hover:underline" data-cookie-settings>Cookie settings</button>
+    </p>
   </div>
 </footer>
 

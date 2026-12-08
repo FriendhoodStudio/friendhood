@@ -1,0 +1,246 @@
+---
+/* Asks before Google Analytics runs (its cookies aren't essential, so UK
+   law needs a yes first). Slides up from the bottom once you're past the
+   home page's hero (or a little way down any other page), and stays away
+   once you've chosen. "Cookie settings" in the footer brings it back.
+
+   Analytics only loads after "Accept all", and only when a measurement ID
+   is set (PUBLIC_GA_MEASUREMENT_ID). */
+const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
+---
+
+<div
+  class="cookie-banner fixed bottom-[var(--page-margin)] left-[var(--page-margin)] right-[var(--page-margin)] z-[60] md:right-auto md:w-[460px]"
+  role="region"
+  aria-label="Cookies"
+  data-cookie-banner
+  data-ga-id={gaId}
+  hidden
+>
+  <div class="cookie-card overflow-hidden rounded-m text-front">
+    <div class="flex items-center justify-between gap-[16px] px-[16px] pb-[12px] pt-[14px]">
+      <p class="font-body text-body-1">We use cookies</p>
+      <button type="button" class="cookie-close glass-chip" aria-label="Close" data-cookie-close>
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+          <path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+    <div class="cookie-details" data-cookie-details>
+      <div class="min-h-0 overflow-hidden">
+        <p class="px-[16px] pb-[14px] font-body text-detail text-grey-300">
+          With your OK, we use Google Analytics to see how people find and use the site, so we can make it better. It sets cookies and shares that data with Google. Nothing loads unless you accept, and you can change your mind any time from Cookie settings at the foot of the page. More in our <a href="/privacy" class="text-front underline underline-offset-2">privacy policy</a>.
+        </p>
+      </div>
+    </div>
+    <div class="h-px w-full bg-front/15"></div>
+    <div class="flex items-center justify-between gap-[12px] p-[8px] pl-[16px]">
+      <button type="button" class="cookie-link font-tag text-detail" aria-expanded="false" data-cookie-more>
+        <span data-cookie-more-label>Show details</span>
+      </button>
+      <div class="flex items-center gap-[6px]">
+        <button type="button" class="glass-chip cookie-choice" data-cookie-choice="denied">Reject all</button>
+        <button type="button" class="glass-chip cookie-choice cookie-choice--accept" data-cookie-choice="granted">Accept all</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .cookie-card {
+    background-color: rgb(41 40 45 / 0.85);
+    -webkit-backdrop-filter: blur(18px) saturate(2.2);
+    backdrop-filter: blur(18px) saturate(2.2);
+  }
+  /* Comes up from below the screen's edge, and goes back down. */
+  .cookie-banner {
+    translate: 0 calc(100% + var(--page-margin) + 8px);
+    transition: translate 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .cookie-banner.is-shown {
+    translate: 0 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cookie-banner {
+      transition: none;
+    }
+  }
+  .cookie-close {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+  .cookie-choice {
+    height: 34px;
+    padding-inline: 12px;
+    font-size: var(--text-detail);
+  }
+  /* Reject is as easy to see and press as Accept. */
+  .cookie-choice,
+  .cookie-close {
+    background-color: rgb(249 247 242 / 0.12);
+    color: var(--color-front);
+  }
+  .cookie-choice:hover,
+  .cookie-close:hover {
+    background-color: rgb(249 247 242 / 0.22);
+  }
+  .cookie-choice--accept {
+    background-color: var(--color-front);
+    color: var(--color-back);
+  }
+  .cookie-choice--accept:hover {
+    background-color: var(--color-accent-yellow);
+  }
+  .cookie-link {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  /* The details open by growing to their own height. */
+  .cookie-details {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .cookie-details.is-open {
+    grid-template-rows: 1fr;
+  }
+</style>
+
+<script>
+  const KEY = 'fh-cookie-consent';
+  const banner = document.querySelector<HTMLElement>('[data-cookie-banner]');
+
+  const stored = (): string | null => {
+    try {
+      return localStorage.getItem(KEY);
+    } catch {
+      return null;
+    }
+  };
+
+  // Google Analytics, loaded only once there's a yes.
+  let gaLoaded = false;
+  const loadAnalytics = () => {
+    const id = banner?.dataset.gaId;
+    if (!id || gaLoaded) return;
+    gaLoaded = true;
+    const w = window as unknown as { dataLayer: unknown[]; gtag: (...args: unknown[]) => void };
+    w.dataLayer = w.dataLayer || [];
+    w.gtag = function gtag() {
+      // gtag expects the arguments object itself.
+      // eslint-disable-next-line prefer-rest-params
+      w.dataLayer.push(arguments);
+    };
+    w.gtag('consent', 'default', {
+      analytics_storage: 'granted',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied',
+    });
+    w.gtag('js', new Date());
+    w.gtag('config', id);
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+    document.head.append(s);
+  };
+
+  // Taking a yes back: stop analytics and clear the cookies it left.
+  const clearAnalytics = () => {
+    const w = window as unknown as { gtag?: (...args: unknown[]) => void };
+    w.gtag?.('consent', 'update', { analytics_storage: 'denied' });
+    const host = location.hostname.split('.');
+    const domains = ['', location.hostname, ...host.map((_, i) => '.' + host.slice(i).join('.'))];
+    for (const c of document.cookie.split(';')) {
+      const name = c.split('=')[0].trim();
+      if (!name.startsWith('_ga')) continue;
+      for (const d of domains) {
+        document.cookie = `${name}=; Max-Age=0; path=/${d ? `; domain=${d}` : ''}`;
+      }
+    }
+  };
+
+  if (stored() === 'granted') loadAnalytics();
+
+  if (banner) {
+    const details = banner.querySelector<HTMLElement>('[data-cookie-details]')!;
+    const more = banner.querySelector<HTMLButtonElement>('[data-cookie-more]')!;
+    const moreLabel = banner.querySelector<HTMLElement>('[data-cookie-more-label]')!;
+
+    const show = () => {
+      banner.hidden = false;
+      requestAnimationFrame(() => requestAnimationFrame(() => banner.classList.add('is-shown')));
+    };
+    const hide = () => {
+      banner.classList.remove('is-shown');
+      window.setTimeout(() => {
+        if (!banner.classList.contains('is-shown')) banner.hidden = true;
+      }, 650);
+    };
+
+    more.addEventListener('click', () => {
+      const open = details.classList.toggle('is-open');
+      more.setAttribute('aria-expanded', String(open));
+      moreLabel.textContent = open ? 'Hide details' : 'Show details';
+    });
+
+    banner.querySelectorAll<HTMLButtonElement>('[data-cookie-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const choice = btn.dataset.cookieChoice!;
+        try {
+          localStorage.setItem(KEY, choice);
+        } catch {
+          /* private mode: the choice holds for this page only */
+        }
+        if (choice === 'granted') loadAnalytics();
+        else clearAnalytics();
+        hide();
+      });
+    });
+
+    // Closing without choosing: no analytics, and not asked again until
+    // the next visit.
+    banner.querySelector('[data-cookie-close]')!.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem(KEY, 'closed');
+      } catch {
+        /* ignore */
+      }
+      hide();
+    });
+
+    // "Cookie settings" anywhere on the page brings it back.
+    document.querySelectorAll('[data-cookie-settings]').forEach((el) =>
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        show();
+      })
+    );
+
+    const closedThisVisit = (() => {
+      try {
+        return sessionStorage.getItem(KEY) === 'closed';
+      } catch {
+        return false;
+      }
+    })();
+
+    if (!stored() && !closedThisVisit) {
+      // Waits until you're past the home page's hero, or a little way down
+      // any other page.
+      const hero = document.querySelector<HTMLElement>('.hero-stage');
+      const past = () =>
+        hero ? hero.getBoundingClientRect().bottom <= window.innerHeight + 1 : window.scrollY > window.innerHeight * 0.3;
+      const check = () => {
+        if (!past()) return;
+        window.removeEventListener('scroll', check);
+        show();
+      };
+      window.addEventListener('scroll', check, { passive: true });
+      check();
+    }
+  }
+</script>

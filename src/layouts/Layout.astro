@@ -3,6 +3,7 @@ import '../styles/global.css';
 import NavBar from '../components/NavBar.astro';
 import Footer from '../components/Footer.astro';
 import BackSoon from '../components/BackSoon.astro';
+import CookieBanner from '../components/CookieBanner.astro';
 import { fetchSiteSettings } from '../lib/sanity/queries';
 
 interface Props {
@@ -126,6 +127,7 @@ const structuredData = {
         <NavBar />
         <slot />
         <Footer />
+        <CookieBanner />
       </Fragment>
     )}
   </body>

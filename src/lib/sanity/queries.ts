@@ -193,6 +193,18 @@ export async function fetchServices(): Promise<ServicesData | null> {
   return raw ? toServicesData(raw) : null;
 }
 
+const PRIVACY_QUERY = `*[_type == "privacyPolicy"][0]{ updated, intro, sections[]{ heading, text } }`;
+
+export interface PrivacyPolicyData {
+  updated?: string | null;
+  intro?: string | null;
+  sections?: { heading: string; text: string }[] | null;
+}
+
+export async function fetchPrivacyPolicy(): Promise<PrivacyPolicyData | null> {
+  return sanityClient.fetch<PrivacyPolicyData | null>(PRIVACY_QUERY);
+}
+
 const FEATURED_WORK_QUERY = `*[_type == "featuredWork"][0]{ descriptor, heading, buttonLabel, buttonHref }`;
 
 export async function fetchFeaturedWork(): Promise<FeaturedWorkData | null> {

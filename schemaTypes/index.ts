@@ -12,6 +12,7 @@ import linkCards from './linkCards';
 import carouselImage from './carouselImage';
 import siteSettings from './siteSettings';
 import seo from './seo';
+import privacyPolicy from './privacyPolicy';
 
 export const schemaTypes = [
   project,
@@ -28,4 +29,5 @@ export const schemaTypes = [
   carouselImage,
   siteSettings,
   seo,
+  privacyPolicy,
 ];
