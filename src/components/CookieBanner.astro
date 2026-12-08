@@ -1,8 +1,8 @@
 ---
 /* Asks before Google Analytics runs (its cookies aren't essential, so UK
    law needs a yes first). Slides up from the bottom once you're past the
-   home page's hero (or a little way down any other page), and stays away
-   once you've chosen. "Cookie settings" in the footer brings it back.
+   home page's hero (or a little way down any other page), in the bottom
+   right on bigger screens, and stays away once you've chosen. "Cookie settings" in the footer brings it back.
 
    Analytics only loads after "Accept all", and only when a measurement ID
    is set (PUBLIC_GA_MEASUREMENT_ID). */
@@ -10,7 +10,7 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
 ---
 
 <div
-  class="cookie-banner fixed bottom-[var(--page-margin)] left-[var(--page-margin)] right-[var(--page-margin)] z-[60] md:right-auto md:w-[460px]"
+  class="cookie-banner fixed bottom-[var(--page-margin)] left-[var(--page-margin)] right-[var(--page-margin)] z-[60] md:left-auto md:w-[460px]"
   role="region"
   aria-label="Cookies"
   data-cookie-banner
