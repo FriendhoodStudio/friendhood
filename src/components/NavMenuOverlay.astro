@@ -12,6 +12,12 @@ const pageLinks: PageLink[] = navMenu?.pageLinks ?? [
   { label: 'Work', href: '/work' },
   { label: 'About', href: '/about' },
 ];
+// Services has its own page now. Until it's added to the menu in Studio,
+// it goes in after Work.
+if (!pageLinks.some((link) => link.href.replace(/\/$/, '') === '/services')) {
+  const at = pageLinks.findIndex((link) => link.href.replace(/\/$/, '') === '/work');
+  pageLinks.splice(at === -1 ? pageLinks.length : at + 1, 0, { label: 'Services', href: '/services' });
+}
 
 const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
   { label: 'Email', linkType: 'email', email: 'hello@friendhood.co.uk' },

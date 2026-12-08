@@ -1,6 +1,16 @@
 ---
 import logo from '../assets/nav/friendhood-logo.svg';
 import NavMenuOverlay from './NavMenuOverlay.astro';
+
+// On desktop the pages sit right in the bar (the Menu button is for
+// smaller screens); Contact goes to the footer on whichever page you're on.
+const desktopLinks = [
+  { label: 'Work', href: '/work' },
+  { label: 'Services', href: '/services' },
+  { label: 'About', href: '/about' },
+];
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
 <header class="group pointer-events-none fixed inset-x-0 top-0 z-50" data-nav-bar data-open="false">
@@ -23,6 +33,20 @@ import NavMenuOverlay from './NavMenuOverlay.astro';
 
       {/* A short divider, inset top and bottom (Figma 7893:3750). */}
       <span class="nav-divider w-px shrink-0 bg-front/15" aria-hidden="true"></span>
+
+      <nav class="nav-links hidden items-center" aria-label="Main">
+        {desktopLinks.map((link) => (
+          <a
+            href={link.href}
+            class:list={['nav-link font-tag text-detail', isCurrent(link.href) && 'is-current']}
+            aria-current={isCurrent(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))}
+        <span class="nav-divider w-px shrink-0 bg-front/15" aria-hidden="true"></span>
+        <a href="#contact" class="nav-link nav-contact font-tag text-detail">Contact</a>
+      </nav>
 
       <button
         type="button"
@@ -94,6 +118,39 @@ import NavMenuOverlay from './NavMenuOverlay.astro';
 
   .nav-divider {
     height: calc(var(--nav-menu-height) * 0.57);
+  }
+
+  /* Desktop: Work, Services and About in the bar, then Contact. */
+  .nav-link {
+    display: flex;
+    align-items: center;
+    height: var(--nav-menu-height);
+    padding-inline: 18px;
+    font-size: calc(var(--text-detail) * 1.12);
+    color: rgb(249 247 242 / 0.6);
+    transition: color 0.3s ease;
+  }
+  .nav-link:hover,
+  .nav-link.is-current {
+    color: var(--color-front);
+  }
+  .nav-links .nav-divider {
+    margin-inline: 6px;
+  }
+  .nav-contact {
+    padding-right: 24px;
+    color: var(--color-accent-yellow);
+  }
+  .nav-contact:hover {
+    color: var(--color-front);
+  }
+  @media (min-width: 1200px) {
+    .nav-links {
+      display: flex;
+    }
+    .nav-links + .nav-toggle {
+      display: none;
+    }
   }
 
   /* 5% bigger than the shared mobile/tablet default (80% → 84%) — mobile

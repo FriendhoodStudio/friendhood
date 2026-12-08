@@ -50,12 +50,12 @@ const serviceList: ServiceItem[] =
       with hairlines between. On a mouse, the hovered row nudges along, the
       others dim, and that service's picture follows the cursor (see the
       script). On touch the picture sits small at the row's end instead.
-      Each row goes to that service's own page. */}
+      Each row goes to that service on the Services page. */}
   <ol class="services-index w-full border-b border-front/15" data-services-index>
     {serviceList.map((service, i) => (
       <li class="reveal-item border-t border-front/15">
         <a
-          href={`/services/${service.slug}`}
+          href={`/services#${service.slug}`}
           class="services-row group flex w-full cursor-pointer items-center gap-[16px] py-[18px] text-left md:gap-[32px] md:py-[26px]"
           data-image={service.imageUrl}
         >
