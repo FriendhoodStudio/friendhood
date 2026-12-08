@@ -67,7 +67,7 @@ const tabNames: Record<string, string> = {
           >
             <img src={service.largeImageUrl} alt="" class="h-full w-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
             <span
-              class="service-tip absolute bottom-[12px] right-[12px] block h-[28px] overflow-hidden rounded-small bg-grey-600 p-[5px] font-tag text-detail uppercase leading-[18px] text-front backdrop-blur-[14px] md:bottom-[16px] md:right-[16px]"
+              class="service-tip absolute bottom-[12px] left-[12px] block h-[28px] overflow-hidden rounded-small bg-grey-600 p-[5px] font-tag text-detail uppercase leading-[18px] text-front backdrop-blur-[14px] md:bottom-[16px] md:left-[16px]"
               aria-hidden="true"
             >
               <span class="service-tip-fade block overflow-hidden">
@@ -75,6 +75,11 @@ const tabNames: Record<string, string> = {
                   {Array.from({ length: 8 }, () => (
                     <span class="inline-flex items-center gap-[0.5em] pr-[0.6em]">
                       {service.caseStudy!.title}
+                      <svg width="14" height="9" viewBox="0 0 14 9" fill="none" aria-hidden="true" class="shrink-0">
+                        <path d="M1 4.5C2.6 1.9 4.7 0.75 7 0.75S11.4 1.9 13 4.5C11.4 7.1 9.3 8.25 7 8.25S2.6 7.1 1 4.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
+                        <circle cx="7" cy="4.5" r="1.7" fill="currentColor" />
+                      </svg>
+                      See it in action
                       <svg width="14" height="9" viewBox="0 0 14 9" fill="none" aria-hidden="true" class="shrink-0">
                         <path d="M1 4.5C2.6 1.9 4.7 0.75 7 0.75S11.4 1.9 13 4.5C11.4 7.1 9.3 8.25 7 8.25S2.6 7.1 1 4.5Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" />
                         <circle cx="7" cy="4.5" r="1.7" fill="currentColor" />
