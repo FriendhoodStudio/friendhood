@@ -17,7 +17,7 @@ const { images, zoomable = true } = Astro.props;
 
 {images.length > 0 && (
   <div class="flex w-full flex-col items-start gap-vertical-s">
-    <div class="carousel-row full-bleed-scroll flex w-full items-start gap-gutter" data-image-carousel>
+    <div class="carousel-row full-bleed-scroll flex w-full items-start gap-horizontal-m" data-image-carousel>
       {images.map((item) => (
         <div
           class="carousel-image reveal-item shrink-0 overflow-hidden rounded-card"

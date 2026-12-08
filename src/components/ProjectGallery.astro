@@ -37,7 +37,7 @@ const { projects, showCaption = true, layout = 'scroll' } = Astro.props;
 ) : (
   <div
     data-reveal-group="project-gallery"
-    class="project-grid col-grid gap-x-gutter gap-y-vertical-l px-[var(--page-margin)] pt-vertical-m"
+    class="project-grid col-grid gap-x-horizontal-m gap-y-vertical-l px-[var(--page-margin)] pt-vertical-m"
   >
     {projects.map((project, index) => (
       <ProjectCard project={project} showCaption={showCaption} layout={layout} index={index} />

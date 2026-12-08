@@ -10,7 +10,7 @@ const cards: LinkCardItem[] = linkCardsData?.cards ?? [];
 {cards.length > 0 && (
   <div class="flex flex-col items-start gap-vertical-s px-[var(--page-margin)]">
     <DividerSmall label="More" />
-    <div data-reveal-group="link-cards" class="flex w-full flex-wrap items-center gap-x-gutter gap-y-vertical-l">
+    <div data-reveal-group="link-cards" class="flex w-full flex-wrap items-center gap-x-horizontal-m gap-y-vertical-l">
       {cards.map((card) => (
         <a
           href={card.href}

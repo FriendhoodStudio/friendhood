@@ -67,7 +67,7 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
     <div class="flex w-full flex-col items-start gap-vertical-l" data-reveal-group="case-study-body">
       {caseStudy.body.map((block) =>
         block.type === 'media' ? (
-          <div class="reveal-item flex w-full items-start gap-gutter">
+          <div class="reveal-item flex w-full items-start gap-horizontal-m">
             {block.items.map((item) => (
               <div
                 class={`overflow-hidden rounded-card ${block.items.length === 2 ? 'aspect-[4/5] flex-1' : 'aspect-[16/9] w-full'}`}
@@ -105,7 +105,7 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
         {showImpact && (
           <div class="reveal-item flex w-full flex-col items-start gap-vertical-s">
             <DividerSmall label="Impact" />
-            <div class="col-grid w-full gap-gutter">
+            <div class="col-grid w-full gap-horizontal-m">
               {footer.impactStats.map((stat) => (
                 <div class="flex flex-col items-center justify-center gap-[5px] rounded-card bg-[#29282d] py-vertical-l">
                   <p class="font-display text-h1 text-front">{stat.value}</p>
@@ -192,7 +192,7 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
     display: grid;
     grid-template-columns: 1fr;
     row-gap: var(--spacing-vertical-l);
-    column-gap: var(--spacing-gutter);
+    column-gap: var(--spacing-horizontal-m);
   }
   @media (min-width: 768px) {
     .more-grid {
