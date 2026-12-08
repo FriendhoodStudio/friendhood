@@ -31,7 +31,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       <a href="#contact" class="glass-chip glass-chip--accent ml-[6px]">Talk to us</a>
     </nav>
     <div
-      class="nav-pill glass-bar pointer-events-auto"
+      class="nav-pill pointer-events-auto"
       data-nav-pill
     >
       <a href="/" class="nav-logo glass-chip" data-nav-logo>
@@ -40,7 +40,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
             code-level padding would leave the wordmark itself sitting closer to the left edge. */}
         <img src={logo.src} alt="Friendhood — Home" class="nav-logo-img w-auto" />
       </a>
+    </div>
 
+    {/* Below desktop: Menu in its own glass bar on the right. */}
+    <div class="nav-menu glass-bar pointer-events-auto" data-nav-menu>
       <button
         type="button"
         class="nav-toggle glass-chip pointer-events-auto cursor-pointer"
@@ -83,14 +86,32 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
    * overshoots slightly before settling, which is what makes it read as a
    * physical flick rather than a fade.
    */
+  /* The logo in the middle (just the white wordmark, no glass behind it)
+     and Menu's glass bar on the right, laid out like a glass bar and a
+     touch smaller than their natural size, which the press tilt below works
+     from. */
   .nav-pill {
-    /* The glass bar (see .glass-bar in global.css), a touch smaller than
-       its natural size, which the press tilt below works from. */
+    display: flex;
+    align-items: center;
+    padding: 4px;
+  }
+  .nav-pill,
+  .nav-menu {
     transform: scale(0.9);
     transform-origin: center;
     transition: transform 320ms cubic-bezier(0.22, 1.36, 0.36, 1);
   }
-  .nav-pill.is-pressed {
+  .nav-menu {
+    position: absolute;
+    right: var(--page-margin);
+    top: var(--spacing-btn-y-nav);
+    transform-origin: right center;
+  }
+  .nav-logo:hover {
+    background-color: transparent;
+  }
+  .nav-pill.is-pressed,
+  .nav-menu.is-pressed {
     /* scale(0.9) carried through here too — otherwise pressing would snap
        the pill back to full size at the same moment it tilts. --nav-tilt-sign
        (set in script, +1 for Menu / -1 for the logo) picks which edge dips. */
@@ -100,7 +121,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   /* Release is driven by WAAPI (see script) so the swing-back can overshoot
      past 0deg and settle, rather than just easing straight to rest — the
      CSS transition above is only what plays while held down. */
-  .nav-pill.is-settling {
+  .nav-pill.is-settling,
+  .nav-menu.is-settling {
     transition: none;
   }
 
@@ -112,6 +134,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   }
   .nav-logo-img {
     height: 58%;
+  }
+  /* Smaller on phones, so the centred logo keeps clear of Menu. */
+  @media (max-width: 767px) {
+    .nav-logo-img {
+      height: 33%;
+    }
   }
 
   .nav-side {
@@ -133,18 +161,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       left: var(--page-margin);
       transform-origin: left center;
     }
-    .nav-toggle {
+    .nav-menu {
       display: none;
-    }
-    /* With Menu gone the centre bar is just the wordmark: no glass behind
-       it, just the white logo. */
-    .nav-pill {
-      background-color: transparent;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    .nav-logo:hover {
-      background-color: transparent;
     }
   }
 
@@ -153,6 +171,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 <script>
   const bar = document.querySelector<HTMLElement>('[data-nav-bar]');
   const pill = document.querySelector<HTMLElement>('[data-nav-pill]');
+  const menuBar = document.querySelector<HTMLElement>('[data-nav-menu]');
   const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
   const track = document.querySelector<HTMLElement>('[data-nav-toggle-track]');
   const logo = document.querySelector<HTMLAnchorElement>('[data-nav-logo]');
@@ -166,26 +185,24 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     track?.classList.toggle('-translate-y-1/2', next);
   });
 
-  // Menu (right side) tilts the right edge back / left edge up: sign +1.
-  // The logo (left side) mirrors it — left edge back / right edge up — so
-  // pressing either end tips away from the side you're actually touching,
-  // sign -1. Both drive the same shared pill, one held at a time.
-  let activeSettle: Animation | null = null;
+  // Pressing tips the bar away from where it's touched: Menu (on the
+  // right) tips its right edge back, sign +1; the logo its left, sign -1.
+  const settles = new WeakMap<HTMLElement, Animation>();
 
-  const press = (sign: 1 | -1) => {
-    if (!pill) return;
-    activeSettle?.cancel();
-    pill.classList.remove('is-settling');
-    pill.style.setProperty('--nav-tilt-sign', String(sign));
-    pill.classList.add('is-pressed');
+  const press = (el: HTMLElement | null, sign: 1 | -1) => {
+    if (!el) return;
+    settles.get(el)?.cancel();
+    el.classList.remove('is-settling');
+    el.style.setProperty('--nav-tilt-sign', String(sign));
+    el.classList.add('is-pressed');
   };
 
-  const release = (sign: 1 | -1) => {
-    if (!pill || !pill.classList.contains('is-pressed')) return;
+  const release = (el: HTMLElement | null, sign: 1 | -1) => {
+    if (!el || !el.classList.contains('is-pressed')) return;
 
     // Swing back with a slight overshoot past rest before settling, rather
     // than easing straight to 0 — reads as a physical flick, not a fade.
-    activeSettle = pill.animate(
+    const settle = el.animate(
       [
         { transform: `scale(0.9) perspective(600px) rotateY(${sign * 7}deg)` },
         { transform: `scale(0.9) perspective(600px) rotateY(${sign * -2}deg)`, offset: 0.55 },
@@ -194,29 +211,29 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       ],
       { duration: 420, easing: 'ease-out', fill: 'forwards' }
     );
+    settles.set(el, settle);
 
     // CSS transition would otherwise race the WAAPI animation for the same
     // property and cause a visible stutter — suspend it for the swing.
-    pill.classList.add('is-settling');
-    pill.classList.remove('is-pressed');
+    el.classList.add('is-settling');
+    el.classList.remove('is-pressed');
 
-    const settle = activeSettle;
     settle.finished
       .then(() => {
         settle.cancel();
-        pill.classList.remove('is-settling');
-        if (activeSettle === settle) activeSettle = null;
+        el.classList.remove('is-settling');
+        if (settles.get(el) === settle) settles.delete(el);
       })
       .catch(() => {});
   };
 
-  toggle?.addEventListener('pointerdown', () => press(1));
-  toggle?.addEventListener('pointerup', () => release(1));
-  toggle?.addEventListener('pointerleave', () => release(1));
-  toggle?.addEventListener('pointercancel', () => release(1));
+  toggle?.addEventListener('pointerdown', () => press(menuBar, 1));
+  toggle?.addEventListener('pointerup', () => release(menuBar, 1));
+  toggle?.addEventListener('pointerleave', () => release(menuBar, 1));
+  toggle?.addEventListener('pointercancel', () => release(menuBar, 1));
 
-  logo?.addEventListener('pointerdown', () => press(-1));
-  logo?.addEventListener('pointerup', () => release(-1));
-  logo?.addEventListener('pointerleave', () => release(-1));
-  logo?.addEventListener('pointercancel', () => release(-1));
+  logo?.addEventListener('pointerdown', () => press(pill, -1));
+  logo?.addEventListener('pointerup', () => release(pill, -1));
+  logo?.addEventListener('pointerleave', () => release(pill, -1));
+  logo?.addEventListener('pointercancel', () => release(pill, -1));
 </script>
