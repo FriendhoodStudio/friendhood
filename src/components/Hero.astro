@@ -147,12 +147,21 @@ const afterParts = headlineAfter.split(/(\s+)/);
   {/* The first screen: the wordmark huge along the bottom, a little cut
       off. Scrolling shrinks it up into its place in the nav (the stage
       script), and the headline comes in. */}
+  {/* Two copies, one over the other: set to difference over the videos
+      at first, handing over to the solid one as soon as you scroll. */}
   <img
     src={logo.src}
     alt=""
     aria-hidden="true"
-    class="hero-biglogo pointer-events-none absolute z-40 origin-top-left"
+    class="hero-biglogo hero-biglogo--blend pointer-events-none absolute z-40 origin-top-left"
     data-hero-biglogo
+  />
+  <img
+    src={logo.src}
+    alt=""
+    aria-hidden="true"
+    class="hero-biglogo pointer-events-none absolute z-40 origin-top-left opacity-0"
+    data-hero-biglogo-solid
   />
 
   <div class="hero-headline-area absolute inset-0 flex items-center justify-center px-[var(--page-margin)]" data-hero-headline-area>
@@ -515,21 +524,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
     }
   }
 
-  .hero-tagline-shadow {
-    /* Responds to whatever's directly behind it — the gradient, the grain —
-       instead of sitting as a flat static colour on top. `difference`
-       inverts against the backdrop, which (unlike `overlay`) stays legible
-       against our mostly near-black background without needing a brighter
-       base colour first; `exclusion` is the same idea with a softer,
-       lower-contrast result if this reads as too harsh — a one-word swap
-       to try. */
-    mix-blend-mode: difference;
-  }
-  /* Over the background videos, the headline and the line at the bottom
-     are the light foreground colour set to difference, so they show as the
-     inverse of whatever's playing behind them. Set on the elements
-     themselves (they're each their own layer), so they blend with the
-     videos rather than only with their own empty box. */
   /* Safari puts its own play button over a video it won't autoplay (an
      iPhone in Low Power Mode, or a Mac set not to auto-play). These are
      backgrounds, so it's hidden: the videos start on the first touch or
@@ -603,14 +597,10 @@ const afterParts = headlineAfter.split(/(\s+)/);
     display: none !important;
   }
 
+  /* The headline and "Find your possibility" are plain, solid white. */
   .has-loops h1,
   .has-loops [data-hero-tagline] {
-    mix-blend-mode: difference;
-    /* Kept on a layer of their own the whole time. Otherwise Safari gives
-       the headline one only while something in it animates (the word roll
-       every two seconds, the fade in), and stops blending it then, so it
-       flicked between difference and solid white. */
-    will-change: transform;
+    color: #fff;
   }
 
   /* One line from tablet up (two on phones, at the break after the cycling
@@ -727,7 +717,12 @@ const afterParts = headlineAfter.split(/(\s+)/);
     max-width: none;
     height: auto;
     bottom: calc(100vw * -0.009);
-    will-change: transform;
+    will-change: transform, opacity;
+    /* Pure white (the file's letters are the off-white front colour). */
+    filter: brightness(0) invert(1);
+  }
+  .hero-biglogo--blend {
+    mix-blend-mode: difference;
   }
   /* Before the stage script has run, the headline waits for the logo to go. */
   [data-hero-headline-area] {
@@ -793,9 +788,17 @@ const afterParts = headlineAfter.split(/(\s+)/);
   .reel-hit {
     pointer-events: none;
   }
+  /* The play box sits where the case study ticker was (top right): the
+     same box, its contents changing from one to the other as you scroll
+     off the first screen (the stage script). */
   .reel-trigger-btn {
-    left: var(--page-margin);
-    bottom: calc(28px + 0.48em - 14px);
+    right: var(--page-margin);
+    top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) + 12px);
+  }
+  @media (min-width: 1200px) {
+    .reel-trigger-btn {
+      top: calc(var(--spacing-btn-y-nav) + (var(--nav-menu-height) - 28px) / 2);
+    }
   }
   .reel-trigger-btn {
     pointer-events: auto;
@@ -962,29 +965,64 @@ const afterParts = headlineAfter.split(/(\s+)/);
     const reel = document.querySelector<HTMLElement>('[data-hero-media]');
     const reelButton = document.querySelector<HTMLElement>('[data-reel-trigger]');
     const reelHit = document.querySelector<HTMLElement>('[data-reel-hit]');
+    const reelLabel = document.querySelector<HTMLElement>('[data-reel-trigger-label]');
+    const loopTipContents = document.querySelector<HTMLElement>('.hero-loop-tip-fade');
     // The first screen: the big wordmark, which shrinks into the nav's as
     // you scroll (over this share of the screen's height), handing over to
     // the headline, "Play showreel" and "Find your possibility".
     const INTRO_SHARE = 0.7;
-    const bigLogo = document.querySelector<HTMLElement>('[data-hero-biglogo]');
+    const bigLogos = [
+      document.querySelector<HTMLElement>('[data-hero-biglogo]'),
+      document.querySelector<HTMLElement>('[data-hero-biglogo-solid]'),
+    ].filter((el): el is HTMLElement => !!el);
+    const [bigLogo, bigLogoSolid] = bigLogos;
     const navLogo = document.querySelector<HTMLElement>('[data-nav-logo] img');
     const sticky = document.querySelector<HTMLElement>('.hero-stage-sticky');
     const headlineArea = document.querySelector<HTMLElement>('[data-hero-headline-area]');
     const introPx = () => Math.round(window.innerHeight * INTRO_SHARE);
     const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-    function placeLogo(t: number) {
+    // Draws the logo at t (0: big along the bottom, 1: in the nav).
+    function drawLogo(t: number) {
       if (!bigLogo || !navLogo || !sticky) return;
       const landed = t >= 1;
-      bigLogo.style.visibility = landed ? 'hidden' : '';
+      for (const el of bigLogos) el.style.visibility = landed ? 'hidden' : '';
       navLogo.style.opacity = landed ? '' : '0';
       if (landed) return;
+      // Blended with the videos at rest; solid white once it's moving.
+      const solid = clamp(t / 0.12, 0, 1);
+      bigLogo.style.opacity = String(1 - solid);
+      if (bigLogoSolid) bigLogoSolid.style.opacity = String(solid);
       const e = easeInOut(t);
       const box = sticky.getBoundingClientRect();
       const fromX = box.left + bigLogo.offsetLeft;
       const fromY = box.top + bigLogo.offsetTop;
       const to = navLogo.getBoundingClientRect();
       const scale = 1 + (to.width / bigLogo.offsetWidth - 1) * e;
-      bigLogo.style.transform = `translate(${(to.left - fromX) * e}px, ${(to.top - fromY) * e}px) scale(${scale})`;
+      const transform = `translate(${(to.left - fromX) * e}px, ${(to.top - fromY) * e}px) scale(${scale})`;
+      for (const el of bigLogos) el.style.transform = transform;
+    }
+    // The logo glides after the scroll rather than sticking to it, easing
+    // in to wherever the scroll has got to, so it moves smoothly however
+    // jerky the scrolling.
+    let logoAt = -1;
+    let logoTo = 0;
+    let logoRaf = 0;
+    const stepLogo = () => {
+      logoRaf = 0;
+      const gap = logoTo - logoAt;
+      logoAt = Math.abs(gap) < 0.001 ? logoTo : logoAt + gap * 0.14;
+      drawLogo(logoAt);
+      if (logoAt !== logoTo) logoRaf = requestAnimationFrame(stepLogo);
+    };
+    function placeLogo(t: number) {
+      logoTo = t;
+      // Straight there the first time (or with reduced motion).
+      if (logoAt < 0 || reduceMotion) {
+        logoAt = t;
+        drawLogo(t);
+        return;
+      }
+      if (!logoRaf) logoRaf = requestAnimationFrame(stepLogo);
     }
     const statement = document.querySelector<HTMLElement>('[data-hero-statement]');
     const glow = document.querySelector<HTMLElement>('.hero-gradient');
@@ -1098,12 +1136,13 @@ const afterParts = headlineAfter.split(/(\s+)/);
         loopsLayer.style.opacity = String(1 - intro);
         loopsLayer.style.scale = !reduceMotion && intro ? String(1 + intro * 0.15) : '';
       }
-      // The case study ticker is the first screen's: it fades as the logo
-      // goes, and "Play showreel" fades in at the bottom left in its place.
-      if (loopLink) {
-        loopLink.style.opacity = String(1 - clamp(intro * 2, 0, 1));
-        loopLink.style.visibility = intro >= 0.5 ? 'hidden' : '';
-      }
+      // The box at the top right stays put and its contents change: the
+      // case study name fades out, the box swaps over halfway (the two are
+      // drawn identically, so the swap doesn't show) and "Play showreel"
+      // fades in. Tapping it does whichever it says at the time.
+      const tickerShowing = !!loopLink?.classList.contains('is-live');
+      if (loopLink) loopLink.style.visibility = intro >= 0.5 ? 'hidden' : '';
+      if (loopTipContents) loopTipContents.style.opacity = String(1 - clamp(intro * 2, 0, 1));
       if (reel) {
         reel.style.opacity = String(intro * REEL_BACKDROP_OPACITY * handoverFade);
         reel.style.scale = String(REEL_BACKDROP_SCALE);
@@ -1115,8 +1154,10 @@ const afterParts = headlineAfter.split(/(\s+)/);
         // Until the hand-over, where it scrolls away and fades with "Find
         // your possibility". Hidden, not just faded, so its backdrop blur
         // isn't drawn.
-        reelButton.dataset.past = String(!(secondScreen > 0 && leaving > 0));
-        reelButton.style.opacity = String(secondScreen * leaving);
+        reelButton.dataset.past = String(!(intro >= 0.5 && leaving > 0));
+        // Fades in whole if there was no ticker to take over from.
+        reelButton.style.opacity = String((tickerShowing ? 1 : secondScreen) * leaving);
+        if (reelLabel) reelLabel.style.opacity = tickerShowing ? String(secondScreen) : '';
         reelButton.style.translate = scrollAway;
       }
       popups?.zoomPast(reduceMotion ? 0 : intro);
