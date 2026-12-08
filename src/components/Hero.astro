@@ -718,14 +718,14 @@ const afterParts = headlineAfter.split(/(\s+)/);
     z-index: 10;
   }
 
-  /* The big wordmark: the full width inside the page margins, sat on the
-     bottom edge with its feet just cut off. */
+  /* The big wordmark: edge to edge, sat on the bottom edge with its feet
+     just cut off. */
   .hero-biglogo {
-    left: var(--page-margin);
-    width: calc(100% - 2 * var(--page-margin));
+    left: 0;
+    width: 100%;
     max-width: none;
     height: auto;
-    bottom: calc((100vw - 2 * var(--page-margin)) * -0.009);
+    bottom: calc(100vw * -0.009);
     will-change: transform;
   }
   /* Before the stage script has run, the headline waits for the logo to go. */
