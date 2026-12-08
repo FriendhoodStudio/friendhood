@@ -83,12 +83,12 @@ const { services } = Astro.props;
          centre one (on phones) would drag its own snap point with it. */
       <div class="flex shrink-0 snap-center">
       <div
-        class="services-card flex flex-col items-center gap-[10px] overflow-hidden rounded-card bg-front pb-[36px] shadow-[0_0_4px_rgba(0,0,0,0.3)]"
+        class="services-card relative flex flex-col items-center gap-[10px] overflow-hidden rounded-small bg-front pb-[36px] shadow-[0_0_4px_rgba(0,0,0,0.3)]"
         data-service-card
         data-index={i}
         data-name={service.name}
       >
-        <div class="flex w-full flex-1 flex-col items-start gap-[20px]">
+        <div class="services-card-body flex w-full flex-1 flex-col items-start gap-[20px]">
           <div class="services-card-image relative w-full overflow-hidden">
             {/* Only the middle copy (the real, initially-centred set) is
                 eager — lazy-loading buys nothing for THOSE since the
@@ -174,8 +174,11 @@ const { services } = Astro.props;
                 is once you've swiped away from the one you opened. Same
                 style as the "Example Modules" label below. */}
             <div class="flex w-full flex-col items-start gap-[8px]">
-              <p class="font-tag text-categories text-services">{service.name}</p>
-              <h3 class="font-heading text-h3 text-[#29282d]">{service.cardTitle}</h3>
+              <p class="flex w-full justify-between gap-[12px] font-tag text-categories text-services">
+                <span>{service.name}</span>
+                <span aria-hidden="true">{String(i + 1).padStart(2, '0')} / {String(services.length).padStart(2, '0')}</span>
+              </p>
+              <h3 class="services-card-title font-heading text-[#29282d]">{service.cardTitle}</h3>
             </div>
             {/* Example Modules sit at the foot of every card (Figma
                 7382:2286): the cards in a row share one height, and any
@@ -277,6 +280,54 @@ const { services } = Astro.props;
      was dropped rather than kept as a "full-screen-ish surface" exception. */
   .services-card-image {
     aspect-ratio: 5 / 4;
+  }
+
+  /* The headline: bigger than it was (H3), so each card leads with its
+     idea; bigger again on the wide desktop card below. */
+  .services-card-title {
+    font-size: var(--text-h2);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+  }
+
+  /* Desktop: one big landscape card, the picture down the left and the
+     words down the right, rather than a small portrait card — the
+     neighbours still peek in either side. The controls move from the
+     picture's corner to the card's. */
+  @media (min-width: 1200px) {
+    [data-services-track] {
+      --services-card-image-size: min(1080px, 76vw);
+    }
+    .services-card {
+      height: min(600px, 78vh);
+      padding-bottom: 0;
+    }
+    .services-card-body {
+      flex-direction: row;
+      gap: 0;
+      height: 100%;
+    }
+    .services-card-image {
+      position: static;
+      aspect-ratio: auto;
+      width: 56%;
+      height: 100%;
+      flex-shrink: 0;
+    }
+    .services-card-text {
+      height: 100%;
+      padding: 72px 44px 40px !important;
+      gap: 20px;
+    }
+    .services-card-title {
+      font-size: clamp(3rem, 4.2vw, 4.5rem);
+    }
+    .services-card-text .text-body-3 {
+      font-size: var(--text-body-2);
+      line-height: 1.35;
+      color: #29282d;
+      max-width: 34ch;
+    }
   }
 
   /* Doubled on mobile specifically (20px vs the 10px the *1.25 formula
