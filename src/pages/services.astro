@@ -88,7 +88,32 @@ const pad = (n: number) => String(n).padStart(2, '0');
   /* Sticks 12px under the nav bar (drawn at 90% of its height around its
      middle, so its bottom edge is at 95%), like a second row of the nav. */
   .services-tabs {
-    top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) * 0.95 + 12px);
+    --stuck-top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) * 0.95 + 12px);
+    top: var(--stuck-top);
+  }
+  /* Once the row sticks, a band of the page's black sits behind it and the
+     nav, the width of the screen, so the sections don't show through the
+     glass as they scroll under. Its bottom edge softens into a short blur
+     rather than a hard line. */
+  .services-tabs::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: calc(-1 * var(--stuck-top));
+    bottom: -28px;
+    left: calc(-1 * var(--page-margin));
+    right: calc(-1 * var(--page-margin));
+    background: var(--color-back);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+  .services-tabs.is-stuck::before {
+    opacity: 1;
   }
   .services-tabs ul::-webkit-scrollbar {
     display: none;
@@ -159,6 +184,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
   // that its normal jump stopped short, leaving them lower down the page
   // than where they sit once stuck.
   const tabsNav = document.querySelector<HTMLElement>('[data-services-tabs]');
+  // The black band behind the row and nav comes in once the row sticks.
+  if (tabsNav) {
+    let stuckTicking = false;
+    const markStuck = () => {
+      stuckTicking = false;
+      const stuckAt = parseFloat(getComputedStyle(tabsNav).top) || 0;
+      tabsNav.classList.toggle('is-stuck', tabsNav.getBoundingClientRect().top <= stuckAt + 1);
+    };
+    markStuck();
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!stuckTicking) {
+          stuckTicking = true;
+          requestAnimationFrame(markStuck);
+        }
+      },
+      { passive: true }
+    );
+    window.addEventListener('resize', markStuck);
+  }
   const intro = document.querySelector<HTMLElement>('[data-services-intro]');
   const jumpTo = (section: HTMLElement, behavior: ScrollBehavior) => {
     if (!tabsNav || !intro) return;
