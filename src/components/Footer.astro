@@ -85,13 +85,29 @@ const year = new Date().getFullYear();
     <p class="footer-legal font-body text-front">{descriptor}</p>
     <p class="footer-legal font-body text-front">
       All rights reserved &copy;<span data-footer-year>{year}</span>
-      <span class="mx-[0.5em] opacity-40">·</span><a href="/privacy" class="underline-offset-2 hover:underline">Privacy</a>
-      <span class="mx-[0.5em] opacity-40">·</span><button type="button" class="cursor-pointer underline-offset-2 hover:underline" data-cookie-settings>Cookie settings</button>
+      <span class="mx-[0.5em] opacity-40">·</span><a href="/privacy" class="footer-legal-link">Privacy</a>
+      <span class="mx-[0.5em] opacity-40">·</span><button type="button" class="footer-legal-link cursor-pointer" data-cookie-settings>Cookie settings</button>
     </p>
   </div>
 </footer>
 
 <style>
+  /* Privacy / Cookie settings: the underline sits well clear of the text
+     and fades in on hover, easing up into place as it does. */
+  .footer-legal-link {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.5em;
+    transition:
+      text-decoration-color 0.35s ease,
+      text-underline-offset 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .footer-legal-link:hover,
+  .footer-legal-link:focus-visible {
+    text-decoration-color: rgb(249 247 242 / 0.6);
+    text-underline-offset: 0.3em;
+  }
   /* 100% width on mobile and tablet; constrained to 9 grid columns at
      desktop (1440px+) and up. No --col-9 token exists (col-4/6/8 are
      independently Figma-measured, not a formula) — derived from the same
