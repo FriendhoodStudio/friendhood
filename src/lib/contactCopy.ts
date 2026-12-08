@@ -3,6 +3,8 @@
    starts a new Contact Page off with these same words. */
 export const CONTACT_DEFAULTS = {
   title: "Let's start something good.",
+  copyEmailText: 'Or just click here to copy our email',
+  copiedText: 'Copied: hello@friendhood.co.uk',
   firstNameLabel: 'First name',
   lastNameLabel: 'Last name',
   emailLabel: 'Email',

@@ -34,6 +34,8 @@ export default defineType({
   ],
   fields: [
     str('title', 'Heading', 'intro'),
+    str('copyEmailText', 'Copy-email line', 'step3', 'Sits under the Send button. Clicking it copies hello@friendhood.co.uk. The words "click here" are underlined.'),
+    str('copiedText', 'Once copied', 'step3', 'Shows for a moment after clicking.'),
     str('firstNameLabel', 'First name label', 'step1'),
     str('lastNameLabel', 'Last name label', 'step1'),
     str('emailLabel', 'Email label', 'step1'),

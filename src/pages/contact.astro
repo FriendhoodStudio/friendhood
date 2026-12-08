@@ -33,6 +33,7 @@ const linkify = (text: string, phrase: string, href: string) => {
 };
 const consent = linkify(copy.consentText, 'privacy policy', '/privacy');
 const thanks = linkify(copy.thanksText, 'our work', '/work');
+const copyLine = linkify(copy.copyEmailText, 'click here', '');
 ---
 
 <Layout title="Start a project | Friendhood" description="Tell us about your project and we'll be in touch.">
@@ -131,6 +132,9 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
           <span data-contact-next-label>{copy.sendLabel}</span>
         </button>
         <p class="contact-status" data-contact-status role="status" aria-live="polite"></p>
+        <button type="button" class="contact-copy" data-contact-copy="hello@friendhood.co.uk" data-copied={copy.copiedText}>
+          <span data-contact-copy-label>{copyLine.before}{copyLine.link && <u>{copyLine.link}</u>}{copyLine.after}</span>
+        </button>
       </form>
 
       <div class="contact-done" data-contact-done tabindex="-1" hidden>
@@ -195,6 +199,24 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
     .contact-card [data-contact-form] > * {
       animation: none;
     }
+  }
+  .contact-copy {
+    align-self: flex-start;
+    margin-top: 18px;
+    font-family: var(--font-body);
+    font-size: var(--text-body-3);
+    line-height: 1.4;
+    text-align: left;
+    color: var(--color-grey-300);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+  .contact-copy u {
+    text-underline-offset: 3px;
+  }
+  .contact-copy:hover,
+  .contact-copy.is-copied {
+    color: var(--color-front);
   }
   .contact-title {
     margin-top: 6px;
@@ -314,8 +336,8 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
     padding-inline: 9px;
     border: 1px solid rgb(249 247 242 / 0.25);
     border-radius: var(--radius-small);
-    font-family: var(--font-tag);
-    font-size: var(--text-detail);
+    font-family: var(--font-heading);
+    font-size: var(--text-body-3);
     line-height: 1;
     white-space: nowrap;
     color: rgb(249 247 242 / 0.8);
@@ -413,6 +435,31 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
 </style>
 
 <script>
+  // "Or just click here to copy our email".
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-contact-copy]');
+  const copyLabel = copyBtn?.querySelector<HTMLElement>('[data-contact-copy-label]');
+  if (copyBtn && copyLabel) {
+    const original = copyLabel.innerHTML;
+    let timer = 0;
+    copyBtn.addEventListener('click', async () => {
+      const email = copyBtn.dataset.contactCopy ?? '';
+      try {
+        await navigator.clipboard.writeText(email);
+        copyLabel.textContent = copyBtn.dataset.copied || `Copied: ${email}`;
+      } catch {
+        // No clipboard (old browser, insecure page): open their mail app instead.
+        window.location.href = `mailto:${email}`;
+        return;
+      }
+      copyBtn.classList.add('is-copied');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        copyLabel.innerHTML = original;
+        copyBtn.classList.remove('is-copied');
+      }, 2200);
+    });
+  }
+
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const done = document.querySelector<HTMLElement>('[data-contact-done]');
   const card = document.querySelector<HTMLElement>('[data-contact-card]');
