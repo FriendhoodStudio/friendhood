@@ -130,6 +130,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .nav-logo-img {
     height: 56%;
   }
+  /* A touch smaller on desktop, where it sits alone in the middle. */
+  @media (min-width: 1200px) {
+    .nav-logo-img {
+      height: 50%;
+    }
+  }
   /* Below desktop the logo sits on the left, lined up with the page
      margin, and Menu on the right. */
   @media (max-width: 1199px) {
