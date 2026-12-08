@@ -38,7 +38,7 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
 
 <Layout title="Start a project | Friendhood" description="Tell us about your project and we'll be in touch.">
   <div class="contact-page flex justify-center px-[var(--page-margin)]">
-    <div class="contact-card w-full max-w-[700px]" data-contact-card>
+    <div class="contact-card w-full" data-contact-card>
       <form class="flex flex-col" data-contact-form novalidate>
         <h1 class="contact-title !mt-0 text-center font-display text-h3 text-front">{copy.title}</h1>
 
@@ -160,6 +160,9 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
      --scallop) masked onto each, with the solid body between their centres.
      `round` fits a whole number of scallops across any width. */
   .contact-card {
+    /* Wide enough for the longest answer row (Timeline) to sit on one line
+       at every breakpoint, since the answers scale with body text. */
+    max-width: calc(var(--text-body-2) * 1.15 * 29.5 + 80px);
     --scallop: 9px;
     --scallop-row: radial-gradient(circle var(--scallop) at 50% 50%, #000 calc(100% - 0.5px), #0000 100%);
     padding: calc(22px + var(--scallop)) 18px calc(22px + var(--scallop));
@@ -445,6 +448,11 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
 
 <script>
   // "Or just click here to copy our email".
+  // A refresh should land on the top of the form, not wherever the browser
+  // remembers having been scrolled to.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
+
   const copyBtn = document.querySelector<HTMLButtonElement>('[data-contact-copy]');
   const copyLabel = copyBtn?.querySelector<HTMLElement>('[data-contact-copy-label]');
   if (copyBtn && copyLabel) {
