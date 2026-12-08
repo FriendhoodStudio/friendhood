@@ -26,16 +26,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <p class="reveal-item w-full max-w-[32ch] font-display text-h2 text-front">{intro}</p>
     </header>
 
-    <nav class="services-tabs sticky z-30 -mx-[var(--page-margin)] px-[var(--page-margin)]" aria-label="Services" data-services-tabs>
-      <ul class="flex gap-[22px] overflow-x-auto border-b border-front/15 md:gap-[32px]" style="scrollbar-width: none;">
+    <nav class="services-tabs sticky z-30" aria-label="Services" data-services-tabs>
+      <ul class="glass-bar glass-bar--sub w-fit max-w-full overflow-x-auto" style="scrollbar-width: none;">
         {services.map((service, i) => (
-          <li class="shrink-0">
-            <a
-              href={`#${service.slug}`}
-              class="services-tab flex items-baseline gap-[8px] whitespace-nowrap py-[16px] font-tag text-detail text-grey-300"
-              data-services-tab={service.slug}
-            >
-              <span class="opacity-60">{pad(i + 1)}</span>
+          <li>
+            <a href={`#${service.slug}`} class="glass-chip" data-services-tab={service.slug}>
+              <span class="opacity-50">{pad(i + 1)}</span>
               {service.name}
             </a>
           </li>
@@ -89,36 +85,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </Layout>
 
 <style>
-  /* Sticks just under the nav pill. */
+  /* Sticks just under the nav bar (on desktop, right beneath it at the
+     top left, like a second row of the nav). */
   .services-tabs {
-    top: calc(var(--spacing-btn-y-nav) * 2 + var(--nav-menu-height) - 6px);
-    background: color-mix(in srgb, var(--color-back) 85%, transparent);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) * 0.95 + 12px);
   }
   .services-tabs ul::-webkit-scrollbar {
     display: none;
   }
-  .services-tab {
-    position: relative;
-    transition: color 0.3s ease;
-  }
-  .services-tab::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 1px;
-    background: var(--color-front);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .services-tab:hover,
-  .services-tab.is-current {
-    color: var(--color-front);
-  }
-  .services-tab.is-current::after {
-    transform: scaleX(1);
+  @media (min-width: 1200px) {
+    .services-tabs {
+      top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) * 0.9 + 12px);
+    }
   }
   /* Jumping to a section leaves room for the nav and the tabs above it. */
   .services-section {
@@ -126,11 +104,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .included li:first-child {
     padding-top: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .services-tab::after {
-      transition: none;
-    }
   }
 </style>
 

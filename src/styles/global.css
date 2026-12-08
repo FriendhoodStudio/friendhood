@@ -449,3 +449,63 @@
     --spacing-btn-y-nav: 1.5rem; /* 24px (was 30px) */
   }
 }
+
+/*
+  Glass bars and chips: the site's navigation language. A bar is the
+  nav's 70% grey over a blurred, saturated copy of whatever is behind it
+  (so it picks up the colours passing underneath); chips are the links
+  inside it, in the mono tag face. The main nav and the Services sub nav
+  are both built from these, so they always match.
+*/
+.glass-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 8px;
+  background-color: rgb(41 40 45 / 0.7);
+  -webkit-backdrop-filter: blur(18px) saturate(2.2);
+  backdrop-filter: blur(18px) saturate(2.2);
+}
+.glass-chip {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: calc(var(--nav-menu-height) - 8px);
+  padding-inline: 14px;
+  border-radius: 6px;
+  font-family: var(--font-tag);
+  font-size: calc(var(--text-detail) * 1.12);
+  line-height: 1;
+  white-space: nowrap;
+  color: rgb(249 247 242 / 0.65);
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
+}
+.glass-chip:hover {
+  background-color: rgb(249 247 242 / 0.08);
+  color: var(--color-front);
+}
+.glass-chip.is-current {
+  background-color: rgb(249 247 242 / 0.2);
+  color: var(--color-front);
+}
+/* The one call to action: yellow, like the module tags. */
+.glass-chip--accent,
+.glass-chip--accent:hover {
+  color: var(--color-back);
+}
+.glass-chip--accent {
+  background-color: var(--color-accent-yellow);
+}
+.glass-chip--accent:hover {
+  background-color: var(--color-front);
+}
+/* The smaller second row (the Services sub nav). */
+.glass-bar--sub .glass-chip {
+  height: 34px;
+  padding-inline: 12px;
+  font-size: var(--text-detail);
+}

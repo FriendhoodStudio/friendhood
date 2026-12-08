@@ -2,8 +2,9 @@
 import logo from '../assets/nav/friendhood-logo.svg';
 import NavMenuOverlay from './NavMenuOverlay.astro';
 
-// On desktop the pages sit right in the bar (the Menu button is for
-// smaller screens); Contact goes to the footer on whichever page you're on.
+// On desktop the pages sit right in the bar as chips (the Menu button is
+// for smaller screens); "Talk to us" goes to the footer on whichever page
+// you're on.
 const desktopLinks = [
   { label: 'Work', href: '/work' },
   { label: 'Services', href: '/services' },
@@ -14,44 +15,34 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 ---
 
 <header class="group pointer-events-none fixed inset-x-0 top-0 z-50" data-nav-bar data-open="false">
-  <div class="relative z-50 flex items-center justify-center px-[var(--page-margin)] py-[var(--spacing-btn-y-nav)]">
+  <div class="nav-row relative z-50 flex items-center justify-center px-[var(--page-margin)] py-[var(--spacing-btn-y-nav)]">
     <div
-      class="nav-pill pointer-events-auto flex items-center overflow-hidden rounded-m"
+      class="nav-pill glass-bar pointer-events-auto"
       data-nav-pill
     >
-      <a
-        href="/"
-        class="flex items-center py-[15px] pl-[21px] pr-[25px]"
-        style="height:var(--nav-menu-height)"
-        data-nav-logo
-      >
+      <a href="/" class="nav-logo glass-chip" data-nav-logo>
         {/* Left padding is wider than the right on purpose: the logo SVG's own bounding box already
             reserves ~7px on the right for the ® mark past the last full-height letter, so equal
             code-level padding would leave the wordmark itself sitting closer to the left edge. */}
-        <img src={logo.src} alt="Friendhood — Home" class="nav-logo-img h-[80%] w-auto" />
+        <img src={logo.src} alt="Friendhood — Home" class="nav-logo-img w-auto" />
       </a>
-
-      {/* A short divider, inset top and bottom (Figma 7893:3750). */}
-      <span class="nav-divider w-px shrink-0 bg-front/15" aria-hidden="true"></span>
 
       <nav class="nav-links hidden items-center" aria-label="Main">
         {desktopLinks.map((link) => (
           <a
             href={link.href}
-            class:list={['nav-link font-tag text-detail', isCurrent(link.href) && 'is-current']}
+            class:list={['glass-chip', isCurrent(link.href) && 'is-current']}
             aria-current={isCurrent(link.href) ? 'page' : undefined}
           >
             {link.label}
           </a>
         ))}
-        <span class="nav-divider w-px shrink-0 bg-front/15" aria-hidden="true"></span>
-        <a href="#contact" class="nav-link nav-contact font-tag text-detail">Contact</a>
+        <a href="#contact" class="glass-chip glass-chip--accent ml-[6px]">Talk to us</a>
       </nav>
 
       <button
         type="button"
-        class="nav-toggle font-tag pointer-events-auto flex cursor-pointer items-center justify-center pl-[25px] pr-[21px] py-[var(--spacing-btn-y)] text-detail text-[length:calc(var(--text-detail)*1.12)] text-front/75 transition-[color] duration-300 ease-out hover:text-front"
-        style="height:var(--nav-menu-height)"
+        class="nav-toggle glass-chip pointer-events-auto cursor-pointer"
         data-nav-toggle
         aria-expanded="false"
         aria-controls="nav-menu-overlay"
@@ -92,12 +83,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
    * physical flick rather than a fade.
    */
   .nav-pill {
-    /* A rounded bar (Figma 7893:3750): the site's 70% grey over a blurred,
-       saturated copy of whatever is behind it, so it takes on the colours
-       passing underneath while the white text keeps its contrast. */
-    background-color: rgb(41 40 45 / 0.7);
-    -webkit-backdrop-filter: blur(18px) saturate(2.2);
-    backdrop-filter: blur(18px) saturate(2.2);
+    /* The glass bar (see .glass-bar in global.css), a touch smaller than
+       its natural size, which the press tilt below works from. */
     transform: scale(0.9);
     transform-origin: center;
     transition: transform 320ms cubic-bezier(0.22, 1.36, 0.36, 1);
@@ -116,59 +103,34 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     transition: none;
   }
 
-  .nav-divider {
-    height: calc(var(--nav-menu-height) * 0.57);
+  /* The wordmark's own box reserves a little room on the right for the
+     ® mark, so its chip has a touch less padding there. */
+  .nav-logo {
+    padding-left: 16px;
+    padding-right: 12px;
+  }
+  .nav-logo-img {
+    height: 58%;
   }
 
-  /* Desktop: Work, Services and About in the bar, then Contact. */
-  .nav-link {
-    display: flex;
-    align-items: center;
-    height: var(--nav-menu-height);
-    padding-inline: 18px;
-    font-size: calc(var(--text-detail) * 1.12);
-    color: rgb(249 247 242 / 0.6);
-    transition: color 0.3s ease;
-  }
-  .nav-link:hover,
-  .nav-link.is-current {
-    color: var(--color-front);
-  }
-  .nav-links .nav-divider {
-    margin-inline: 6px;
-  }
-  .nav-contact {
-    padding-right: 24px;
-    color: var(--color-accent-yellow);
-  }
-  .nav-contact:hover {
-    color: var(--color-front);
-  }
+  /* Desktop: the bar moves to the top left and the pages sit in it. */
   @media (min-width: 1200px) {
+    .nav-row {
+      justify-content: flex-start;
+    }
+    .nav-pill {
+      transform-origin: left center;
+    }
     .nav-links {
       display: flex;
+      align-items: center;
+      gap: 2px;
     }
     .nav-links + .nav-toggle {
       display: none;
     }
   }
 
-  /* 5% bigger than the shared mobile/tablet default (80% → 84%) — mobile
-     only, so tablet stays at 80%. */
-  @media (max-width: 767px) {
-    .nav-logo-img {
-      height: 84%;
-    }
-  }
-
-  /* Desktop keeps the wordmark at the size it had in the taller pill (it
-     was 62% of the old 68px pill's padded height), now that the pill is
-     shorter (see --nav-menu-height). */
-  @media (min-width: 1200px) {
-    .nav-logo-img {
-      height: 76%; /* was 84%: a touch smaller on desktop */
-    }
-  }
 </style>
 
 <script>
