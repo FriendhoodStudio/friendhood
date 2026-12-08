@@ -44,50 +44,41 @@ const serviceList: ServiceItem[] =
     </h2>
   </div>
 
-  <div class="col-grid w-full gap-horizontal-m">
+  {/* An index, not a grid of tiles: one big row per service, numbered,
+      with hairlines between. On a mouse, the hovered row nudges along, the
+      others dim, and that service's picture follows the cursor (see the
+      script). On touch the picture sits small at the row's end instead.
+      Each row still opens the cards (data-service-trigger). */}
+  <ol class="services-index w-full border-b border-front/15" data-services-index>
     {serviceList.map((service, i) => (
-      <div class="reveal-item group relative">
-        {/* will-change: filter — the conic-gradient's `from` angle is driven
-            by an animated custom property (see --glow-angle below), which
-            repaints and re-blurs this element every frame for as long as
-            it's hovered (the spin is infinite). Reported live as the glow
-            developing sharp edges the longer you hover — a continuously
-            re-blurred GPU layer that isn't pinned ahead of time can fall
-            back to a cheaper, harder-edged blur approximation over a
-            sustained animation. Pinning the layer up front keeps it on the
-            proper GPU blur path instead. */}
-        <div
-          class="services-glow pointer-events-none absolute -inset-1 -z-10 rounded-card opacity-0 blur-md transition-opacity duration-500 ease-out group-hover:opacity-70"
-          style="background: conic-gradient(from var(--glow-angle, 0deg), #EB8FB5, #E4552E, #B1B7EB, #889C3C, #EB8FB5); will-change: filter;"
-        />
+      <li class="reveal-item border-t border-front/15">
         <button
           type="button"
-          class="flex h-[80px] w-full cursor-pointer items-center justify-between gap-[15px] rounded-card border border-front/15 bg-[#29282d] px-[16px] py-[12px] text-left shadow-[0px_0px_4px_0px_rgba(0,0,0,0.3)] backdrop-blur-[25px]"
+          class="services-row group flex w-full cursor-pointer items-center gap-[16px] py-[18px] text-left md:gap-[32px] md:py-[26px]"
           data-service-trigger
           data-index={i}
+          data-image={service.imageUrl}
         >
-          <div class="flex min-w-0 flex-1 items-center gap-[15px]">
-            {/* A circle: a deliberate contrast with the tile's square-ish
-                corners. */}
-            <div class="size-[52px] shrink-0 overflow-hidden rounded-full">
-              <img src={service.imageUrl} alt="" class="h-full w-full object-cover" />
-            </div>
-            {/* Wraps onto a second line rather than truncating — with the grid's
-                columns now allowed to shrink to fit (see .col-grid), longer
-                names like "Creative engagement" no longer have the room to
-                sit on one line in three columns, and "Creative enga…" read
-                badly. The 80px tile fits two lines. */}
-            <p class="line-clamp-2 pb-[2px] font-body text-body-2 leading-tight text-front">{service.name}</p>
-          </div>
-          <div class="flex size-[22px] shrink-0 items-center justify-center transition-transform duration-300 ease-out group-hover:scale-125 group-active:scale-90">
-            <svg viewBox="0 0 25 28" fill="none" class="h-full w-full overflow-visible" xmlns="http://www.w3.org/2000/svg">
-              <path class="expand-icon-tr" d="M12.5 1.5H23.5V12.5" stroke="#9C9C9C" stroke-width="3" />
-              <path class="expand-icon-bl" d="M12.5 26.5L1.5 26.5L1.5 15.5" stroke="#9C9C9C" stroke-width="3" />
-            </svg>
-          </div>
+          <span class="w-[2.5ch] shrink-0 self-start pt-[0.55em] font-tag text-detail text-grey-300">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span class="services-name min-w-0 flex-1 font-display text-h3 leading-[0.95] text-front lg:text-h1">
+            {service.name}
+          </span>
+          {service.cardTitle && service.cardTitle !== service.name && (
+            <span class="services-title hidden w-[22ch] shrink-0 font-tag text-detail text-grey-300 lg:block">
+              {service.cardTitle}
+            </span>
+          )}
+          <span class="services-thumb size-[56px] shrink-0 overflow-hidden rounded-small md:size-[72px]">
+            <img src={service.imageUrl} alt="" loading="lazy" class="h-full w-full object-cover" />
+          </span>
         </button>
-      </div>
+      </li>
     ))}
+  </ol>
+  <div class="services-peek pointer-events-none fixed left-0 top-0 z-30 overflow-hidden rounded-small" data-services-peek aria-hidden="true">
+    <img alt="" class="h-full w-full object-cover" data-services-peek-img />
   </div>
 </section>
 
@@ -121,65 +112,61 @@ const serviceList: ServiceItem[] =
     }
   }
 
-  /* Tile grid: 1/2/3 columns per row across the breakpoints, per Figma —
-     see .col-grid in global.css for why this is explicit breakpoint-gated
-     columns rather than an auto-fill/minmax formula. */
-
-  /* Glow: the conic-gradient's colours slowly cycle round while hovered —
-     the box itself never rotates, only --glow-angle does, so a wide row
-     doesn't sweep its corners through a huge arc the way transform:rotate()
-     on the whole shape would. @property makes the angle animatable at all
-     (plain custom properties can't be interpolated by keyframes). */
-  @property --glow-angle {
-    syntax: '<angle>';
-    inherits: false;
-    initial-value: 0deg;
+  /* The index. Names step along and the rest dim on a mouse; touch
+     devices keep everything still and show the thumbnail instead. */
+  .services-name,
+  .services-title {
+    transition:
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.4s ease;
   }
-  @keyframes services-glow-spin {
-    to {
-      --glow-angle: 360deg;
-    }
+  .services-row {
+    transition: opacity 0.4s ease;
   }
-  .group:hover .services-glow {
-    animation: services-glow-spin 8s linear infinite;
-  }
-
-  /* Expand icon: the two corner brackets pull toward the center, then spring
-     back apart — overshooting slightly past their resting position before
-     settling, rather than just stopping there. A single play per hover-in. */
-  @keyframes expand-icon-pull-tr {
-    0% {
-      transform: translate(0, 0);
+  @media (hover: hover) and (pointer: fine) {
+    .services-thumb {
+      display: none;
     }
-    40% {
-      transform: translate(-3px, 3px);
+    .services-index:hover .services-row:not(:hover) {
+      opacity: 0.3;
     }
-    75% {
-      transform: translate(1px, -1px);
+    .services-row:hover .services-name {
+      transform: translateX(28px);
     }
-    100% {
-      transform: translate(0, 0);
+    .services-row:hover .services-title {
+      transform: translateX(-8px);
+      color: var(--color-front);
     }
   }
-  @keyframes expand-icon-pull-bl {
-    0% {
-      transform: translate(0, 0);
-    }
-    40% {
-      transform: translate(3px, -3px);
-    }
-    75% {
-      transform: translate(-1px, 1px);
-    }
-    100% {
-      transform: translate(0, 0);
+  @media (hover: none), (pointer: coarse) {
+    .services-peek {
+      display: none;
     }
   }
-  .group:hover .expand-icon-tr {
-    animation: expand-icon-pull-tr 0.7s ease-in-out;
+  .services-peek {
+    width: clamp(200px, 20vw, 320px);
+    aspect-ratio: 4 / 5;
+    opacity: 0;
+    scale: 0.6;
+    transition:
+      opacity 0.35s ease,
+      scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
   }
-  .group:hover .expand-icon-bl {
-    animation: expand-icon-pull-bl 0.7s ease-in-out;
+  .services-peek.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .services-name,
+    .services-title,
+    .services-peek {
+      transition: opacity 0.2s ease;
+    }
+    .services-row:hover .services-name,
+    .services-row:hover .services-title {
+      transform: none;
+    }
   }
 </style>
 
@@ -191,4 +178,63 @@ const serviceList: ServiceItem[] =
   // later tiles needed a lot of extra scrolling to ever reach full opacity
   // and their resting position — easy to scroll straight past mid-fade.
   initScrollRevealGroup('services', { staggerVh: 0.02, endVh: 0.78 });
+
+  // The picture that follows the cursor over the index: it eases after
+  // the pointer (rather than sticking to it) and tilts a little with the
+  // speed it's moving, then shrinks away when the pointer leaves.
+  const index = document.querySelector<HTMLElement>('[data-services-index]');
+  const peek = document.querySelector<HTMLElement>('[data-services-peek]');
+  const peekImg = document.querySelector<HTMLImageElement>('[data-services-peek-img]');
+  const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+  if (index && peek && peekImg) {
+    let x = 0;
+    let y = 0;
+    let tx = 0;
+    let ty = 0;
+    let raf = 0;
+    let shown = false;
+    // The name's own text width (the element itself stretches to fill
+    // the row), plus the nudge it gets on hover.
+    const nameWidth = (el: HTMLElement) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect().width + 28;
+    };
+    const tick = () => {
+      const dx = tx - x;
+      x += dx * 0.16;
+      y += (ty - y) * 0.16;
+      const tilt = Math.max(-8, Math.min(8, dx * 0.08));
+      peek.style.transform = `translate(${x}px, ${y - peek.offsetHeight / 2}px) rotate(${tilt}deg)`;
+      raf = shown || Math.abs(dx) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    index.addEventListener('pointermove', (e) => {
+      if (!fine.matches) return;
+      const row = (e.target as HTMLElement).closest<HTMLElement>('.services-row');
+      // Follows the pointer, but never further left than just past the
+      // hovered name, so it never covers it.
+      const name = row?.querySelector<HTMLElement>('.services-name');
+      const clear = name ? name.getBoundingClientRect().left + nameWidth(name) + 28 : 0;
+      tx = Math.max(e.clientX + 24, clear);
+      ty = e.clientY;
+      if (row?.dataset.image && peekImg.getAttribute('src') !== row.dataset.image) peekImg.src = row.dataset.image;
+      if (!shown) {
+        if (!raf) {
+          x = tx;
+          y = ty;
+        }
+        shown = true;
+        peek.classList.add('is-on');
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    });
+    const hide = () => {
+      shown = false;
+      peek.classList.remove('is-on');
+    };
+    index.addEventListener('pointerleave', hide);
+    // Opening the cards takes the stage.
+    index.addEventListener('click', hide);
+    window.addEventListener('scroll', () => shown && hide(), { passive: true });
+  }
 </script>
