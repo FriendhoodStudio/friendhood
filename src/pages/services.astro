@@ -21,7 +21,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   image={services[0]?.largeImageUrl}
 >
   <div class="flex flex-col px-[var(--page-margin)] pt-vertical-xl pb-vertical-xl">
-    <header class="flex w-full flex-col gap-[21px] pb-vertical-l" data-reveal-group="services-intro">
+    <header class="flex w-full flex-col gap-[21px] pb-vertical-l" data-reveal-group="services-intro" data-services-intro>
       <h1 class="reveal-item font-tag text-detail text-grey-300">Services</h1>
       <p class="reveal-item w-full max-w-[32ch] font-display text-h2 text-front">{intro}</p>
     </header>
@@ -85,18 +85,13 @@ const pad = (n: number) => String(n).padStart(2, '0');
 </Layout>
 
 <style>
-  /* Sticks just under the nav bar (on desktop, right beneath it at the
-     top left, like a second row of the nav). */
+  /* Sticks 12px under the nav bar (drawn at 90% of its height around its
+     middle, so its bottom edge is at 95%), like a second row of the nav. */
   .services-tabs {
     top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) * 0.95 + 12px);
   }
   .services-tabs ul::-webkit-scrollbar {
     display: none;
-  }
-  @media (min-width: 1200px) {
-    .services-tabs {
-      top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) * 0.9 + 12px);
-    }
   }
   /* Jumping to a section leaves room for the nav and the tabs above it. */
   .services-section {
@@ -158,4 +153,37 @@ const pad = (n: number) => String(n).padStart(2, '0');
   );
   window.addEventListener('resize', update);
   update();
+
+  // Jumping to a section always goes far enough down for the tabs to be
+  // stuck under the nav: the first section is close enough to the tabs
+  // that its normal jump stopped short, leaving them lower down the page
+  // than where they sit once stuck.
+  const tabsNav = document.querySelector<HTMLElement>('[data-services-tabs]');
+  const intro = document.querySelector<HTMLElement>('[data-services-intro]');
+  const jumpTo = (section: HTMLElement, behavior: ScrollBehavior) => {
+    if (!tabsNav || !intro) return;
+    const stuckAt = parseFloat(getComputedStyle(tabsNav).top) || 0;
+    const sticksFrom = intro.getBoundingClientRect().bottom + window.scrollY - stuckAt;
+    const margin = parseFloat(getComputedStyle(section).scrollMarginTop) || 0;
+    const top = Math.max(section.getBoundingClientRect().top + window.scrollY - margin, sticksFrom);
+    window.scrollTo({ top: Math.ceil(top), behavior });
+  };
+  for (const tab of tabs) {
+    tab.addEventListener('click', (e) => {
+      const section = document.getElementById(tab.dataset.servicesTab!);
+      if (!section) return;
+      e.preventDefault();
+      history.replaceState(null, '', `#${section.id}`);
+      jumpTo(section, 'smooth');
+    });
+  }
+  // Arriving with a section in the address (from the home page's list).
+  const arrived = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (arrived && sections.includes(arrived)) {
+    // After the browser's own jump to it, which comes once the page has
+    // loaded.
+    const settle = () => setTimeout(() => jumpTo(arrived, 'instant'), 50);
+    if (document.readyState === 'complete') settle();
+    else window.addEventListener('load', settle, { once: true });
+  }
 </script>
