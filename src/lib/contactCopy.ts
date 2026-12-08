@@ -13,7 +13,7 @@ export const CONTACT_DEFAULTS = {
   emailLabel: 'Email',
   companyLabel: 'Company / organisation',
   servicesLabel: 'What can we help with?',
-  services: ['Strategy', 'Brand', 'Digital', 'Engagement', 'Campaigns', 'Production', 'Other'],
+  services: ['Strategy', 'Brand', 'Digital', 'Campaigns', 'Other'],
   budgetLabel: 'Budget',
   budgets: ['Under £10k', '£10–25k', '£25–50k', '£50k+', 'Not sure'],
   timelineLabel: 'Timeline',

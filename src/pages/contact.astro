@@ -43,7 +43,7 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
 ---
 
 <Layout title="Start a project | Friendhood" description="Tell us about your project and we'll be in touch.">
-  <div class="flex justify-center px-[var(--page-margin)] pt-vertical-xl pb-vertical-xl">
+  <div class="contact-page flex items-center justify-center px-[var(--page-margin)]">
     <div class="contact-card w-full max-w-[600px]" data-contact-card>
       <form class="flex flex-col" data-contact-form data-next={copy.nextLabel} data-send={copy.sendLabel} novalidate>
         <div class="contact-top">
@@ -55,8 +55,9 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
           <p class="contact-count" aria-live="polite"><span data-contact-count>1</span>/{STEPS.length}</p>
         </div>
 
+        <div class="contact-steps">
         {STEPS.map((step, i) => (
-          <section class="contact-step" data-contact-step={i} hidden={i !== 0}>
+          <section class="contact-step" data-contact-step={i} data-active={i === 0 ? '' : undefined} aria-hidden={i !== 0 ? 'true' : undefined} inert={i !== 0}>
             <p class="font-tag text-detail text-grey-300">{step.kicker}</p>
             <h1 class="contact-title font-display text-h3 text-front">{step.title}</h1>
 
@@ -88,7 +89,7 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
             )}
 
             {i === 1 && (
-              <div class="contact-fields gap-[26px]">
+              <div class="contact-fields gap-[16px] md:gap-[24px]">
                 <fieldset class="contact-group" data-required-group="services">
                   <legend class="contact-legend">{copy.servicesLabel}* <span class="text-grey-300/60">Pick any</span></legend>
                   <div class="flex flex-wrap gap-[6px]">
@@ -129,7 +130,7 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
             )}
 
             {i === 2 && (
-              <div class="contact-fields gap-[22px]">
+              <div class="contact-fields gap-[18px] md:gap-[22px]">
                 <label class="contact-field contact-field--area">
                   <textarea name="message" rows="4" placeholder=" "></textarea>
                   <span class="contact-ph">{copy.messageLabel}</span>
@@ -143,6 +144,7 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
             )}
           </section>
         ))}
+        </div>
 
         {/* Bots fill this in; people never see it. */}
         <label class="contact-trap" aria-hidden="true">
@@ -168,8 +170,15 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
 </Layout>
 
 <style>
+  /* The card sits in the middle of the first screen, clear of the nav, and
+     every step fits without scrolling. */
+  .contact-page {
+    min-height: 100svh;
+    padding-top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) + 20px);
+    padding-bottom: 20px;
+  }
   .contact-card {
-    padding: 22px 22px 26px;
+    padding: 16px 18px 20px;
     border-radius: var(--radius-card);
     background-color: rgb(41 40 45 / 0.55);
   }
@@ -184,7 +193,12 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
     align-items: center;
     justify-content: center;
     height: 24px;
-    margin-bottom: 26px;
+    margin-bottom: 14px;
+  }
+  @media (min-width: 768px) {
+    .contact-top {
+      margin-bottom: 26px;
+    }
   }
   .contact-back {
     position: absolute;
@@ -204,9 +218,19 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
     font-size: var(--text-detail);
     color: var(--color-front);
   }
-  .contact-step:not([hidden]) {
+  /* All three steps share one spot, so the card is always as tall as the
+     tallest and doesn't jump about between steps. */
+  .contact-steps {
+    display: grid;
+  }
+  .contact-step {
+    grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
+    visibility: hidden;
+  }
+  .contact-step[data-active] {
+    visibility: visible;
     animation: contact-in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   @keyframes contact-in {
@@ -216,13 +240,19 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .contact-step:not([hidden]) {
+    .contact-step[data-active] {
       animation: none;
     }
   }
   .contact-title {
-    margin-top: 10px;
-    margin-bottom: 18px;
+    margin-top: 6px;
+    margin-bottom: 10px;
+  }
+  @media (min-width: 768px) {
+    .contact-title {
+      margin-top: 10px;
+      margin-bottom: 18px;
+    }
   }
   .contact-fields {
     display: flex;
@@ -252,7 +282,7 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
     transition: border-color 0.2s ease;
   }
   .contact-field textarea {
-    min-height: 110px;
+    min-height: 96px;
     resize: vertical;
   }
   .contact-field input:focus,
@@ -307,7 +337,7 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
   }
   .contact-legend {
     padding: 0;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     font-family: var(--font-tag);
     font-size: var(--text-detail);
     color: var(--color-grey-300);
@@ -328,8 +358,8 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
   .contact-chip span {
     display: inline-flex;
     align-items: center;
-    height: 32px;
-    padding-inline: 11px;
+    height: 30px;
+    padding-inline: 9px;
     border: 1px solid rgb(249 247 242 / 0.25);
     border-radius: var(--radius-small);
     font-family: var(--font-tag);
@@ -382,8 +412,8 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
 
   .contact-next {
     width: 100%;
-    height: 50px;
-    margin-top: 30px;
+    height: 46px;
+    margin-top: 22px;
     border-radius: var(--radius-small);
     background-color: var(--color-accent-yellow);
     font-family: var(--font-tag);
@@ -446,7 +476,12 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
 
     function show(i: number) {
       at = i;
-      steps.forEach((s, n) => (s.hidden = n !== i));
+      steps.forEach((s, n) => {
+        s.toggleAttribute('data-active', n === i);
+        s.inert = n !== i;
+        if (n === i) s.removeAttribute('aria-hidden');
+        else s.setAttribute('aria-hidden', 'true');
+      });
       back!.hidden = i === 0;
       count!.textContent = String(i + 1);
       nextLabel!.textContent = i === last ? sendText : nextText;
