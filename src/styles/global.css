@@ -205,12 +205,14 @@
      "small" spelled out, not `--radius-s` — Tailwind reserves the bare `s`
      suffix on `rounded-*` for its own logical "start side" corner utility,
      which silently collided with this and only rounded 2 of 4 corners. */
-  /* Corner scale: 4px small text objects (labels, tags, tooltips), 10px
-     controls (nav, buttons), 16px cards and images. */
-  --radius-card: 16px; /* was 30px, then 20px */
-  --radius-m: 10px; /* controls; was 20px */
-  /* Labels, tags and tooltips (was 10px): matches the hero's case study
-     ticker (Figma 7887:4081). */
+  /* Corner scale, doubling at each step — use only these three:
+     4px  small: labels, tags, tooltips, and chips inside a glass bar
+     8px  m:     controls (buttons, glass nav bars) and small thumbnails
+     16px card:  cards and images
+     A glass bar's 4px padding + a 4px chip = its 8px corner, so the chips
+     sit concentrically inside it. */
+  --radius-card: 16px;
+  --radius-m: 8px;
   --radius-small: 4px;
 }
 
@@ -462,7 +464,7 @@
   align-items: center;
   gap: 2px;
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-m);
   background-color: rgb(41 40 45 / 0.7);
   -webkit-backdrop-filter: blur(18px) saturate(2.2);
   backdrop-filter: blur(18px) saturate(2.2);
@@ -474,7 +476,7 @@
   gap: 8px;
   height: calc(var(--nav-menu-height) - 8px);
   padding-inline: 14px;
-  border-radius: 6px;
+  border-radius: var(--radius-small);
   font-family: var(--font-tag);
   font-size: calc(var(--text-detail) * 1.12);
   line-height: 1;

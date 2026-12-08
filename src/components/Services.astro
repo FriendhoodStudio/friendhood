@@ -71,7 +71,7 @@ const serviceList: ServiceItem[] =
               {service.cardTitle}
             </span>
           )}
-          <span class="services-thumb size-[56px] shrink-0 overflow-hidden rounded-small md:size-[72px]">
+          <span class="services-thumb size-[56px] shrink-0 overflow-hidden rounded-m md:size-[72px]">
             <img src={service.imageUrl} alt="" loading="lazy" class="h-full w-full object-cover" />
           </span>
         </a>
@@ -80,7 +80,7 @@ const serviceList: ServiceItem[] =
   </ol>
   <div class="services-peek pointer-events-none fixed left-0 top-0 z-30" data-services-peek aria-hidden="true">
     {[0, 1, 2].map((n) => (
-      <span class="services-peek-card absolute inset-0 overflow-hidden rounded-small" style={`--n: ${n}`}>
+      <span class="services-peek-card absolute inset-0 overflow-hidden rounded-card" style={`--n: ${n}`}>
         <img alt="" class="h-full w-full object-cover" data-services-peek-img />
       </span>
     ))}
