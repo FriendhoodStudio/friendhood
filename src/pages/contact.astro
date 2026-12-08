@@ -335,6 +335,17 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
     position: relative;
     cursor: pointer;
   }
+  /* On phones each row of answers stretches to the full width, so the
+     groups line up as tidy blocks instead of ragged rows. */
+  @media (max-width: 767px) {
+    .contact-chip {
+      flex: 1 1 auto;
+    }
+    .contact-chip span {
+      width: 100%;
+      justify-content: center;
+    }
+  }
   .contact-chip input {
     position: absolute;
     inset: 0;
