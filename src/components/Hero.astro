@@ -503,16 +503,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
     }
   }
 
-  .hero-tagline-shadow {
-    /* Responds to whatever's directly behind it — the gradient, the grain —
-       instead of sitting as a flat static colour on top. `difference`
-       inverts against the backdrop, which (unlike `overlay`) stays legible
-       against our mostly near-black background without needing a brighter
-       base colour first; `exclusion` is the same idea with a softer,
-       lower-contrast result if this reads as too harsh — a one-word swap
-       to try. */
-    mix-blend-mode: difference;
-  }
   /* Over the background videos, the headline and the line at the bottom
      are the light foreground colour set to difference, so they show as the
      inverse of whatever's playing behind them. Set on the elements
@@ -586,14 +576,10 @@ const afterParts = headlineAfter.split(/(\s+)/);
     display: none !important;
   }
 
+  /* The headline and "Find your possibility" are plain, solid white. */
   .has-loops h1,
   .has-loops [data-hero-tagline] {
-    mix-blend-mode: difference;
-    /* Kept on a layer of their own the whole time. Otherwise Safari gives
-       the headline one only while something in it animates (the word roll
-       every two seconds, the fade in), and stops blending it then, so it
-       flicked between difference and solid white. */
-    will-change: transform;
+    color: #fff;
   }
 
   /* One line from tablet up (two on phones, at the break after the cycling
