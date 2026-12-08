@@ -162,6 +162,40 @@ const thanks = linkify(copy.thanksText, 'our work', '/work');
       padding: 30px 40px 40px;
     }
   }
+  /* On arrival the card rises up into place, its contents following just
+     behind, one group after another. */
+  .contact-card {
+    animation: contact-rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
+  }
+  .contact-card [data-contact-form] > * {
+    animation: contact-fade 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(320ms + var(--n, 0) * 70ms);
+  }
+  .contact-card [data-contact-form] > :nth-child(1) { --n: 0; }
+  .contact-card [data-contact-form] > :nth-child(2) { --n: 1; }
+  .contact-card [data-contact-form] > :nth-child(3) { --n: 2; }
+  .contact-card [data-contact-form] > :nth-child(4) { --n: 3; }
+  .contact-card [data-contact-form] > :nth-child(5) { --n: 4; }
+  .contact-card [data-contact-form] > :nth-child(6) { --n: 5; }
+  .contact-card [data-contact-form] > :nth-child(n + 7) { --n: 6; }
+  @keyframes contact-rise {
+    from {
+      opacity: 0;
+      translate: 0 60px;
+    }
+  }
+  @keyframes contact-fade {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .contact-card,
+    .contact-card [data-contact-form] > * {
+      animation: none;
+    }
+  }
   .contact-title {
     margin-top: 6px;
     margin-bottom: 10px;
