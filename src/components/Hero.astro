@@ -1,5 +1,6 @@
 ---
 import { fetchHero } from '../lib/sanity/queries';
+import logo from '../assets/nav/friendhood-logo.svg';
 
 const hero = await fetchHero();
 
@@ -143,7 +144,18 @@ const afterParts = headlineAfter.split(/(\s+)/);
       can't collapse like that, at the cost of being an approximation
       rather than an exact centre between two measured points. margin-top
       nudges it down slightly for nav clearance. */}
-  <div class="hero-headline-area absolute inset-0 flex items-center justify-center px-[var(--page-margin)]">
+  {/* The first screen: the wordmark huge along the bottom, a little cut
+      off. Scrolling shrinks it up into its place in the nav (the stage
+      script), and the headline comes in. */}
+  <img
+    src={logo.src}
+    alt=""
+    aria-hidden="true"
+    class="hero-biglogo pointer-events-none absolute z-40 origin-top-left"
+    data-hero-biglogo
+  />
+
+  <div class="hero-headline-area absolute inset-0 flex items-center justify-center px-[var(--page-margin)]" data-hero-headline-area>
     {/* Project images, filled in by the script below: by default a stream
         of soft bubbles rising behind the headline (initHeroStream, which
         sets the layer's own stacking and size), or with ?hero=field the
@@ -557,16 +569,21 @@ const afterParts = headlineAfter.split(/(\s+)/);
     }
   }
 
-  /* The ticker sits at the bottom left, on one line with "Find your
-     possibility" at the bottom right, framing the screen. Only the box
-     itself is a link. */
+  /* On the first screen the ticker sits at the top right: level with
+     the nav on desktop, just under it on smaller screens (where the nav
+     is centred). Only the box itself is a link. */
   .hero-loop-link.is-live {
     pointer-events: none;
   }
   .hero-loop-tip {
-    left: var(--page-margin);
-    top: auto;
-    bottom: calc(28px + 0.48em - 14px);
+    left: auto;
+    right: var(--page-margin);
+    top: calc(var(--spacing-btn-y-nav) + var(--nav-menu-height) + 12px);
+  }
+  @media (min-width: 1200px) {
+    .hero-loop-tip {
+      top: calc(var(--spacing-btn-y-nav) + (var(--nav-menu-height) - 28px) / 2);
+    }
   }
   .hero-loop-link.is-live .hero-loop-tip {
     opacity: 1;
@@ -687,7 +704,10 @@ const afterParts = headlineAfter.split(/(\s+)/);
 
   .hero-stage {
     --hero-stage-scroll: 300vh;
-    height: calc(100dvh + var(--hero-stage-scroll));
+    /* The first screen (the big logo) gets its own stretch before the
+       rest: set in px by the stage script, to match what it measures. */
+    --hero-intro-scroll: 70vh;
+    height: calc(100dvh + var(--hero-intro-scroll) + var(--hero-stage-scroll));
     /* The hand-over: the next section is pulled up a screen to scroll in
        over the stage's last, still-pinned stretch, while the reel backdrop
        holds and fades behind it (the stage script reads this margin). */
@@ -696,6 +716,21 @@ const afterParts = headlineAfter.split(/(\s+)/);
   :global(.hero-stage + section) {
     position: relative;
     z-index: 10;
+  }
+
+  /* The big wordmark: the full width inside the page margins, sat on the
+     bottom edge with its feet just cut off. */
+  .hero-biglogo {
+    left: var(--page-margin);
+    width: calc(100% - 2 * var(--page-margin));
+    max-width: none;
+    height: auto;
+    bottom: calc((100vw - 2 * var(--page-margin)) * -0.009);
+    will-change: transform;
+  }
+  /* Before the stage script has run, the headline waits for the logo to go. */
+  [data-hero-headline-area] {
+    opacity: 0;
   }
 
   /* Headline words, each its own piece so they can fly apart separately. */
@@ -764,9 +799,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
   .reel-trigger-btn {
     pointer-events: auto;
   }
-  /* The case study ticker and the play box read as one box at the bottom
-     left: the same size, in the same place, its contents changing from one
-     to the other as the statement comes in (the stage script). */
+  /* The case study ticker and the play box are the same size. */
   .hero-loop-tip,
   .reel-trigger-btn {
     width: 136px;
@@ -785,11 +818,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
     /* Shown and hidden by the scroll, not a fade of its own, so it takes
        over from the ticker without a flicker. */
     transition: none;
-  }
-  /* "Find your possibility" always sits at the bottom right. */
-  [data-hero-tagline] {
-    text-align: right;
-    padding-right: var(--page-margin);
   }
 
   .reel-trigger-btn.is-pressed {
@@ -903,13 +931,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
   // How long the headline holds each word: longer over the videos, since
   // each word change brings in a new one.
   const WORD_MS = loops ? 5000 : 2000;
-  // The case study ticker shares the bottom line with
-  // "Find your possibility" while it's showing (see .has-loop-tip).
-  function syncTipRow() {
-    const link = document.querySelector<HTMLElement>('[data-hero-loop-link]');
-    const stage = document.querySelector<HTMLElement>('[data-hero-section]');
-    stage?.classList.toggle('has-loop-tip', !!link && link.classList.contains('is-live') && link.style.visibility !== 'hidden');
-  }
   // With reduced motion the word doesn't cycle, so the videos move on by
   // themselves (crossfading rather than pushing).
   if (loops && reduceMotion) window.setInterval(() => loops.next(), WORD_MS);
@@ -940,12 +961,30 @@ const afterParts = headlineAfter.split(/(\s+)/);
     const reel = document.querySelector<HTMLElement>('[data-hero-media]');
     const reelButton = document.querySelector<HTMLElement>('[data-reel-trigger]');
     const reelHit = document.querySelector<HTMLElement>('[data-reel-hit]');
-    const reelLabel = document.querySelector<HTMLElement>('[data-reel-trigger-label]');
-    const loopTipContents = document.querySelector<HTMLElement>('.hero-loop-tip-fade');
-    // When the box at the bottom left changes from the
-    // case study ticker to "Play showreel" (shares of the stage).
-    const BOX_SWAP_FROM = 0.3;
-    const BOX_SWAP_TO = 0.55;
+    // The first screen: the big wordmark, which shrinks into the nav's as
+    // you scroll (over this share of the screen's height), handing over to
+    // the headline, "Play showreel" and "Find your possibility".
+    const INTRO_SHARE = 0.7;
+    const bigLogo = document.querySelector<HTMLElement>('[data-hero-biglogo]');
+    const navLogo = document.querySelector<HTMLElement>('[data-nav-logo] img');
+    const sticky = document.querySelector<HTMLElement>('.hero-stage-sticky');
+    const headlineArea = document.querySelector<HTMLElement>('[data-hero-headline-area]');
+    const introPx = () => Math.round(window.innerHeight * INTRO_SHARE);
+    const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+    function placeLogo(t: number) {
+      if (!bigLogo || !navLogo || !sticky) return;
+      const landed = t >= 1;
+      bigLogo.style.visibility = landed ? 'hidden' : '';
+      navLogo.style.opacity = landed ? '' : '0';
+      if (landed) return;
+      const e = easeInOut(t);
+      const box = sticky.getBoundingClientRect();
+      const fromX = box.left + bigLogo.offsetLeft;
+      const fromY = box.top + bigLogo.offsetTop;
+      const to = navLogo.getBoundingClientRect();
+      const scale = 1 + (to.width / bigLogo.offsetWidth - 1) * e;
+      bigLogo.style.transform = `translate(${(to.left - fromX) * e}px, ${(to.top - fromY) * e}px) scale(${scale})`;
+    }
     const statement = document.querySelector<HTMLElement>('[data-hero-statement]');
     const glow = document.querySelector<HTMLElement>('.hero-gradient');
     const overlay = document.querySelector<HTMLElement>('[data-hero-invert-overlay]');
@@ -1017,9 +1056,16 @@ const afterParts = headlineAfter.split(/(\s+)/);
       // moves, so there's no edge to see. Its length is the stage's negative
       // bottom margin.
       const fadePx = Math.max(0, -parseFloat(getComputedStyle(stage).marginBottom) || 0);
-      const phases = Math.max(1, travel - fadePx);
-      const p = travel > 0 ? clamp(scrolled / phases, 0, 1) : 0;
-      const after = travel > 0 ? clamp((scrolled - phases) / fadePx, 0, 1) : 0;
+      // The first screen's stretch comes before the rest.
+      const lead = introPx();
+      const intro = clamp(scrolled / lead, 0, 1);
+      placeLogo(intro);
+      // The headline comes in over the second half of it.
+      const secondScreen = clamp(intro * 2 - 1, 0, 1);
+      if (headlineArea) headlineArea.style.opacity = String(secondScreen);
+      const phases = Math.max(1, travel - fadePx - lead);
+      const p = travel > 0 ? clamp((scrolled - lead) / phases, 0, 1) : 0;
+      const after = travel > 0 ? clamp((scrolled - lead - phases) / fadePx, 0, 1) : 0;
       // Phases, as shares of the stage: the headline parts and goes while
       // the reel zooms up out of the dark behind, and the statement zooms
       // up into focus over it.
@@ -1047,7 +1093,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
         // Stays put the whole way through the stage, as a steady cue to
         // keep scrolling, and only fades early in the hand-over as it
         // scrolls away.
-        const taglineOpacity = 1 - clamp(after / 0.3, 0, 1);
+        const taglineOpacity = secondScreen * (1 - clamp(after / 0.3, 0, 1));
         // The colour only changes while it's showing: Safari on iPhone
         // doesn't redraw text whose colour changed while it was faded right
         // out, so it came back under the statement still dark.
@@ -1061,49 +1107,27 @@ const afterParts = headlineAfter.split(/(\s+)/);
       popups?.setPaused(p > 0.02);
       // The videos stop once they've faded out of sight behind the reel.
       loops?.setPaused(out >= 1);
-      // The box at the bottom left stays put through the
-      // stage and its contents change: the case study name fades out, the
-      // box swaps over at the halfway point (the two are drawn identically,
-      // so the swap doesn't show) and "Play showreel" fades in. Tapping it
-      // does whichever it says at the time.
-      const sharedBox = !!reelButton;
-      const swap = clamp((p - BOX_SWAP_FROM) / (BOX_SWAP_TO - BOX_SWAP_FROM), 0, 1);
-      const tickerShowing = !!loopLink?.classList.contains('is-live');
-      // The case study link: until the box swaps over to "Play showreel"
-      // (or, with no reel, until the stage starts).
+      // The case study ticker is the first screen's: it fades as the logo
+      // goes, and "Play showreel" fades in at the bottom left in its place.
       if (loopLink) {
-        loopLink.style.visibility = (sharedBox ? swap >= 0.5 : p > 0.02) ? 'hidden' : '';
-        syncTipRow();
+        loopLink.style.opacity = String(1 - clamp(intro * 2, 0, 1));
+        loopLink.style.visibility = intro >= 0.5 ? 'hidden' : '';
       }
-      if (loopTipContents) loopTipContents.style.opacity = sharedBox ? String(1 - clamp(swap * 2, 0, 1)) : '';
 
       // The reel comes up as a dimmed, blurred, still-playing backdrop
       // behind the statement.
       if (reel) reel.style.opacity = String(into * REEL_BACKDROP_OPACITY * handoverFade);
-      // The play box and the click-anywhere layer, only while resting on the
-      // statement. Hidden, not just faded, so its backdrop blur isn't drawn.
+      // The click-anywhere layer, only while resting on the statement.
       if (reelHit) reelHit.style.pointerEvents = reelLive ? 'auto' : 'none';
       if (reelButton) {
-        // It takes over from the ticker halfway through the swap (fading in whole if
-        // there was no ticker to take over from) and stays until the
-        // hand-over.
-        // In the hand-over it scrolls away and fades with "Find your
-        // possibility" beside it.
+        // From the second screen until the hand-over, where it scrolls away
+        // and fades with "Find your possibility". Hidden, not just faded,
+        // so its backdrop blur isn't drawn.
         const leaving = 1 - clamp(after / 0.3, 0, 1);
-        const shown = sharedBox ? swap >= 0.5 && leaving > 0 : reelLive;
-        reelButton.dataset.past = String(!shown);
-        const fadeIn = clamp(swap * 2 - 1, 0, 1);
-        if (reelLabel) reelLabel.style.opacity = sharedBox && tickerShowing ? String(fadeIn) : '';
-        if (sharedBox) {
-          reelButton.style.opacity = String((tickerShowing ? 1 : fadeIn) * leaving);
-          reelButton.style.translate = after ? `0 ${-after * fadePx}px` : '';
-        }
+        reelButton.dataset.past = String(!(secondScreen > 0 && leaving > 0));
+        reelButton.style.opacity = String(secondScreen * leaving);
+        reelButton.style.translate = after ? `0 ${-after * fadePx}px` : '';
       }
-      // "Find your possibility" sits to the right when a
-      // box shares its row (the case study ticker on the first screen, the
-      // play box on the statement), and with the play box there it stays
-      // right the whole way, so it never moves.
-      stage.classList.toggle('has-reel-tip', !!reelButton);
       if (statement) {
         statement.style.opacity = String(statementIn * handoverFade);
         // Scrolls away at the page's own speed during the hand-over.
@@ -1203,9 +1227,14 @@ const afterParts = headlineAfter.split(/(\s+)/);
           updateStage();
         });
       };
+      const sizeIntro = () => stage.style.setProperty('--hero-intro-scroll', `${introPx()}px`);
+      sizeIntro();
       updateStage();
       window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll);
+      window.addEventListener('resize', () => {
+        sizeIntro();
+        onScroll();
+      });
 
       // Resting points: the headline, the statement in focus, and the
       // services section arrived at
@@ -1237,10 +1266,12 @@ const afterParts = headlineAfter.split(/(\s+)/);
       const measure = () => {
         const travel = stage.offsetHeight - window.innerHeight;
         const fadePx = Math.max(0, -parseFloat(getComputedStyle(stage).marginBottom) || 0);
-        const phases = travel - fadePx;
+        const lead = introPx();
+        const phases = travel - fadePx - lead;
         const top = stage.getBoundingClientRect().top + window.scrollY;
-        // Last point: the services section's top at the top of the screen.
-        const points = [...REST_POINTS.map((r) => r * phases), travel];
+        // The logo screen first, then the headline and the statement; last,
+        // the services section's top at the top of the screen.
+        const points = [0, ...REST_POINTS.map((r) => lead + r * phases), travel];
         return { top, travel, phases, points, scrolled: window.scrollY - top };
       };
       let glideRaf = 0;
@@ -1842,7 +1873,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
       const show = (i: number) => {
         const p = projects[i];
         link.classList.toggle('is-live', !!p);
-        syncTipRow();
         if (!p) {
           link.removeAttribute('href');
           return;
