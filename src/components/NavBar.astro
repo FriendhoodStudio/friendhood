@@ -16,8 +16,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 
 <header class="group pointer-events-none fixed inset-x-0 top-0 z-50" data-nav-bar data-open="false">
   <div class="nav-row relative z-50 flex items-center justify-center px-[var(--page-margin)] py-[var(--spacing-btn-y-nav)]">
-    {/* Desktop only: the pages in their own glass bar on the left, and
-        "Talk to us" on the right, either side of the centred logo. */}
+    {/* Desktop only: the pages and "Talk to us" in their own glass bar on
+        the left, with the logo centred. */}
     <nav class="nav-side nav-side--left glass-bar pointer-events-auto" aria-label="Main">
       {desktopLinks.map((link) => (
         <a
@@ -28,10 +28,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
           {link.label}
         </a>
       ))}
+      <a href="#contact" class="glass-chip glass-chip--accent ml-[6px]">Talk to us</a>
     </nav>
-    <div class="nav-side nav-side--right glass-bar pointer-events-auto">
-      <a href="#contact" class="glass-chip glass-chip--accent">Talk to us</a>
-    </div>
     <div
       class="nav-pill glass-bar pointer-events-auto"
       data-nav-pill
@@ -120,8 +118,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     display: none;
   }
 
-  /* Desktop: the logo stays centred on its own; the pages sit in a bar on
-     the left and "Talk to us" in one on the right, all the same height. */
+  /* Desktop: the logo stays centred on its own; the pages and "Talk to us"
+     sit in a glass bar on the left. */
   @media (min-width: 1200px) {
     .nav-side {
       display: flex;
@@ -134,10 +132,6 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     .nav-side--left {
       left: var(--page-margin);
       transform-origin: left center;
-    }
-    .nav-side--right {
-      right: var(--page-margin);
-      transform-origin: right center;
     }
     .nav-toggle {
       display: none;
