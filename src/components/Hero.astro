@@ -108,9 +108,8 @@ const afterParts = headlineAfter.split(/(\s+)/);
   </div>
 
   {/* Links the first screen to the case study the video showing is from
-      (set per video in Studio), with a ticker naming it: with a mouse it
-      takes the cursor's place over the videos, and on touch screens it
-      sits above "Find your possibility". In front of the headline, so the
+      (set per video in Studio), with a ticker naming it, at the bottom
+      left opposite "Find your possibility". In front of the headline, so the
       ticker passes over it; the layer itself is see-through, so the
       headline still blends with the video. Only live while the video
       showing has a case study. Filled in by the script. */}
@@ -300,9 +299,8 @@ const afterParts = headlineAfter.split(/(\s+)/);
 
     {/* The showreel's play box, on the statement screen: the reel plays
         softly behind the statement, and a click or tap anywhere on that
-        screen plays it in full. With a mouse the box is the cursor; on
-        touch screens it sits at the bottom left, beside "Find your
-        possibility". Only live while the statement is resting (the stage
+        screen plays it in full. The box sits at the bottom left,
+        opposite "Find your possibility". Only live while the statement is resting (the stage
         script). The full reel is a separate file from the muted loop (see
         the reelVideo schema field). */}
     {media && reelVideoUrl && (
@@ -533,20 +531,10 @@ const afterParts = headlineAfter.split(/(\s+)/);
   .hero-loop-link.is-live {
     pointer-events: auto;
   }
-  /* With a mouse the ticker takes the cursor's place over the videos
-     (placed by the script), so the normal cursor is hidden there. */
-  @media (hover: hover) {
-    .hero-loop-link.is-live {
-      cursor: none;
-    }
-  }
   .hero-loop-tip {
     opacity: 0;
     transition: opacity 150ms ease-out;
     will-change: transform;
-  }
-  .hero-loop-link.is-live.is-hovered .hero-loop-tip {
-    opacity: 1;
   }
   /* The ticker: the name repeated along a track that slides left by one
      copy's width (--tip-copy, set by the script) and starts again, which
@@ -569,27 +557,20 @@ const afterParts = headlineAfter.split(/(\s+)/);
     }
   }
 
-  /* On touch screens there's no pointer to follow: it sits at the bottom
-     left, on one line with "Find your possibility", which moves over to
-     the right while it's there (.has-loop-tip, set by the script; centred
-     again otherwise). Both line up on the same centre line. */
-  @media (hover: none) {
-    .hero-loop-link.is-live {
-      pointer-events: none;
-    }
-    .hero-loop-tip {
-      left: var(--page-margin);
-      top: auto;
-      bottom: calc(28px + 0.48em - 14px);
-    }
-    .has-loop-tip [data-hero-tagline] {
-      text-align: right;
-      padding-right: var(--page-margin);
-    }
-    .hero-loop-link.is-live .hero-loop-tip {
-      opacity: 1;
-      pointer-events: auto;
-    }
+  /* The ticker sits at the bottom left, on one line with "Find your
+     possibility" at the bottom right, framing the screen. Only the box
+     itself is a link. */
+  .hero-loop-link.is-live {
+    pointer-events: none;
+  }
+  .hero-loop-tip {
+    left: var(--page-margin);
+    top: auto;
+    bottom: calc(28px + 0.48em - 14px);
+  }
+  .hero-loop-link.is-live .hero-loop-tip {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   /* Separate rules on purpose: a browser that doesn't know one of these
@@ -771,10 +752,8 @@ const afterParts = headlineAfter.split(/(\s+)/);
      trigger is a wide text pill (shallower scale, matching the footer
      buttons); the close button is a small round icon button (deeper scale,
      matching the copy-email button's treatment). */
-  /* The showreel's play box: at the bottom left on touch screens; with a
-     mouse it replaces the cursor over the landed reel (placed by the
-     script, via `translate` so the press spring's `transform` is free),
-     showing while the pointer's over it. */
+  /* The showreel's play box: at the bottom left, where the case study
+     ticker was. */
   .reel-hit {
     pointer-events: none;
   }
@@ -785,40 +764,32 @@ const afterParts = headlineAfter.split(/(\s+)/);
   .reel-trigger-btn {
     pointer-events: auto;
   }
-  @media (hover: none) {
-    /* On touch screens the case study ticker and the play box read as one
-       box at the bottom left: the same size, in the same place, its
-       contents changing from one to the other as the statement comes in
-       (the stage script). */
+  /* The case study ticker and the play box read as one box at the bottom
+     left: the same size, in the same place, its contents changing from one
+     to the other as the statement comes in (the stage script). */
+  .hero-loop-tip,
+  .reel-trigger-btn {
+    width: 136px;
+    white-space: nowrap;
+  }
+  /* The type steps up on bigger screens, so the box does too, enough for
+     "Play showreel" on one line. */
+  @media (min-width: 768px) {
     .hero-loop-tip,
     .reel-trigger-btn {
-      width: 136px;
-    }
-    .reel-trigger-btn {
-      justify-content: center;
-      /* Shown and hidden by the scroll, not a fade of its own, so it takes
-         over from the ticker without a flicker. */
-      transition: none;
-    }
-    .has-reel-tip [data-hero-tagline] {
-      text-align: right;
-      padding-right: var(--page-margin);
+      width: 156px;
     }
   }
-  @media (hover: hover) {
-    [data-reel-hit] {
-      cursor: none;
-    }
-    .reel-trigger-btn {
-      left: 0;
-      top: 0;
-      bottom: auto;
-      opacity: 0;
-      pointer-events: none;
-    }
-    [data-reel-hit].is-hovered .reel-trigger-btn {
-      opacity: 1;
-    }
+  .reel-trigger-btn {
+    justify-content: center;
+    /* Shown and hidden by the scroll, not a fade of its own, so it takes
+       over from the ticker without a flicker. */
+    transition: none;
+  }
+  /* "Find your possibility" always sits at the bottom right. */
+  [data-hero-tagline] {
+    text-align: right;
+    padding-right: var(--page-margin);
   }
 
   .reel-trigger-btn.is-pressed {
@@ -932,7 +903,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
   // How long the headline holds each word: longer over the videos, since
   // each word change brings in a new one.
   const WORD_MS = loops ? 5000 : 2000;
-  // On touch screens the case study ticker shares the bottom line with
+  // The case study ticker shares the bottom line with
   // "Find your possibility" while it's showing (see .has-loop-tip).
   function syncTipRow() {
     const link = document.querySelector<HTMLElement>('[data-hero-loop-link]');
@@ -971,8 +942,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
     const reelHit = document.querySelector<HTMLElement>('[data-reel-hit]');
     const reelLabel = document.querySelector<HTMLElement>('[data-reel-trigger-label]');
     const loopTipContents = document.querySelector<HTMLElement>('.hero-loop-tip-fade');
-    const touch = window.matchMedia('(hover: none)');
-    // On touch screens, when the box at the bottom left changes from the
+    // When the box at the bottom left changes from the
     // case study ticker to "Play showreel" (shares of the stage).
     const BOX_SWAP_FROM = 0.3;
     const BOX_SWAP_TO = 0.55;
@@ -1091,21 +1061,21 @@ const afterParts = headlineAfter.split(/(\s+)/);
       popups?.setPaused(p > 0.02);
       // The videos stop once they've faded out of sight behind the reel.
       loops?.setPaused(out >= 1);
-      // On touch screens the box at the bottom left stays put through the
+      // The box at the bottom left stays put through the
       // stage and its contents change: the case study name fades out, the
       // box swaps over at the halfway point (the two are drawn identically,
       // so the swap doesn't show) and "Play showreel" fades in. Tapping it
       // does whichever it says at the time.
-      const onTouch = touch.matches && !!reelButton;
+      const sharedBox = !!reelButton;
       const swap = clamp((p - BOX_SWAP_FROM) / (BOX_SWAP_TO - BOX_SWAP_FROM), 0, 1);
       const tickerShowing = !!loopLink?.classList.contains('is-live');
-      // The case study link: on the first screen only with a mouse (it's
-      // the cursor); on touch until the box swaps over.
+      // The case study link: until the box swaps over to "Play showreel"
+      // (or, with no reel, until the stage starts).
       if (loopLink) {
-        loopLink.style.visibility = (onTouch ? swap >= 0.5 : p > 0.02) ? 'hidden' : '';
+        loopLink.style.visibility = (sharedBox ? swap >= 0.5 : p > 0.02) ? 'hidden' : '';
         syncTipRow();
       }
-      if (loopTipContents) loopTipContents.style.opacity = onTouch ? String(1 - clamp(swap * 2, 0, 1)) : '';
+      if (loopTipContents) loopTipContents.style.opacity = sharedBox ? String(1 - clamp(swap * 2, 0, 1)) : '';
 
       // The reel comes up as a dimmed, blurred, still-playing backdrop
       // behind the statement.
@@ -1114,23 +1084,22 @@ const afterParts = headlineAfter.split(/(\s+)/);
       // statement. Hidden, not just faded, so its backdrop blur isn't drawn.
       if (reelHit) reelHit.style.pointerEvents = reelLive ? 'auto' : 'none';
       if (reelButton) {
-        // With a mouse it's only on the resting statement; on touch it takes
-        // over from the ticker halfway through the swap (fading in whole if
+        // It takes over from the ticker halfway through the swap (fading in whole if
         // there was no ticker to take over from) and stays until the
         // hand-over.
         // In the hand-over it scrolls away and fades with "Find your
         // possibility" beside it.
         const leaving = 1 - clamp(after / 0.3, 0, 1);
-        const shown = onTouch ? swap >= 0.5 && leaving > 0 : reelLive;
+        const shown = sharedBox ? swap >= 0.5 && leaving > 0 : reelLive;
         reelButton.dataset.past = String(!shown);
         const fadeIn = clamp(swap * 2 - 1, 0, 1);
-        if (reelLabel) reelLabel.style.opacity = onTouch && tickerShowing ? String(fadeIn) : '';
-        if (onTouch) {
+        if (reelLabel) reelLabel.style.opacity = sharedBox && tickerShowing ? String(fadeIn) : '';
+        if (sharedBox) {
           reelButton.style.opacity = String((tickerShowing ? 1 : fadeIn) * leaving);
           reelButton.style.translate = after ? `0 ${-after * fadePx}px` : '';
         }
       }
-      // On touch screens "Find your possibility" sits to the right when a
+      // "Find your possibility" sits to the right when a
       // box shares its row (the case study ticker on the first screen, the
       // play box on the statement), and with the play box there it stays
       // right the whole way, so it never moves.
@@ -1904,27 +1873,6 @@ const afterParts = headlineAfter.split(/(\s+)/);
         if (track.dataset.name) setTicker(track.dataset.name);
       });
 
-      // With a mouse the ticker is the pointer: the normal cursor is hidden
-      // over the videos (CSS) and the box sits centred on where it would be,
-      // moving with it exactly.
-      let x = 0;
-      let y = 0;
-      let raf = 0;
-      const place = () => {
-        raf = 0;
-        tip.style.transform = `translate(${x - tip.offsetWidth / 2}px, ${y - tip.offsetHeight / 2}px)`;
-      };
-      link.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const box = link.getBoundingClientRect();
-        x = e.clientX - box.left;
-        y = e.clientY - box.top;
-        if (!link.classList.contains('is-hovered')) {
-          place();
-          link.classList.add('is-hovered');
-        } else if (!raf) raf = requestAnimationFrame(place);
-      });
-      link.addEventListener('pointerleave', () => link.classList.remove('is-hovered'));
     }
   }
 
@@ -1967,28 +1915,7 @@ const afterParts = headlineAfter.split(/(\s+)/);
 
     reelTrigger.addEventListener('click', openReel);
 
-    // With a mouse the play box is the cursor over the statement screen.
     const reelCard = document.querySelector<HTMLElement>('[data-reel-hit]');
-    if (reelCard && window.matchMedia('(hover: hover)').matches) {
-      let px = 0;
-      let py = 0;
-      let raf = 0;
-      const place = () => {
-        raf = 0;
-        reelTrigger.style.translate = `${px - reelTrigger.offsetWidth / 2}px ${py - reelTrigger.offsetHeight / 2}px`;
-      };
-      reelCard.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'mouse') return;
-        const box = reelCard.getBoundingClientRect();
-        px = e.clientX - box.left;
-        py = e.clientY - box.top;
-        if (!reelCard.classList.contains('is-hovered')) {
-          place();
-          reelCard.classList.add('is-hovered');
-        } else if (!raf) raf = requestAnimationFrame(place);
-      });
-      reelCard.addEventListener('pointerleave', () => reelCard.classList.remove('is-hovered'));
-    }
     // A click or tap anywhere on the statement screen plays the showreel,
     // on every device (the play box is just the cue).
     reelCard?.addEventListener('click', (e) => {
