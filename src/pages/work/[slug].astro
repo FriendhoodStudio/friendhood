@@ -1,4 +1,5 @@
 ---
+import SoundToggle from '../../components/SoundToggle.astro';
 import Layout from '../../layouts/Layout.astro';
 import CategoryTag from '../../components/CategoryTag.astro';
 import DividerSmall from '../../components/DividerSmall.astro';
@@ -50,14 +51,7 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
               playsinline
             />
             {caseStudy.heroVideoSound && (
-              <button
-                type="button"
-                class="sound-toggle absolute bottom-4 left-4 rounded-full bg-black/45 px-4 py-2 font-tag text-detail text-white backdrop-blur-md transition-colors hover:bg-black/65"
-                aria-pressed="false"
-                data-sound-toggle
-              >
-                Sound on
-              </button>
+              <SoundToggle />
             )}
           </Fragment>
         ) : (
@@ -101,14 +95,7 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
                   <Fragment>
                     <video src={item.url} class="h-full w-full object-cover" autoplay muted loop playsinline />
                     {item.sound && (
-                      <button
-                        type="button"
-                        class="sound-toggle absolute bottom-4 left-4 rounded-full bg-black/45 px-4 py-2 font-tag text-detail text-white backdrop-blur-md transition-colors hover:bg-black/65"
-                        aria-pressed="false"
-                        data-sound-toggle
-                      >
-                        Sound on
-                      </button>
+                      <SoundToggle />
                     )}
                   </Fragment>
                 ) : (
@@ -261,7 +248,7 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
     if (!video) return;
     video.muted = !on;
     btn.setAttribute('aria-pressed', String(on));
-    btn.textContent = on ? 'Sound off' : 'Sound on';
+    btn.setAttribute('aria-label', on ? 'Turn sound off' : 'Turn sound on');
   };
   for (const btn of toggles) {
     btn.addEventListener('click', () => {
