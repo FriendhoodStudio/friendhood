@@ -133,8 +133,10 @@ const year = new Date().getFullYear();
     margin-inline: 0;
     opacity: 0;
   }
+  /* Opens to the label's own measured width (set from the script), so the
+     pill grows and shrinks in one smooth move instead of overshooting. */
   .footer-email.is-copied .footer-email-label {
-    max-width: 10em;
+    max-width: var(--label-w, 10em);
     margin-inline: var(--spacing-btn-x);
     opacity: 1;
   }
@@ -334,6 +336,7 @@ const year = new Date().getFullYear();
     // shows a tick instead of opening out.
     function openedExtra() {
       if (!cluster || !label) return 0;
+      label.style.setProperty('--label-w', `${label.scrollWidth}px`);
       const parts = copyButton.querySelectorAll<HTMLElement>('.footer-email-icon, .footer-email-label');
       parts.forEach((el) => (el.style.transition = 'none'));
       const closed = cluster.getBoundingClientRect().width;
