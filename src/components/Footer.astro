@@ -322,6 +322,14 @@ const year = new Date().getFullYear();
   // Email copies to the clipboard rather than opening a mail app; the
   // button itself opens out to confirm.
   const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('footer [data-copy-email]'));
+  // Switch envelope/tick with no crossfade.
+  function swapNow(button: HTMLElement, ticked: boolean) {
+    const svgs = button.querySelectorAll<SVGElement>('.footer-email-svg');
+    svgs.forEach((el) => (el.style.transition = 'none'));
+    button.classList.toggle('is-ticked', ticked);
+    void button.offsetWidth;
+    svgs.forEach((el) => (el.style.transition = ''));
+  }
   copyButtons.forEach((copyButton) => {
     const label = copyButton.querySelector<HTMLElement>('[data-copy-email-label]');
     const cluster = copyButton.parentElement;
@@ -367,7 +375,9 @@ const year = new Date().getFullYear();
     function closePill(copied: boolean) {
       const wasOpen = copyButton.classList.contains('is-copied');
       copyButton.classList.remove('is-copied');
-      if (wasOpen && copied) copyButton.classList.add('is-ticked');
+      // The circle comes back already showing the tick (swapped in while
+      // the icon is still hidden), rather than morphing as it reopens.
+      if (wasOpen && copied) swapNow(copyButton, true);
       // Hold the margin until the pill has closed back up.
       settle = window.setTimeout(() => {
         if (cluster) cluster.style.marginRight = '';
@@ -375,7 +385,9 @@ const year = new Date().getFullYear();
       window.clearTimeout(tickTimer);
       tickTimer = window.setTimeout(
         () => copyButton.classList.remove('is-ticked'),
-        wasOpen ? 700 : 0,
+        // The tick holds for a beat once the circle is back, then fades
+        // softly back to the envelope.
+        wasOpen ? 1400 : 0,
       );
     }
 

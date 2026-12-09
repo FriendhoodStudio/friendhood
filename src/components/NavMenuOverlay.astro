@@ -333,8 +333,15 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
       timer = window.setTimeout(() => {
         copyButton.classList.remove('is-copied');
         if (!copied) return;
+        // The circle comes back already showing the tick (swapped in with no
+        // crossfade while the icon is still hidden), holds it for a beat,
+        // then fades softly back to the envelope.
+        const svgs = copyButton.querySelectorAll<SVGElement>('.menu-social-svg');
+        svgs.forEach((el) => (el.style.transition = 'none'));
         copyButton.classList.add('is-ticked');
-        tickTimer = window.setTimeout(() => copyButton.classList.remove('is-ticked'), 700);
+        void copyButton.offsetWidth;
+        svgs.forEach((el) => (el.style.transition = ''));
+        tickTimer = window.setTimeout(() => copyButton.classList.remove('is-ticked'), 1400);
       }, 1200);
     });
   });

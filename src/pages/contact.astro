@@ -172,8 +172,8 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
     padding: calc(22px + var(--scallop)) 18px calc(22px + var(--scallop));
     background-color: rgb(41 40 45 / 0.55);
     mask:
-      var(--scallop-row) 0 0 / var(--tile) var(--tile) repeat-x,
-      var(--scallop-row) 0 100% / var(--tile) var(--tile) repeat-x,
+      var(--scallop-row) 0 0 / var(--scallop-row-w, var(--tile)) var(--tile) repeat-x,
+      var(--scallop-row) 0 100% / var(--scallop-row-w, var(--tile)) var(--tile) repeat-x,
       linear-gradient(#000 0 0) 0 calc(var(--tile) / 2) / 100% calc(100% - var(--tile)) no-repeat;
   }
   @media (min-width: 768px) {
@@ -496,11 +496,22 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
   // card's width exactly, so the row always ends on a whole scallop.
   const scalloped = document.querySelector<HTMLElement>('[data-contact-card]');
   if (scalloped) {
+    let drawn = 0;
     new ResizeObserver(([entry]) => {
       const width = entry.borderBoxSize?.[0]?.inlineSize ?? scalloped.getBoundingClientRect().width;
       const target = parseFloat(getComputedStyle(scalloped).getPropertyValue('--scallop')) * 2 || 18;
       const count = Math.max(1, Math.round(width / target));
       scalloped.style.setProperty('--scallop-tile', `${width / count}px`);
+      // The whole row as one image the card's full width, rather than a
+      // repeated tile: Safari rounds each tile to a whole pixel, and the
+      // error adds up to a cut-off scallop at the far end.
+      if (count !== drawn) {
+        drawn = count;
+        const circles = Array.from({ length: count }, (_, i) => `<circle cx='${i * 2 + 1}' cy='1' r='1'/>`).join('');
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${count * 2} 2' preserveAspectRatio='none'>${circles}</svg>`;
+        scalloped.style.setProperty('--scallop-row', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+        scalloped.style.setProperty('--scallop-row-w', '100%');
+      }
     }).observe(scalloped);
   }
 
