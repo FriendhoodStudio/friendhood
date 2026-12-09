@@ -50,10 +50,10 @@ const year = new Date().getFullYear();
             data-email={link.href.replace('mailto:', '')}
             aria-label={`Copy email address (${link.href.replace('mailto:', '')})`}
             title="Copy email address"
-            class="footer-btn footer-email reveal-item font-display inline-flex cursor-pointer items-center rounded-card bg-front py-btn-y text-h1 text-back transition-colors duration-700 ease-in-out hover:bg-accent-yellow active:bg-accent-yellow/70"
+            class="footer-btn footer-email reveal-item font-display inline-flex cursor-pointer items-center rounded-full bg-front py-btn-y text-h1 text-back transition-colors duration-700 ease-in-out hover:bg-accent-yellow active:bg-accent-yellow/70"
           >
-            {/* Square with an envelope; on click the envelope slides shut
-                and the square opens out to read "Copied!". */}
+            {/* Circle with an envelope; on click the envelope slides shut
+                and the circle opens out into a pill reading "Copied!". */}
             <span aria-hidden="true">&#8203;</span>
             <span class="footer-email-icon"><SocialIcon name="email" class="footer-email-svg" /></span>
             <span class="footer-email-label" data-copy-email-label aria-live="polite"></span>
@@ -102,8 +102,8 @@ const year = new Date().getFullYear();
   .footer-social {
     width: calc(1lh + var(--spacing-btn-y) * 2);
   }
-  /* Email: same size as the round icons but square-cornered, opening out
-     into "Copied!" when clicked. */
+  /* Email: same size as the round icons, opening out into a "Copied!"
+     pill when clicked. */
   .footer-email-icon,
   .footer-email-label {
     display: inline-flex;
@@ -129,7 +129,7 @@ const year = new Date().getFullYear();
     opacity: 0;
   }
   .footer-email.is-copied .footer-email-label {
-    max-width: 6em;
+    max-width: 10em;
     margin-inline: var(--spacing-btn-x);
     opacity: 1;
   }
