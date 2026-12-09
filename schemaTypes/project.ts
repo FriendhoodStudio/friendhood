@@ -72,6 +72,14 @@ export default defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'heroVideo',
+      title: 'Case study hero video',
+      description:
+        'Optional. A short looping clip shown in place of the hero image (muted, autoplaying, no controls). The hero image above is still required: it shows while the video loads and is used for link previews.',
+      type: 'file',
+      options: { accept: 'video/*' },
+    }),
+    defineField({
       name: 'overview',
       title: 'Overview',
       description:

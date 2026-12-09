@@ -37,13 +37,26 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
       </div>
 
       <div class="reveal-item aspect-[16/9] w-full overflow-hidden rounded-card">
-        <img
-          src={caseStudy.heroImageUrl}
-          alt={caseStudy.heroImageAlt}
-          class="h-full w-full cursor-zoom-in object-cover"
-          loading="eager"
-          data-lightbox-image
-        />
+        {caseStudy.heroVideoUrl ? (
+          <video
+            src={caseStudy.heroVideoUrl}
+            poster={caseStudy.heroImageUrl}
+            aria-label={caseStudy.heroImageAlt}
+            class="h-full w-full object-cover"
+            autoplay
+            muted
+            loop
+            playsinline
+          />
+        ) : (
+          <img
+            src={caseStudy.heroImageUrl}
+            alt={caseStudy.heroImageAlt}
+            class="h-full w-full cursor-zoom-in object-cover"
+            loading="eager"
+            data-lightbox-image
+          />
+        )}
       </div>
 
       {caseStudy.overview && (

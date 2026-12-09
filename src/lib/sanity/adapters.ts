@@ -171,6 +171,7 @@ export interface RawCaseStudy {
   slug: string;
   openingStatement: string;
   heroImage: SanityImageSource & { alt?: string };
+  heroVideoUrl?: string;
   overview?: { label: string; text: string };
   categories: Category[];
   body?: RawCaseStudyBlock[];
@@ -193,6 +194,7 @@ export function toCaseStudyData(raw: RawCaseStudy): CaseStudyData {
     // created before that field existed) — never render an empty alt on
     // real content imagery, but let Studio-authored text take priority.
     heroImageAlt: raw.heroImage.alt || `${raw.title} case study hero image`,
+    heroVideoUrl: raw.heroVideoUrl,
     overview: raw.overview,
     categories: raw.categories,
     body: (raw.body ?? [])

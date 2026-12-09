@@ -81,6 +81,7 @@ const CASE_STUDY_QUERY = `*[_type == "project" && slug.current == $slug][0]{
   "slug": slug.current,
   openingStatement,
   heroImage,
+  "heroVideoUrl": heroVideo.asset->url,
   overview,
   "categories": categories[]->{ title, "slug": slug.current },
   body[]{
