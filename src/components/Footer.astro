@@ -11,6 +11,9 @@ const headline = footer?.headline ?? "If you're thinking about tomorrow, talk to
 const links: FooterLink[] = footer?.links ?? [
   { label: 'Email us', href: 'mailto:hello@friendhood.co.uk' },
 ];
+// The word buttons step up in sides, one after another: a rectangle, then a
+// hexagon, an octagon and a decagon (then round again).
+const SHAPES = [4, 6, 8, 10];
 const isIcon = (href: string) => href.startsWith('mailto:') || socialOf(href) !== null;
 const textLinks = links.filter((link) => !isIcon(link.href));
 const iconLinks = links.filter((link) => isIcon(link.href));
@@ -42,7 +45,7 @@ const year = new Date().getFullYear();
     <div class="flex w-full flex-col items-start gap-btn-y">
       {[textLinks, iconLinks].map((group) => group.length > 0 && (
     <div class="flex w-full flex-wrap items-center gap-btn-y">
-      {group.map((link) =>
+      {group.map((link, i) =>
         link.href.startsWith('mailto:') ? (
           <button
             type="button"
@@ -76,7 +79,7 @@ const year = new Date().getFullYear();
           <a
             href={link.href}
             {...externalLinkAttrs(link.href)}
-            class="footer-btn reveal-item font-display inline-flex items-center justify-center rounded-card bg-front px-btn-x py-btn-y text-h1 text-back transition-colors duration-700 ease-in-out hover:bg-accent-yellow active:bg-accent-yellow/70"
+            class={`footer-btn footer-shape footer-shape--${SHAPES[i % SHAPES.length]} reveal-item font-display inline-flex items-center justify-center bg-front py-btn-y text-h1 text-back transition-colors duration-700 ease-in-out hover:bg-accent-yellow active:bg-accent-yellow/70`}
           >
             {link.label}
           </a>
@@ -101,6 +104,41 @@ const year = new Date().getFullYear();
   /* As wide as it is tall: one line of the button text plus its padding. */
   .footer-social {
     width: calc(1lh + var(--spacing-btn-y) * 2);
+  }
+  /* Word buttons as 4, 6, 8 and 10-sided shapes. The angled corners are
+     sized from the button's height (--h), not its width, so they keep the
+     proportions of the regular shape however long the word is — only the
+     flat top and bottom stretch. Extra side padding keeps the words clear
+     of the angled ends. */
+  .footer-shape {
+    --h: calc(1lh + var(--spacing-btn-y) * 2);
+    padding-inline: var(--spacing-btn-x);
+  }
+  .footer-shape--6 {
+    --d: calc(var(--h) * 0.2887);
+    padding-inline: calc(var(--spacing-btn-x) + var(--d) * 0.5);
+    clip-path: polygon(
+      var(--d) 0, calc(100% - var(--d)) 0, 100% 50%,
+      calc(100% - var(--d)) 100%, var(--d) 100%, 0 50%
+    );
+  }
+  .footer-shape--8 {
+    --c: calc(var(--h) * 0.2929);
+    padding-inline: calc(var(--spacing-btn-x) + var(--c) * 0.35);
+    clip-path: polygon(
+      var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)),
+      calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)
+    );
+  }
+  .footer-shape--10 {
+    --a: calc(var(--h) * 0.3633);
+    --b: calc(var(--h) * 0.1004);
+    padding-inline: calc(var(--spacing-btn-x) + var(--a) * 0.4);
+    clip-path: polygon(
+      var(--a) 0, calc(100% - var(--a)) 0, calc(100% - var(--b)) 19.1%, 100% 50%,
+      calc(100% - var(--b)) 80.9%, calc(100% - var(--a)) 100%, var(--a) 100%,
+      var(--b) 80.9%, 0 50%, var(--b) 19.1%
+    );
   }
   /* Email: same size as the round icons, opening out into a "Copied!"
      pill when clicked. */
