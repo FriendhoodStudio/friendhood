@@ -1,6 +1,8 @@
 ---
 import { fetchFooter } from '../lib/sanity/queries';
 import { externalLinkAttrs } from '../lib/links';
+import { socialOf } from '../lib/social';
+import SocialIcon from './SocialIcon.astro';
 import type { FooterLink } from '../types/footer';
 
 const footer = await fetchFooter();
@@ -17,10 +19,6 @@ const descriptor = footer?.descriptor || 'Friendhood - a global design and strat
 // script below corrects it client-side so it's always the real current
 // year regardless of build freshness; this stays as the pre-JS/no-JS value.
 const year = new Date().getFullYear();
-
-// Social links show as round icon buttons rather than words.
-const socialOf = (href: string) =>
-  /instagram\.com/i.test(href) ? 'instagram' : /linkedin\.com/i.test(href) ? 'linkedin' : null;
 ---
 
 <footer
@@ -83,19 +81,7 @@ const socialOf = (href: string) =>
             {/* An invisible character gives the circle the same line height
                 (and so the same size) as the text buttons beside it. */}
             <span aria-hidden="true">&#8203;</span>
-            {socialOf(link.href) === 'instagram' ? (
-              <svg class="footer-social-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5.5" />
-                <circle cx="12" cy="12" r="4.2" />
-                <circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none" />
-              </svg>
-            ) : (
-              <svg class="footer-social-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <circle cx="5" cy="5.2" r="2.2" />
-                <rect x="3.1" y="9" width="3.8" height="12" rx="0.4" />
-                <path d="M9.6 9h3.6v1.7c.6-1.1 2-2 3.9-2 3.4 0 4.3 2.1 4.3 5.2V21h-3.8v-6.3c0-1.6-.4-2.7-1.9-2.7-1.6 0-2.3 1.2-2.3 2.8V21H9.6z" />
-              </svg>
-            )}
+            <SocialIcon name={socialOf(link.href)!} class="footer-social-icon" />
           </a>
         ) : (
           <a
@@ -125,7 +111,7 @@ const socialOf = (href: string) =>
   .footer-social {
     width: calc(1lh + var(--spacing-btn-y) * 2);
   }
-  .footer-social-icon {
+  :global(.footer-social-icon) {
     position: absolute;
     top: 50%;
     left: 50%;

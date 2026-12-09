@@ -1,6 +1,8 @@
 ---
 import { fetchNavMenu } from '../lib/sanity/queries';
 import { externalLinkAttrs } from '../lib/links';
+import { socialOf } from '../lib/social';
+import SocialIcon from './SocialIcon.astro';
 import type { PageLink, ContactLink } from '../types/navMenu';
 
 const STAGGER_MS = 60;
@@ -43,40 +45,54 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
       ))}
     </nav>
 
-    <div class="flex flex-col items-center gap-[14px]">
-      <p class="menu-item font-tag text-detail text-front" data-delay={pageLinks.length * STAGGER_MS}>
-        Contact
-      </p>
-      <div class="flex flex-col items-center gap-[8px]">
-        {contactLinks.map((link, i) =>
-          link.linkType === 'email' ? (
-            <button
-              type="button"
-              data-copy-email
-              data-email={link.email}
-              class="menu-item menu-link font-heading text-h3 text-accent-yellow block cursor-pointer text-left"
-              data-delay={(pageLinks.length + 1 + i) * STAGGER_MS}
-            >
-              <span data-copy-email-label>{link.label}</span>
-            </button>
-          ) : (
-            <a
-              href={link.href}
-              {...externalLinkAttrs(link.href)}
-              class="menu-item menu-link font-heading text-h3 text-accent-yellow"
-              data-delay={(pageLinks.length + 1 + i) * STAGGER_MS}
-            >
-              {link.label}
-            </a>
-          )
-        )}
-      </div>
+    {/* Email, LinkedIn and Instagram as round icon buttons in a row. The
+        email one opens out into a "Copied!" pill when clicked, nudging the
+        others along. */}
+    <div class="flex items-center justify-center gap-[10px]">
+      {contactLinks.map((link, i) => {
+        const delay = (pageLinks.length + i) * STAGGER_MS;
+        const icon = link.linkType === 'email' ? 'email' : socialOf(link.href);
+        return link.linkType === 'email' ? (
+          <button
+            type="button"
+            data-copy-email
+            data-email={link.email}
+            aria-label={`Copy email address (${link.email})`}
+            title={link.label}
+            class="menu-item menu-link menu-social cursor-pointer"
+            data-delay={delay}
+          >
+            <span class="menu-social-icon"><SocialIcon name="email" class="menu-social-svg" /></span>
+            <span class="menu-social-label" data-copy-email-label aria-live="polite"></span>
+          </button>
+        ) : icon ? (
+          <a
+            href={link.href}
+            {...externalLinkAttrs(link.href)}
+            aria-label={link.label}
+            title={link.label}
+            class="menu-item menu-link menu-social"
+            data-delay={delay}
+          >
+            <span class="menu-social-icon"><SocialIcon name={icon} class="menu-social-svg" /></span>
+          </a>
+        ) : (
+          <a
+            href={link.href}
+            {...externalLinkAttrs(link.href)}
+            class="menu-item menu-link menu-social menu-social--text"
+            data-delay={delay}
+          >
+            {link.label}
+          </a>
+        );
+      })}
     </div>
 
     <a
       href="/contact"
       class="menu-item menu-link glass-chip glass-chip--accent menu-cta"
-      data-delay={(pageLinks.length + 1 + contactLinks.length) * STAGGER_MS}
+      data-delay={(pageLinks.length + contactLinks.length) * STAGGER_MS}
     >
       Start a project
     </a>
@@ -90,6 +106,62 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
   .menu-cta {
     height: 48px;
     padding-inline: 22px;
+  }
+
+  /* Round contact buttons: cream circles with black icons, 48px to match
+     the Start a project chip. The email one widens into a pill reading
+     "Copied!" — the icon slides shut as the label slides open. */
+  .menu-social {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 999px;
+    background-color: var(--color-front);
+    color: var(--color-back);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .menu-social--text {
+    padding-inline: 18px;
+    font-family: var(--font-body);
+    font-size: var(--text-body-3);
+  }
+  .menu-social-icon,
+  .menu-social-label {
+    display: inline-flex;
+    overflow: hidden;
+    transition:
+      max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      margin 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease;
+  }
+  .menu-social-icon {
+    max-width: 24px;
+    margin-inline: 12px;
+  }
+  .menu-social-label {
+    max-width: 0;
+    margin-inline: 0;
+    opacity: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-body-3);
+  }
+  .menu-social.is-copied .menu-social-icon {
+    max-width: 0;
+    margin-inline: 0;
+    opacity: 0;
+  }
+  .menu-social.is-copied .menu-social-label {
+    max-width: 10em;
+    margin-inline: 20px;
+    opacity: 1;
+  }
+  :global(.menu-social-svg) {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
   }
 
   /* Applied once the WAAPI entrance animation finishes and is cancelled —
@@ -199,11 +271,11 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
 
   copyButtons.forEach((copyButton) => {
     const copyLabel = copyButton.querySelector<HTMLElement>('[data-copy-email-label]');
+    let timer: number | undefined;
 
     copyButton.addEventListener('click', async () => {
       const email = copyButton.dataset.email ?? '';
       if (!copyLabel) return;
-      const original = copyLabel.textContent;
       try {
         await navigator.clipboard.writeText(email);
         copyLabel.textContent = 'Copied!';
@@ -214,9 +286,11 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
         console.error('Copy email to clipboard failed:', err);
         copyLabel.textContent = "Couldn't copy";
       }
-      setTimeout(() => {
-        copyLabel.textContent = original;
-      }, 1500);
+      copyButton.classList.add('is-copied');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        copyButton.classList.remove('is-copied');
+      }, 1800);
     });
   });
 
