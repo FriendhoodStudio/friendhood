@@ -32,7 +32,9 @@ const linkify = (text: string, phrase: string, href: string) => {
     : { before: text.slice(0, at), link: text.slice(at, at + phrase.length), after: text.slice(at + phrase.length), href };
 };
 const consent = linkify(copy.consentText, 'privacy policy', '/privacy');
-const thanks = linkify(copy.thanksText, 'our work', '/work');
+// Each sentence of the thanks message on its own line (a line break typed
+// in Studio is kept as well).
+const thanks = linkify(copy.thanksText.replace(/([.!?])\s+(?=\S)/g, '$1\n'), 'our work', '/work');
 const copyLine = linkify(copy.copyEmailText, 'click here', '');
 ---
 
@@ -140,7 +142,7 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
       <div class="contact-done" data-contact-done tabindex="-1" hidden>
         <p class="font-body text-detail text-grey-300">{copy.thanksKicker}</p>
         <p class="contact-title font-display text-h3 text-front">{copy.thanksTitle}</p>
-        <p class="font-body text-body-3 text-grey-300">
+        <p class="font-body text-body-3 text-grey-300 whitespace-pre-line">
           {thanks.before}{thanks.link && <a href={thanks.href} class="text-front underline underline-offset-2">{thanks.link}</a>}{thanks.after}
         </p>
       </div>
