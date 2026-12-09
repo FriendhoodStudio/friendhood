@@ -345,26 +345,43 @@ const year = new Date().getFullYear();
         copyButton.classList.add('is-ticked');
       }
     }
-    function closePill() {
-      copyButton.classList.remove('is-copied', 'is-ticked');
+    // Closing up: if the pill is open it shrinks back to a circle showing
+    // a tick (when the copy worked), and the tick then fades back to the
+    // envelope. Without room for the pill, the tick was already showing.
+    let tickTimer = 0;
+    function closePill(copied: boolean) {
+      const wasOpen = copyButton.classList.contains('is-copied');
+      copyButton.classList.remove('is-copied');
+      if (wasOpen && copied) copyButton.classList.add('is-ticked');
       // Hold the margin until the pill has closed back up.
       settle = window.setTimeout(() => {
         if (cluster) cluster.style.marginRight = '';
       }, 550);
+      window.clearTimeout(tickTimer);
+      tickTimer = window.setTimeout(
+        () => copyButton.classList.remove('is-ticked'),
+        wasOpen ? 700 : 0,
+      );
     }
 
     copyButton.addEventListener('click', async () => {
       if (!label) return;
+      let copied = true;
       try {
         await navigator.clipboard.writeText(copyButton.dataset.email ?? '');
         label.textContent = 'Copied!';
       } catch (err) {
         console.error('Copy email to clipboard failed:', err);
         label.textContent = "Couldn't copy";
+        copied = false;
       }
+      window.clearTimeout(tickTimer);
       openPill();
       window.clearTimeout(timer);
-      timer = window.setTimeout(closePill, 1800);
+      // The pill reads for a moment, then closes to the tick; the tick on
+      // its own (no room for the pill) holds for the whole stretch.
+      const open = copyButton.classList.contains('is-copied');
+      timer = window.setTimeout(() => closePill(copied), open ? 1200 : 1800);
     });
   });
 </script>

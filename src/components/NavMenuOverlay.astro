@@ -62,7 +62,10 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
             class="menu-item menu-link menu-social cursor-pointer"
             data-delay={delay}
           >
-            <span class="menu-social-icon"><SocialIcon name="email" class="menu-social-svg" /></span>
+            <span class="menu-social-icon">
+              <SocialIcon name="email" class="menu-social-svg menu-social-envelope" />
+              <svg class="menu-social-svg menu-social-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 7" /></svg>
+            </span>
             <span class="menu-social-label" data-copy-email-label aria-live="polite"></span>
           </button>
         ) : icon ? (
@@ -157,6 +160,27 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
   .menu-social.is-copied .menu-social-label {
     max-width: 10em;
     margin-inline: 20px;
+    opacity: 1;
+  }
+  /* After "Copied!" the pill closes to a tick, which fades back to the
+     envelope. */
+  .menu-social-icon {
+    position: relative;
+  }
+  :global(.menu-social-tick) {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  :global(.menu-social-envelope) {
+    transition: opacity 0.25s ease;
+  }
+  .menu-social.is-ticked :global(.menu-social-envelope) {
+    opacity: 0;
+  }
+  .menu-social.is-ticked :global(.menu-social-tick) {
     opacity: 1;
   }
   :global(.menu-social-svg) {
@@ -273,10 +297,12 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
   copyButtons.forEach((copyButton) => {
     const copyLabel = copyButton.querySelector<HTMLElement>('[data-copy-email-label]');
     let timer: number | undefined;
+    let tickTimer: number | undefined;
 
     copyButton.addEventListener('click', async () => {
       const email = copyButton.dataset.email ?? '';
       if (!copyLabel) return;
+      let copied = true;
       try {
         await navigator.clipboard.writeText(email);
         copyLabel.textContent = 'Copied!';
@@ -286,12 +312,18 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
         // identical to success: the button just did nothing either way.
         console.error('Copy email to clipboard failed:', err);
         copyLabel.textContent = "Couldn't copy";
+        copied = false;
       }
+      window.clearTimeout(tickTimer);
+      copyButton.classList.remove('is-ticked');
       copyButton.classList.add('is-copied');
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         copyButton.classList.remove('is-copied');
-      }, 1800);
+        if (!copied) return;
+        copyButton.classList.add('is-ticked');
+        tickTimer = window.setTimeout(() => copyButton.classList.remove('is-ticked'), 700);
+      }, 1200);
     });
   });
 
