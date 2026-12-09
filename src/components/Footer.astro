@@ -37,39 +37,20 @@ const year = new Date().getFullYear();
     <div class="flex w-full flex-wrap items-center gap-btn-y">
       {links.map((link) =>
         link.href.startsWith('mailto:') ? (
-          <div class="reveal-item group relative">
-            <button
-              type="button"
-              data-copy-email
-              data-email={link.href.replace('mailto:', '')}
-              class="footer-btn font-display inline-flex cursor-pointer items-center justify-center rounded-card bg-front px-btn-x py-btn-y text-h1 text-back transition-colors duration-700 ease-in-out hover:bg-accent-yellow active:bg-accent-yellow/70"
-            >
-              {link.label}
-            </button>
-            {/* Same hover-hint-doubles-as-copy-confirmation tooltip as the
-                service cards' email button — border/colour/blur match, and
-                the roll animation swaps "Click to copy" for the result. */}
-            <span
-              data-copy-email-status
-              class="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-small border border-front/15 bg-grey-600 px-3 py-1 opacity-0 backdrop-blur-[14px] transition-opacity duration-300 ease-out group-hover:opacity-100"
-            >
-              <span class="relative block h-[18px] overflow-hidden">
-                {/* leading-[18px] (not leading-none) — same fix as the nav
-                    Menu/Close toggle's own h-[21px] window (see the comment
-                    there): height alone doesn't vertically centre a single
-                    line of text in a taller box, it just leaves the extra
-                    space at the bottom. Setting line-height to exactly the
-                    box height centres it via CSS's own half-leading. */}
-                <span
-                  data-copy-email-status-track
-                  class="flex flex-col font-tag text-detail leading-[18px] text-front transition-transform duration-400 ease-in-out"
-                >
-                  <span class="block h-[18px]">Click to copy</span>
-                  <span data-copy-email-status-result class="block h-[18px]"></span>
-                </span>
-              </span>
-            </span>
-          </div>
+          <button
+            type="button"
+            data-copy-email
+            data-email={link.href.replace('mailto:', '')}
+            aria-label={`Copy email address (${link.href.replace('mailto:', '')})`}
+            title="Copy email address"
+            class="footer-btn footer-email reveal-item font-display inline-flex cursor-pointer items-center rounded-card bg-front py-btn-y text-h1 text-back transition-colors duration-700 ease-in-out hover:bg-accent-yellow active:bg-accent-yellow/70"
+          >
+            {/* Square with an envelope; on click the envelope slides shut
+                and the square opens out to read "Copied!". */}
+            <span aria-hidden="true">&#8203;</span>
+            <span class="footer-email-icon"><SocialIcon name="email" class="footer-email-svg" /></span>
+            <span class="footer-email-label" data-copy-email-label aria-live="polite"></span>
+          </button>
         ) : socialOf(link.href) ? (
           <a
             href={link.href}
@@ -110,6 +91,42 @@ const year = new Date().getFullYear();
   /* As wide as it is tall: one line of the button text plus its padding. */
   .footer-social {
     width: calc(1lh + var(--spacing-btn-y) * 2);
+  }
+  /* Email: same size as the round icons but square-cornered, opening out
+     into "Copied!" when clicked. */
+  .footer-email-icon,
+  .footer-email-label {
+    display: inline-flex;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      max-width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      margin 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease;
+  }
+  .footer-email-icon {
+    max-width: 1em;
+    margin-inline: calc((1lh + var(--spacing-btn-y) * 2 - 1em) / 2);
+  }
+  .footer-email-label {
+    max-width: 0;
+    margin-inline: 0;
+    opacity: 0;
+  }
+  .footer-email.is-copied .footer-email-icon {
+    max-width: 0;
+    margin-inline: 0;
+    opacity: 0;
+  }
+  .footer-email.is-copied .footer-email-label {
+    max-width: 6em;
+    margin-inline: var(--spacing-btn-x);
+    opacity: 1;
+  }
+  :global(.footer-email-svg) {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
   }
   :global(.footer-social-icon) {
     position: absolute;
@@ -253,48 +270,24 @@ const year = new Date().getFullYear();
     btn.addEventListener('pointercancel', releasePress);
   });
 
-  // Same copy-to-clipboard + status-roll pattern as the service cards' email
-  // button, rather than a plain `mailto:` link — see the tooltip markup
-  // above for the matching border/colour/blur treatment.
-  const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-copy-email]'));
+  // Email copies to the clipboard rather than opening a mail app; the
+  // button itself opens out to confirm.
+  const copyButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('footer [data-copy-email]'));
   copyButtons.forEach((copyButton) => {
-    const status = copyButton.parentElement?.querySelector<HTMLElement>('[data-copy-email-status]');
-    const track = status?.querySelector<HTMLElement>('[data-copy-email-status-track]');
-    const result = status?.querySelector<HTMLElement>('[data-copy-email-status-result]');
-    let hideTimeout = 0;
-
-    // Fixed-height window with both labels stacked in a flex column,
-    // translated up by half its own height to swap which row shows — same
-    // roll used for the nav's Menu/Close toggle. The tooltip element also
-    // doubles as the hover label ("Click to copy", shown via CSS
-    // group-hover) — the inline opacity set here temporarily overrides
-    // that, then clears afterward so it falls back to plain CSS hover
-    // behaviour once the click-feedback window ends, rather than getting
-    // stuck.
-    function showStatus(text: string) {
-      if (!status || !track || !result) return;
-      window.clearTimeout(hideTimeout);
-      result.textContent = text;
-      status.style.opacity = '1';
-      track.classList.add('-translate-y-1/2');
-      hideTimeout = window.setTimeout(() => {
-        status.style.opacity = '';
-        track.classList.remove('-translate-y-1/2');
-      }, 1500);
-    }
-
+    const label = copyButton.querySelector<HTMLElement>('[data-copy-email-label]');
+    let timer = 0;
     copyButton.addEventListener('click', async () => {
-      const email = copyButton.dataset.email ?? '';
+      if (!label) return;
       try {
-        await navigator.clipboard.writeText(email);
-        showStatus('Email copied');
+        await navigator.clipboard.writeText(copyButton.dataset.email ?? '');
+        label.textContent = 'Copied!';
       } catch (err) {
-        // Surfaced instead of silently swallowed — a failure here (blocked
-        // clipboard permission, insecure context, etc.) previously looked
-        // identical to success: the button just did nothing either way.
         console.error('Copy email to clipboard failed:', err);
-        showStatus("Couldn't copy — try again");
+        label.textContent = "Couldn't copy";
       }
+      copyButton.classList.add('is-copied');
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => copyButton.classList.remove('is-copied'), 1800);
     });
   });
 </script>
