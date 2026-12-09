@@ -1,12 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import About from '../components/About.astro';
-import Services from '../components/Services.astro';
 import { fetchAbout } from '../lib/sanity/queries';
 
 const about = await fetchAbout();
-const servicesLabel = about?.servicesLabel ?? 'Our services';
-const servicesHeading = about?.servicesHeading ?? 'Built to change your world.';
 const description =
   about?.introHeading ??
   "We're a strategic branding studio built to help you understand now and make what's coming next. Creative expertise and guidance for people looking to build and change things, for good.";
@@ -20,7 +17,5 @@ const ogImage = about?.introImages.find((image) => image.wide)?.url ?? about?.in
   description={about?.seo?.description ?? description}
   image={about?.seo?.imageUrl ?? ogImage}
 >
-  <About>
-    <Services slot="services" descriptor={servicesLabel} heading={servicesHeading} headingVariant="display" />
-  </About>
+  <About />
 </Layout>
