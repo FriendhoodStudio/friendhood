@@ -80,6 +80,15 @@ export default defineType({
       options: { accept: 'video/*' },
     }),
     defineField({
+      name: 'heroVideoSound',
+      title: 'Hero video sound toggle',
+      description:
+        'Tick when the hero video has music or sound worth hearing. It still starts muted; a "Sound on" button lets visitors unmute it, restarting the clip from the top.',
+      type: 'boolean',
+      initialValue: false,
+      hidden: ({ parent }) => !parent?.heroVideo,
+    }),
+    defineField({
       name: 'overview',
       title: 'Overview',
       description:

@@ -36,18 +36,30 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
         <p class="w-full font-display text-h1 text-front">{caseStudy.openingStatement}</p>
       </div>
 
-      <div class="reveal-item aspect-[16/9] w-full overflow-hidden rounded-card">
+      <div class="reveal-item relative aspect-[16/9] w-full overflow-hidden rounded-card">
         {caseStudy.heroVideoUrl ? (
-          <video
-            src={caseStudy.heroVideoUrl}
-            poster={caseStudy.heroImageUrl}
-            aria-label={caseStudy.heroImageAlt}
-            class="h-full w-full object-cover"
-            autoplay
-            muted
-            loop
-            playsinline
-          />
+          <Fragment>
+            <video
+              src={caseStudy.heroVideoUrl}
+              poster={caseStudy.heroImageUrl}
+              aria-label={caseStudy.heroImageAlt}
+              class="h-full w-full object-cover"
+              autoplay
+              muted
+              loop
+              playsinline
+            />
+            {caseStudy.heroVideoSound && (
+              <button
+                type="button"
+                class="sound-toggle absolute bottom-4 left-4 rounded-full bg-black/45 px-4 py-2 font-tag text-detail text-white backdrop-blur-md transition-colors hover:bg-black/65"
+                aria-pressed="false"
+                data-sound-toggle
+              >
+                Sound on
+              </button>
+            )}
+          </Fragment>
         ) : (
           <img
             src={caseStudy.heroImageUrl}
@@ -239,7 +251,7 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
     initScrollRevealGroup(name);
   }
 
-  // Opt-in sound for body clips that carry audio (e.g. music). Clips always
+  // Opt-in sound for the hero and body clips that carry audio (e.g. music). Clips always
   // start muted so autoplay is allowed; the button unmutes this one clip and
   // restarts it so the music plays from the top, and mutes any other clip
   // that was playing with sound.

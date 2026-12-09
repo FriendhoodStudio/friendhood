@@ -59,6 +59,7 @@ export interface CaseStudyData {
   heroImageUrl: string;
   heroImageAlt: string;
   heroVideoUrl?: string;
+  heroVideoSound?: boolean;
   overview?: CaseStudyOverview;
   categories: Category[];
   body: CaseStudyBlock[];

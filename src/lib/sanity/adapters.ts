@@ -173,6 +173,7 @@ export interface RawCaseStudy {
   openingStatement: string;
   heroImage: SanityImageSource & { alt?: string };
   heroVideoUrl?: string;
+  heroVideoSound?: boolean;
   overview?: { label: string; text: string };
   categories: Category[];
   body?: RawCaseStudyBlock[];
@@ -196,6 +197,7 @@ export function toCaseStudyData(raw: RawCaseStudy): CaseStudyData {
     // real content imagery, but let Studio-authored text take priority.
     heroImageAlt: raw.heroImage.alt || `${raw.title} case study hero image`,
     heroVideoUrl: raw.heroVideoUrl,
+    heroVideoSound: !!raw.heroVideoSound,
     overview: raw.overview,
     categories: raw.categories,
     body: (raw.body ?? [])
