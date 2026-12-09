@@ -158,21 +158,23 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
   .contact-gap {
     height: 26px;
   }
-  /* Top and bottom edges are scalloped: a row of half-circles (radius
-     --scallop) masked onto each, with the solid body between their centres.
-     `round` fits a whole number of scallops across any width. */
+  /* Top and bottom edges are scalloped: a row of half-circles masked onto
+     each, with the solid body between their centres. The script measures
+     the card and sets --scallop-tile so a whole number of scallops spans it
+     exactly, ending neatly at both corners; --scallop is the target size. */
   .contact-card {
     /* Wide enough for the longest answer row (Timeline) to sit on one line
        at every breakpoint, since the answers scale with body text. */
     max-width: calc(var(--text-body-2) * 1.15 * 29.5 + 80px);
     --scallop: 9px;
-    --scallop-row: radial-gradient(circle var(--scallop) at 50% 50%, #000 calc(100% - 0.5px), #0000 100%);
+    --tile: var(--scallop-tile, calc(var(--scallop) * 2));
+    --scallop-row: radial-gradient(circle closest-side, #000 calc(100% - 0.5px), #0000 100%);
     padding: calc(22px + var(--scallop)) 18px calc(22px + var(--scallop));
     background-color: rgb(41 40 45 / 0.55);
     mask:
-      var(--scallop-row) 0 0 / calc(var(--scallop) * 2) calc(var(--scallop) * 2) round no-repeat,
-      var(--scallop-row) 0 100% / calc(var(--scallop) * 2) calc(var(--scallop) * 2) round no-repeat,
-      linear-gradient(#000 0 0) 0 var(--scallop) / 100% calc(100% - var(--scallop) * 2) no-repeat;
+      var(--scallop-row) 0 0 / var(--tile) var(--tile) repeat-x,
+      var(--scallop-row) 0 100% / var(--tile) var(--tile) repeat-x,
+      linear-gradient(#000 0 0) 0 calc(var(--tile) / 2) / 100% calc(100% - var(--tile)) no-repeat;
   }
   @media (min-width: 768px) {
     .contact-card {
@@ -488,6 +490,18 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
         copyBtn.classList.remove('is-copied');
       }, 2200);
     });
+  }
+
+  // Scallops: pick the tile width nearest the target size that divides the
+  // card's width exactly, so the row always ends on a whole scallop.
+  const scalloped = document.querySelector<HTMLElement>('[data-contact-card]');
+  if (scalloped) {
+    new ResizeObserver(([entry]) => {
+      const width = entry.borderBoxSize?.[0]?.inlineSize ?? scalloped.getBoundingClientRect().width;
+      const target = parseFloat(getComputedStyle(scalloped).getPropertyValue('--scallop')) * 2 || 18;
+      const count = Math.max(1, Math.round(width / target));
+      scalloped.style.setProperty('--scallop-tile', `${width / count}px`);
+    }).observe(scalloped);
   }
 
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
