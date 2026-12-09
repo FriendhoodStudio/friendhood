@@ -37,11 +37,13 @@ const year = new Date().getFullYear();
       </p>
     </div>
 
-    {/* Words first, then the icon buttons (email, socials) on a row of
-        their own. */}
-    <div class="flex w-full flex-col items-start gap-btn-y">
-      {[textLinks, iconLinks].map((group) => group.length > 0 && (
+    {/* Words first, then the icon buttons (email, socials) as one
+        unbreakable cluster at the end of the same wrapping row. The
+        cluster drops to its own line when it doesn't fit, but tucks in
+        beside a last word that would otherwise sit alone on its line. */}
     <div class="flex w-full flex-wrap items-center gap-btn-y">
+      {[textLinks, iconLinks].map((group, g) => group.length > 0 && (
+    <div class={g === 0 ? 'contents' : 'flex flex-nowrap items-center gap-btn-y'}>
       {group.map((link) =>
         link.href.startsWith('mailto:') ? (
           <button
