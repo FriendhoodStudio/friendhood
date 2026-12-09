@@ -136,7 +136,21 @@ export default defineType({
                     }),
                   ],
                 },
-                { type: 'file', title: 'Video', options: { accept: 'video/*' } },
+                {
+                  type: 'file',
+                  title: 'Video',
+                  options: { accept: 'video/*' },
+                  fields: [
+                    defineField({
+                      name: 'sound',
+                      title: 'Sound toggle',
+                      description:
+                        'Adds a small sound on/off button. The clip still starts muted (browsers block autoplay with sound). Only turn on for clips with an audio track, e.g. music.',
+                      type: 'boolean',
+                      initialValue: false,
+                    }),
+                  ],
+                },
               ],
               validation: (rule) => rule.required().min(1).max(2),
             }),

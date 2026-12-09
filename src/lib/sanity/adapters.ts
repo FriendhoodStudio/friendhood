@@ -119,6 +119,7 @@ export interface RawCaseStudyMediaItem {
   _type: 'image' | 'file';
   asset?: SanityImageSource;
   alt?: string;
+  sound?: boolean;
   videoUrl?: string;
 }
 
@@ -211,7 +212,7 @@ export function toCaseStudyData(raw: RawCaseStudy): CaseStudyData {
             .map(
               (item): CaseStudyMediaItem =>
                 item._type === 'file'
-                  ? { type: 'video', url: item.videoUrl! }
+                  ? { type: 'video', url: item.videoUrl!, sound: !!item.sound }
                   : {
                       type: 'image',
                       url: urlFor(item.asset!).width(IMAGE_WIDTH.lg).fit('max').url(),

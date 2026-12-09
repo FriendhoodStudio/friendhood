@@ -83,10 +83,22 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
           <div class="reveal-item flex w-full items-start gap-horizontal-m">
             {block.items.map((item) => (
               <div
-                class={`overflow-hidden rounded-card ${block.items.length === 2 ? 'aspect-[4/5] flex-1' : 'aspect-[16/9] w-full'}`}
+                class={`relative overflow-hidden rounded-card ${block.items.length === 2 ? 'aspect-[4/5] flex-1' : 'aspect-[16/9] w-full'}`}
               >
                 {item.type === 'video' ? (
-                  <video src={item.url} class="h-full w-full object-cover" autoplay muted loop playsinline />
+                  <Fragment>
+                    <video src={item.url} class="h-full w-full object-cover" autoplay muted loop playsinline />
+                    {item.sound && (
+                      <button
+                        type="button"
+                        class="sound-toggle absolute bottom-4 left-4 rounded-full bg-black/45 px-4 py-2 font-tag text-detail text-white backdrop-blur-md transition-colors hover:bg-black/65"
+                        aria-pressed="false"
+                        data-sound-toggle
+                      >
+                        Sound on
+                      </button>
+                    )}
+                  </Fragment>
                 ) : (
                   <img
                     src={item.url}
@@ -225,5 +237,32 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
 
   for (const name of ['case-study-header', 'case-study-body', 'case-study-footer']) {
     initScrollRevealGroup(name);
+  }
+
+  // Opt-in sound for body clips that carry audio (e.g. music). Clips always
+  // start muted so autoplay is allowed; the button unmutes this one clip and
+  // restarts it so the music plays from the top, and mutes any other clip
+  // that was playing with sound.
+  const toggles = [...document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]')];
+  const setSound = (btn: HTMLButtonElement, on: boolean) => {
+    const video = btn.parentElement?.querySelector('video');
+    if (!video) return;
+    video.muted = !on;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on ? 'Sound off' : 'Sound on';
+  };
+  for (const btn of toggles) {
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      if (on) {
+        for (const other of toggles) if (other !== btn) setSound(other, false);
+        const video = btn.parentElement?.querySelector('video');
+        if (video) {
+          video.currentTime = 0;
+          void video.play();
+        }
+      }
+      setSound(btn, on);
+    });
   }
 </script>

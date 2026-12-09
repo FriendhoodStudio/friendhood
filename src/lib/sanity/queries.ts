@@ -90,6 +90,7 @@ const CASE_STUDY_QUERY = `*[_type == "project" && slug.current == $slug][0]{
       _type,
       asset,
       alt,
+      sound,
       "videoUrl": asset->url
     },
     label,
