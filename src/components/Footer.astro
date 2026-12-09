@@ -129,8 +129,10 @@ const socialOf = (href: string) =>
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 40%;
-    height: 40%;
+    /* Sized to the button text, a full em, so the icons
+       scale with the type. */
+    width: 1em;
+    height: 1em;
     translate: -50% -50%;
   }
   /* Privacy / Cookie settings: the underline sits well clear of the text
