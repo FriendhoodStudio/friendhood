@@ -234,7 +234,7 @@ const year = new Date().getFullYear();
 <script>
   import { initScrollRevealGroup } from '../lib/scrollReveal';
 
-  initScrollRevealGroup('footer');
+  initScrollRevealGroup('footer', { byRow: true });
 
   // Keeps the copyright year correct between deploys — see the comment by
   // `year` in the frontmatter above.
