@@ -204,18 +204,34 @@ const tabNames: Record<string, string> = {
 <script>
   import { initScrollRevealGroup } from '../lib/scrollReveal';
   import { initSlitBend } from '../lib/slitBend';
+  import Lenis from 'lenis';
+  import 'lenis/dist/lenis.css';
 
   initScrollRevealGroup('services-intro');
 
   // The service images pinch inwards as they scroll up into the slit at the
-  // bottom of the stuck tabs' band.
+  // bottom of the stuck tabs' band. Browsers scroll the page ahead of
+  // anything script can draw, which made the bend wobble against the slit;
+  // so on desktop the page is scrolled by Lenis instead, and the bend is
+  // drawn in the very same frame. Touch screens keep native scrolling and
+  // the plain images.
   const tabsBand = document.querySelector<HTMLElement>('[data-services-tabs]');
-  initSlitBend(Array.from(document.querySelectorAll<HTMLImageElement>('.services-section img')), {
+  const updateBend = initSlitBend(Array.from(document.querySelectorAll<HTMLImageElement>('.services-section img')), {
     slit: () =>
       tabsBand?.classList.contains('is-stuck') ? tabsBand.getBoundingClientRect().bottom + 14 : null,
     zone: () => (window.innerWidth < 768 ? 42 : 60),
     pinch: 0.08,
+    manual: true,
   });
+  const lenis = updateBend ? new Lenis({ autoRaf: false, lerp: 0.12 }) : null;
+  if (updateBend && lenis) {
+    const loop = (time: number) => {
+      lenis.raf(time);
+      updateBend();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
 
   // Each ticker slides by one copy of the name, at the home page's speed.
   const sizeTickers = () => {
@@ -310,7 +326,8 @@ const tabNames: Record<string, string> = {
     // under the stuck row, behind the black band.
     const margin = stuckAt + tabsNav.offsetHeight + 4;
     const top = Math.max(section.getBoundingClientRect().top + window.scrollY - margin, sticksFrom);
-    window.scrollTo({ top: Math.ceil(top), behavior });
+    if (lenis) lenis.scrollTo(Math.ceil(top), { immediate: behavior === 'instant' });
+    else window.scrollTo({ top: Math.ceil(top), behavior });
   };
   for (const tab of tabs) {
     tab.addEventListener('click', (e) => {

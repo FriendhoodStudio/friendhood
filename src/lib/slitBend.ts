@@ -1,5 +1,6 @@
 // Pinches images inwards as they slide up into a horizontal line (the
-// slit) — as if being drawn in through a gap. Each image gets a WebGL
+// slit) — as if being drawn in through a gap. Desktop only, and best paired
+// with smooth scrolling (manual mode) so it's drawn in step with the page. Each image gets a WebGL
 // canvas laid exactly over it, inside its own card, so it scrolls with the
 // page natively (no lag on phones) and only the pinch itself is redrawn.
 // The <img> stays for layout and accessibility, hidden once its canvas has
@@ -12,6 +13,10 @@ export interface SlitBendOptions {
   zone?: () => number;
   /** How far the edges draw in at the slit, as a fraction of the half-width. */
   pinch?: number;
+  /** Don't run its own frame loop: the caller calls the returned update()
+   * every frame instead, straight after moving the page (smooth scroll),
+   * so the bend is drawn in the same frame as the scroll. */
+  manual?: boolean;
 }
 
 const VERT = `
@@ -193,20 +198,23 @@ function createBend(img: HTMLImageElement, onReady: () => void): void {
 
 const bends: Bend[] = [];
 
-export function initSlitBend(images: HTMLImageElement[], options: SlitBendOptions) {
-  if (!images.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+export function initSlitBend(images: HTMLImageElement[], options: SlitBendOptions): (() => void) | null {
+  if (!images.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   // Touch screens scroll on their own fast track, ahead of anything script
   // can redraw, so the bend can't stay locked to the slit there and reads
   // as a glitch. Phones and tablets keep the plain images and hard edge.
-  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return null;
 
   let force = true;
-  const frame = () => {
+  const update = () => {
     const slit = options.slit();
     const zone = options.zone?.() ?? 160;
     const pinch = options.pinch ?? 0.04;
     bends.forEach((b) => b.draw(slit, zone, pinch, force));
     force = false;
+  };
+  const frame = () => {
+    update();
     requestAnimationFrame(frame);
   };
   const redrawAll = () => (force = true);
@@ -223,5 +231,6 @@ export function initSlitBend(images: HTMLImageElement[], options: SlitBendOption
   );
   images.forEach((img) => io.observe(img));
   window.addEventListener('resize', redrawAll);
-  requestAnimationFrame(frame);
+  if (!options.manual) requestAnimationFrame(frame);
+  return update;
 }
