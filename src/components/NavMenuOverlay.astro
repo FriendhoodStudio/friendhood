@@ -46,7 +46,7 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
     </nav>
 
     {/* Email, LinkedIn and Instagram as round icon buttons in a row. The
-        email one opens out into a "Copied!" pill when clicked, nudging the
+        email one opens out into a "Copied" pill when clicked, nudging the
         others along. */}
     <div class="flex items-center justify-center gap-[10px]">
       {contactLinks.map((link, i) => {
@@ -110,7 +110,7 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
 
   /* Round contact buttons: cream circles with black icons, 48px to match
      the Start a project chip. The email one widens into a pill reading
-     "Copied!" — the icon slides shut as the label slides open. */
+     "Copied" — the icon slides shut as the label slides open. */
   .menu-social {
     display: inline-flex;
     align-items: center;
@@ -278,7 +278,7 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
       if (!copyLabel) return;
       try {
         await navigator.clipboard.writeText(email);
-        copyLabel.textContent = 'Copied!';
+        copyLabel.textContent = 'Copied';
       } catch (err) {
         // Surfaced instead of silently swallowed (e.g. blocked clipboard
         // permission, insecure context) — otherwise a failure here looked
