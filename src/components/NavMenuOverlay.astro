@@ -167,21 +167,33 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
   .menu-social-icon {
     position: relative;
   }
+  /* Envelope and tick swap with a soft crossfade: the one leaving shrinks
+     and blurs a touch as it fades, the one arriving settles in from slightly
+     smaller. */
+  :global(.menu-social-tick),
+  :global(.menu-social-envelope) {
+    transition:
+      opacity 0.45s ease,
+      scale 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.45s ease;
+  }
   :global(.menu-social-tick) {
     position: absolute;
     inset: 0;
     margin: auto;
     opacity: 0;
-    transition: opacity 0.25s ease;
-  }
-  :global(.menu-social-envelope) {
-    transition: opacity 0.25s ease;
+    scale: 0.6;
+    filter: blur(2px);
   }
   .menu-social.is-ticked :global(.menu-social-envelope) {
     opacity: 0;
+    scale: 0.6;
+    filter: blur(2px);
   }
   .menu-social.is-ticked :global(.menu-social-tick) {
     opacity: 1;
+    scale: 1;
+    filter: blur(0);
   }
   :global(.menu-social-svg) {
     width: 22px;
