@@ -11,6 +11,9 @@ const headline = footer?.headline ?? "If you're thinking about tomorrow, talk to
 const links: FooterLink[] = footer?.links ?? [
   { label: 'Email us', href: 'mailto:hello@friendhood.co.uk' },
 ];
+const isIcon = (href: string) => href.startsWith('mailto:') || socialOf(href) !== null;
+const textLinks = links.filter((link) => !isIcon(link.href));
+const iconLinks = links.filter((link) => isIcon(link.href));
 const descriptor = footer?.descriptor || 'Friendhood - a global design and strategy agency from the UK.';
 
 // This is a static build (output: "static"), so this only reflects the
@@ -34,8 +37,12 @@ const year = new Date().getFullYear();
       </p>
     </div>
 
+    {/* Words first, then the icon buttons (email, socials) on a row of
+        their own. */}
+    <div class="flex w-full flex-col items-start gap-btn-y">
+      {[textLinks, iconLinks].map((group) => group.length > 0 && (
     <div class="flex w-full flex-wrap items-center gap-btn-y">
-      {links.map((link) =>
+      {group.map((link) =>
         link.href.startsWith('mailto:') ? (
           <button
             type="button"
@@ -74,6 +81,8 @@ const year = new Date().getFullYear();
           </a>
         )
       )}
+    </div>
+      ))}
     </div>
   </div>
 
