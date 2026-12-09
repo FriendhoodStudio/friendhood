@@ -1,7 +1,7 @@
 ---
 import { fetchFooter } from '../lib/sanity/queries';
 import { externalLinkAttrs } from '../lib/links';
-import { socialOf } from '../lib/social';
+import { socialOf, socialShape } from '../lib/social';
 import SocialIcon from './SocialIcon.astro';
 import type { FooterLink } from '../types/footer';
 
@@ -64,6 +64,7 @@ const year = new Date().getFullYear();
             {...externalLinkAttrs(link.href)}
             aria-label={link.label}
             title={link.label}
+            style={`clip-path: ${socialShape(socialOf(link.href)!)}`}
             class="footer-btn footer-social reveal-item font-display relative inline-flex items-center justify-center rounded-full bg-front py-btn-y text-h1 text-back transition-colors duration-700 ease-in-out hover:bg-accent-yellow active:bg-accent-yellow/70"
           >
             {/* An invisible character gives the circle the same line height

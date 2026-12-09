@@ -1,7 +1,7 @@
 ---
 import { fetchNavMenu } from '../lib/sanity/queries';
 import { externalLinkAttrs } from '../lib/links';
-import { socialOf } from '../lib/social';
+import { socialOf, socialShape } from '../lib/social';
 import SocialIcon from './SocialIcon.astro';
 import type { PageLink, ContactLink } from '../types/navMenu';
 
@@ -71,6 +71,7 @@ const contactLinks: ContactLink[] = navMenu?.contactLinks ?? [
             {...externalLinkAttrs(link.href)}
             aria-label={link.label}
             title={link.label}
+            style={`clip-path: ${socialShape(icon)}`}
             class="menu-item menu-link menu-social"
             data-delay={delay}
           >
