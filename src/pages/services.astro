@@ -136,8 +136,7 @@ const tabNames: Record<string, string> = {
   }
   /* Once the row sticks, a band of the page's black sits behind it and the
      nav, the width of the screen, so the sections don't show through the
-     glass as they scroll under. Its bottom edge is a crisp slit, and the
-     images pinch inwards as they're drawn into it (lib/slitBend). */
+     glass as they scroll under. */
   .services-tabs::before {
     content: '';
     position: absolute;
@@ -203,35 +202,17 @@ const tabNames: Record<string, string> = {
 
 <script>
   import { initScrollRevealGroup } from '../lib/scrollReveal';
-  import { initSlitBend } from '../lib/slitBend';
   import Lenis from 'lenis';
   import 'lenis/dist/lenis.css';
 
   initScrollRevealGroup('services-intro');
 
-  // The service images pinch inwards as they scroll up into the slit at the
-  // bottom of the stuck tabs' band. Browsers scroll the page ahead of
-  // anything script can draw, which made the bend wobble against the slit;
-  // so on desktop the page is scrolled by Lenis instead, and the bend is
-  // drawn in the very same frame. Touch screens keep native scrolling and
-  // the plain images.
-  const tabsBand = document.querySelector<HTMLElement>('[data-services-tabs]');
-  const updateBend = initSlitBend(Array.from(document.querySelectorAll<HTMLImageElement>('.services-section img')), {
-    slit: () =>
-      tabsBand?.classList.contains('is-stuck') ? tabsBand.getBoundingClientRect().bottom + 14 : null,
-    zone: () => (window.innerWidth < 768 ? 42 : 60),
-    pinch: 0.08,
-    manual: true,
-  });
-  const lenis = updateBend ? new Lenis({ autoRaf: false, lerp: 0.12 }) : null;
-  if (updateBend && lenis) {
-    const loop = (time: number) => {
-      lenis.raf(time);
-      updateBend();
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
-  }
+  // Smooth scrolling on desktop (mouse or trackpad); touch screens keep
+  // native scrolling.
+  const smooth =
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lenis = smooth ? new Lenis({ autoRaf: true, lerp: 0.12 }) : null;
 
   // Each ticker slides by one copy of the name, at the home page's speed.
   const sizeTickers = () => {
