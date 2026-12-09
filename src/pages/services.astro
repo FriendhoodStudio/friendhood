@@ -136,21 +136,17 @@ const tabNames: Record<string, string> = {
   }
   /* Once the row sticks, a band of the page's black sits behind it and the
      nav, the width of the screen, so the sections don't show through the
-     glass as they scroll under. Just below the row its edge softens over
-     a few pixels rather than ending in a hard line. */
+     glass as they scroll under. Its bottom edge is a crisp slit, and the
+     images pinch inwards as they're drawn into it (lib/slitBend). */
   .services-tabs::before {
     content: '';
     position: absolute;
     z-index: -1;
     top: calc(-1 * var(--stuck-top));
-    bottom: -20px;
+    bottom: -14px;
     left: calc(-1 * var(--page-margin));
     right: calc(-1 * var(--page-margin));
     background: var(--color-back);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
-    mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), transparent);
     opacity: 0;
     pointer-events: none;
     transition: opacity 200ms ease;
@@ -207,8 +203,19 @@ const tabNames: Record<string, string> = {
 
 <script>
   import { initScrollRevealGroup } from '../lib/scrollReveal';
+  import { initSlitBend } from '../lib/slitBend';
 
   initScrollRevealGroup('services-intro');
+
+  // The service images pinch inwards as they scroll up into the slit at the
+  // bottom of the stuck tabs' band.
+  const tabsBand = document.querySelector<HTMLElement>('[data-services-tabs]');
+  initSlitBend(Array.from(document.querySelectorAll<HTMLImageElement>('.services-section img')), {
+    slit: () =>
+      tabsBand?.classList.contains('is-stuck') ? tabsBand.getBoundingClientRect().bottom + 14 : null,
+    zone: () => (window.innerWidth < 768 ? 42 : 60),
+    pinch: 0.08,
+  });
 
   // Each ticker slides by one copy of the name, at the home page's speed.
   const sizeTickers = () => {
