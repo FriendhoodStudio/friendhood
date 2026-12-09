@@ -195,6 +195,10 @@ const bends: Bend[] = [];
 
 export function initSlitBend(images: HTMLImageElement[], options: SlitBendOptions) {
   if (!images.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // Touch screens scroll on their own fast track, ahead of anything script
+  // can redraw, so the bend can't stay locked to the slit there and reads
+  // as a glitch. Phones and tablets keep the plain images and hard edge.
+  if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
   let force = true;
   const frame = () => {
