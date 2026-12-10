@@ -232,16 +232,21 @@ export function toCaseStudyData(raw: RawCaseStudy): CaseStudyData {
           // Same incomplete-mid-edit-draft tolerance as the media block
           // above — a freshly-added array entry with no image uploaded yet
           // is dropped rather than crashing the page.
+          // A slide may be a looping video instead of (or on top of) an
+          // image — the image then only serves as the loading poster.
           const images = (block.images ?? [])
-            .filter((item) => !!item.image?.asset)
+            .filter((item) => !!item.image?.asset || !!item.videoUrl)
             .map(
               (item): CarouselImageItem => ({
-                url: urlFor(item.image)
-                  .width(item.wide ? 2200 : 1200)
-                  .fit('max')
-                  .url(),
-                alt: item.image.asset?.altText || `${raw.title} project image`,
+                url: item.image?.asset
+                  ? urlFor(item.image)
+                      .width(item.wide ? 2200 : 1200)
+                      .fit('max')
+                      .url()
+                  : '',
+                alt: item.image?.asset?.altText || `${raw.title} project image`,
                 wide: item.wide,
+                ...(item.videoUrl ? { videoUrl: item.videoUrl } : {}),
               })
             );
           return images.length > 0 ? { type: 'carousel', images } : null;
@@ -455,6 +460,7 @@ export interface RawCarouselImage {
   // it, rather than needing its own per-usage alt field.
   image: SanityImageSource & { asset?: { altText?: string } };
   wide: boolean;
+  videoUrl?: string | null;
 }
 
 export interface RawAbout {

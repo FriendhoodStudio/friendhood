@@ -16,7 +16,19 @@ export default defineType({
         'Alt text comes from the asset itself (set once in the Media Library, or wherever this same image was first uploaded) — reusing an image already used elsewhere on the site carries its alt text automatically, no re-typing needed here.',
       type: 'image',
       options: { hotspot: true },
-      validation: (rule) => rule.required(),
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const parent = context.parent as { video?: { asset?: unknown } } | undefined;
+          return value?.asset || parent?.video?.asset ? true : 'Add an image or a video';
+        }),
+    }),
+    defineField({
+      name: 'video',
+      title: 'Video (optional)',
+      description:
+        'A short looping clip that plays in this slide instead of the image, muted and autoplaying. The image, if added, shows while the video loads. Match the slide shape: 4:5 for regular, wider for wide.',
+      type: 'file',
+      options: { accept: 'video/*' },
     }),
     defineField({
       name: 'wide',
@@ -27,11 +39,11 @@ export default defineType({
     }),
   ],
   preview: {
-    select: { media: 'image', alt: 'image.asset.altText', wide: 'wide' },
-    prepare({ media, alt, wide }) {
+    select: { media: 'image', alt: 'image.asset.altText', wide: 'wide', video: 'video.asset.originalFilename' },
+    prepare({ media, alt, wide, video }) {
       return {
-        title: alt || 'Untitled image',
-        subtitle: wide ? 'Wide' : 'Regular',
+        title: alt || video || 'Untitled image',
+        subtitle: `${wide ? 'Wide' : 'Regular'}${video ? ' · video' : ''}`,
         media,
       };
     },

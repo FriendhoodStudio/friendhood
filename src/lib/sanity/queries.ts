@@ -100,7 +100,8 @@ const CASE_STUDY_QUERY = `*[_type == "project" && slug.current == $slug][0]{
     images[]{
       _key,
       "image": image{ ..., "asset": asset-> },
-      wide
+      wide,
+      "videoUrl": video.asset->url
     }
   },
   footer,

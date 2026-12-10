@@ -23,13 +23,27 @@ const { images, zoomable = true } = Astro.props;
           class="carousel-image reveal-item shrink-0 overflow-hidden rounded-card"
           data-wide={item.wide ? 'true' : 'false'}
         >
-          <img
-            src={item.url}
-            alt={item.alt}
-            class:list={['h-full w-full object-cover', { 'cursor-zoom-in': zoomable }]}
-            loading="lazy"
-            data-lightbox-image={zoomable ? true : undefined}
-          />
+          {item.videoUrl ? (
+            <video
+              src={item.videoUrl}
+              poster={item.url || undefined}
+              aria-label={item.alt}
+              class="h-full w-full object-cover"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            />
+          ) : (
+            <img
+              src={item.url}
+              alt={item.alt}
+              class:list={['h-full w-full object-cover', { 'cursor-zoom-in': zoomable }]}
+              loading="lazy"
+              data-lightbox-image={zoomable ? true : undefined}
+            />
+          )}
         </div>
       ))}
     </div>
