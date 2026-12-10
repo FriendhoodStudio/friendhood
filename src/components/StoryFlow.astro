@@ -10,7 +10,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 {/*
-  Story flow under the About intro. From 768px up it's two columns: the
+  Story flow under the About intro. The first step reads as a lead-in, in
+  the condensed heading face (font-heading at H3, as elsewhere on the site);
+  the rest are body copy. From 768px up it's two columns: the
   paragraphs sit stacked in one spot inside a sticky, viewport-tall panel on
   the left, and the images scroll past on the right. Whichever image is
   nearest the middle of the screen is "active": its paragraph shows on the
@@ -27,7 +29,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           </p>
           <div class="story-stack">
             {steps.map((step, i) => (
-              <p class:list={['story-line font-body text-body-1 text-front', { 'is-active': i === 0 }]} data-story-line>
+              <p class:list={['story-line text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1', { 'is-active': i === 0 }]} data-story-line>
                 {step.text}
               </p>
             ))}
@@ -38,7 +40,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <div class="story-media-col">
         {steps.map((step, i) => (
           <div class="story-step">
-            <p class="story-mobile-text story-reveal font-body text-body-1 text-front">{step.text}</p>
+            <p class:list={['story-mobile-text story-reveal text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
             <div class="story-reveal">
               <div class:list={['story-frame', { 'is-active': i === 0 }]} data-story-media>
                 {step.videoUrl ? (
