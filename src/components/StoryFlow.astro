@@ -41,7 +41,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         {steps.map((step, i) => (
           <div class="story-step">
             <p class:list={['story-mobile-text story-reveal text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
-            <div class="story-reveal">
+            <div class="story-reveal story-shift">
               <div class:list={['story-frame', { 'is-active': i === 0 }]} data-story-media>
                 {step.videoUrl ? (
                   <video
@@ -85,8 +85,18 @@ const pad = (n: number) => String(n).padStart(2, '0');
     flex-direction: column;
     gap: var(--spacing-vertical-s);
   }
+  /* Images sit at different points across the column (fixed positions, no
+     scroll movement), so the run zig-zags rather than stacking in a line.
+     The pattern repeats every four steps. */
+  .story-step:nth-child(4n + 1) .story-shift { margin-left: 22%; }
+  .story-step:nth-child(4n + 2) .story-shift { margin-left: 0; }
+  .story-step:nth-child(4n + 3) .story-shift { margin-left: 12%; }
+  .story-step:nth-child(4n + 4) .story-shift { margin-left: 4%; }
+  .story-shift {
+    width: 78%;
+  }
   .story-frame {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 5;
     overflow: hidden;
     border-radius: var(--radius-card);
     transition: opacity 400ms ease-out;
@@ -105,8 +115,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
       display: none;
     }
     .story-media-col {
-      gap: var(--spacing-gutter);
+      gap: var(--spacing-vertical-l);
     }
+    .story-shift {
+      width: 56%;
+    }
+    .story-step:nth-child(4n + 1) .story-shift { margin-left: 44%; }
+    .story-step:nth-child(4n + 2) .story-shift { margin-left: 6%; }
+    .story-step:nth-child(4n + 3) .story-shift { margin-left: 28%; }
+    .story-step:nth-child(4n + 4) .story-shift { margin-left: 0; }
     /* Sticky for the whole height of the image column; the panel is one
        viewport tall so the paragraph stays put mid-screen while images
        scroll by. Top padding clears the floating nav. */
