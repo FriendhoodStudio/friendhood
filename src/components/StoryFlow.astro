@@ -35,11 +35,8 @@ const { steps } = Astro.props;
       </div>
 
       <div class="story-media-col">
-        {steps.map((step, i) => {
-          const landscape = i === 0 || i === steps.length - 1;
-          const src = landscape ? step.landscapeImageUrl : step.imageUrl;
-          return (
-          <div class:list={['story-step', { 'is-landscape': landscape }]}>
+        {steps.map((step, i) => (
+          <div class="story-step">
             <div class="story-mobile-text story-reveal">
               {step.subtitle && <p class="font-tag text-detail text-grey-300">{step.subtitle}</p>}
               <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
@@ -49,7 +46,7 @@ const { steps } = Astro.props;
                 {step.videoUrl ? (
                   <video
                     src={step.videoUrl}
-                    poster={src}
+                    poster={step.imageUrl}
                     class="h-full w-full object-cover"
                     muted
                     loop
@@ -59,13 +56,12 @@ const { steps } = Astro.props;
                     aria-label={step.imageAlt}
                   />
                 ) : (
-                  <img src={src} alt={step.imageAlt} class="h-full w-full object-cover" loading="lazy" />
+                  <img src={step.imageUrl} alt={step.imageAlt} class="h-full w-full object-cover" loading="lazy" />
                 )}
               </div>
             </div>
           </div>
-          );
-        })}
+        ))}
       </div>
     </div>
   </section>
@@ -82,25 +78,14 @@ const { steps } = Astro.props;
   .story-media-col {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-vertical-l);
+    /* Phones: a clear break between steps, so each paragraph reads as
+       belonging to the image below it rather than the one above. */
+    gap: var(--spacing-vertical-xl);
   }
   .story-step {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-vertical-s);
-  }
-  /* All images share one left edge. The first and last are 4:3 landscape
-     (and wider); the ones between are 4:5 portrait. */
-  .story-shift {
-    width: 78%;
-  }
-  .is-landscape .story-shift {
-    width: 100%;
-  }
-  /* The second image slides right so its right edge lines up with the
-     first (landscape) image's right edge. */
-  .story-step:nth-child(2):not(.is-landscape) .story-shift {
-    margin-left: 22%;
+    gap: var(--spacing-vertical-m);
   }
   .story-line,
   .story-mobile-text {
@@ -109,13 +94,10 @@ const { steps } = Astro.props;
     gap: var(--spacing-vertical-s);
   }
   .story-frame {
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: var(--radius-card);
     transition: opacity 400ms ease-out;
-  }
-  .is-landscape .story-frame {
-    aspect-ratio: 4 / 3;
   }
 
   @media (min-width: 768px) {
@@ -134,14 +116,8 @@ const { steps } = Astro.props;
       gap: var(--spacing-vertical-l);
     }
     .story-shift {
-      width: 56%;
-      margin-left: 6%;
-    }
-    .is-landscape .story-shift {
       width: 78%;
-    }
-    .story-step:nth-child(2):not(.is-landscape) .story-shift {
-      margin-left: 28%;
+      margin-left: 6%;
     }
     /* Sticky for the whole height of the image column; the panel is one
        viewport tall so the paragraph stays put mid-screen while images

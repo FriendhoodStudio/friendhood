@@ -12,10 +12,8 @@ export interface StoryStep {
   key: string;
   subtitle?: string;
   text: string;
-  /** 4:5 crop, for the steps between the first and last. */
+  /** 4:3 crop. */
   imageUrl: string;
-  /** 4:3 crop, for the first and last steps. */
-  landscapeImageUrl: string;
   imageAlt: string;
   videoUrl?: string;
 }
