@@ -40,6 +40,12 @@ export default defineType({
           title: 'Story step',
           fields: [
             defineField({
+              name: 'subtitle',
+              title: 'Subtitle',
+              description: 'Optional. A short label shown small above the paragraph, e.g. "Since 2020".',
+              type: 'string',
+            }),
+            defineField({
               name: 'text',
               title: 'Paragraph',
               type: 'text',
@@ -63,7 +69,8 @@ export default defineType({
             }),
           ],
           preview: {
-            select: { title: 'text', media: 'image' },
+            select: { title: 'subtitle', subtitle: 'text', media: 'image' },
+            prepare: ({ title, subtitle, media }) => ({ title: title || subtitle, subtitle: title ? subtitle : undefined, media }),
           },
         },
       ],

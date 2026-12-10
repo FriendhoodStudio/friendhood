@@ -247,6 +247,7 @@ const ABOUT_QUERY = `*[_type == "about"][0]{
   },
   story[]{
     _key,
+    subtitle,
     text,
     "image": image{ ..., "asset": asset-> },
     "videoUrl": video.asset->url

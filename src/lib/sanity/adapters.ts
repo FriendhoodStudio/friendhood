@@ -465,6 +465,7 @@ export interface RawCarouselImage {
 
 export interface RawStoryStep {
   _key: string;
+  subtitle?: string;
   text?: string;
   image?: SanityImageSource & { asset?: { altText?: string } | null };
   videoUrl?: string | null;
@@ -511,6 +512,7 @@ export function toAboutData(raw: RawAbout): AboutData {
       .map(
         (step): StoryStep => ({
           key: step._key,
+          subtitle: step.subtitle?.trim() || undefined,
           text: step.text!,
           imageUrl: urlFor(step.image!).width(IMAGE_WIDTH.md).height(Math.round((IMAGE_WIDTH.md * 5) / 4)).fit('crop').url(),
           landscapeImageUrl: urlFor(step.image!).width(IMAGE_WIDTH.lg).height(Math.round((IMAGE_WIDTH.lg * 3) / 4)).fit('crop').url(),

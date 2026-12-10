@@ -6,7 +6,6 @@ interface Props {
 }
 
 const { steps } = Astro.props;
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 {/*
@@ -24,14 +23,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <div class="story-grid">
       <div class="story-text-col" aria-hidden="true">
         <div class="story-sticky">
-          <p class="story-count font-tag text-detail text-grey-300">
-            <span data-story-count>{pad(1)}</span> / {pad(steps.length)}
-          </p>
           <div class="story-stack">
             {steps.map((step, i) => (
-              <p class:list={['story-line text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1', { 'is-active': i === 0 }]} data-story-line>
-                {step.text}
-              </p>
+              <div class:list={['story-line', { 'is-active': i === 0 }]} data-story-line>
+                {step.subtitle && <p class="font-tag text-detail text-grey-300">{step.subtitle}</p>}
+                <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
+              </div>
             ))}
           </div>
         </div>
@@ -43,7 +40,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
           const src = landscape ? step.landscapeImageUrl : step.imageUrl;
           return (
           <div class:list={['story-step', { 'is-landscape': landscape }]}>
-            <p class:list={['story-mobile-text story-reveal text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
+            <div class="story-mobile-text story-reveal">
+              {step.subtitle && <p class="font-tag text-detail text-grey-300">{step.subtitle}</p>}
+              <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
+            </div>
             <div class="story-reveal story-shift">
               <div class:list={['story-frame', { 'is-active': i === 0 }]} data-story-media>
                 {step.videoUrl ? (
@@ -96,6 +96,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
   }
   .is-landscape .story-shift {
     width: 100%;
+  }
+  .story-line,
+  .story-mobile-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-vertical-s);
   }
   .story-frame {
     aspect-ratio: 4 / 5;
@@ -180,7 +186,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
   if (root) {
     const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-story-line]'));
     const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-story-media]'));
-    const count = root.querySelector<HTMLElement>('[data-story-count]');
     const desktop = window.matchMedia('(min-width: 768px)');
     let active = 0;
 
@@ -209,7 +214,6 @@ const pad = (n: number) => String(n).padStart(2, '0');
       active = best;
       lines.forEach((line, i) => line.classList.toggle('is-active', i === active));
       frames.forEach((frame, i) => frame.classList.toggle('is-active', i === active));
-      if (count) count.textContent = String(active + 1).padStart(2, '0');
     }
 
     let raf = 0;
