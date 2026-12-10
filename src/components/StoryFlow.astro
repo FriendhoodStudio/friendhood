@@ -27,7 +27,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           </p>
           <div class="story-stack">
             {steps.map((step, i) => (
-              <p class:list={['story-line font-body text-h3 text-front', { 'is-active': i === 0 }]} data-story-line>
+              <p class:list={['story-line font-body text-body-1 text-front', { 'is-active': i === 0 }]} data-story-line>
                 {step.text}
               </p>
             ))}
@@ -130,8 +130,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       transition:
         opacity 350ms ease-out,
         transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
-      max-width: 36rem;
-      line-height: 1.12;
+      max-width: 34rem;
     }
     .story-line.is-active {
       opacity: 1;
