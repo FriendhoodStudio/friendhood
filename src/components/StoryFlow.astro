@@ -10,26 +10,23 @@ const { steps } = Astro.props;
 
 {/*
   Story flow under the About intro, modelled on the studio intro deck
-  (slides 3–6): text held in one place on the left, and a strip of images in
-  mixed shapes on the right, all lined up to the same right edge. Each step
-  glides the whole strip up so the next image settles in the middle, with
-  its neighbours peeking in above and below.
+  (slides 3–6). From 768px up: the paragraph sits in a sticky, screen-tall
+  panel on the left and swaps as each image reaches the middle of the
+  screen; the images scroll naturally with the page on the right, in the
+  deck's mixed shapes (tall, wide, squarer), tightly spaced and lined up on
+  one right edge, with the widest starting right beside the text.
 
-  From 768px up the section is pinned: it is several screens tall, the
-  panel inside it sticks to the viewport, and how far you have scrolled
-  through it picks the active step. The strip then eases to that step
-  (a timed transition, not scrubbed), the same way the slides move on click.
-
-  Below 768px there is no pinning: each paragraph sits above its own image,
-  every image is the same 4:3 size, and both scroll-reveal in.
+  Below 768px each paragraph sits above its own image, every image is the
+  same 4:3 size, and both scroll-reveal in.
 
   The first step reads as a lead-in, in the condensed heading face
   (font-heading at H3) with no subtitle; the rest are body copy.
 */}
 {steps.length > 0 && (
-  <section class="story-section px-[var(--page-margin)]" style={`--n: ${steps.length}`} data-story>
+  <section class="story-section px-[var(--page-margin)]" data-story>
     <div class="story-grid">
       <div class="story-text-col" aria-hidden="true">
+        <div class="story-sticky">
         <div class="story-stack">
           {steps.map((step, i) => (
             <div class:list={['story-line', { 'is-active': i === 0 }]} data-story-line>
@@ -38,10 +35,11 @@ const { steps } = Astro.props;
             </div>
           ))}
         </div>
+        </div>
       </div>
 
       <div class="story-media-col">
-        <div class="story-track" data-story-track>
+        <div class="story-track">
           {steps.map((step, i) => (
             <div class={`story-step shape-${i % 3}`}>
               <div class="story-mobile-text story-reveal">
@@ -120,21 +118,9 @@ const { steps } = Astro.props;
     display: contents;
   }
 
-  /* ---------- 768px up: pinned panel, gliding image strip ---------- */
+  /* ---------- 768px up: sticky text, naturally scrolling image strip ---------- */
   @media (min-width: 768px) {
-    /* One screen for the panel plus about two-thirds of a screen of scroll
-       per extra step. */
-    .story-section {
-      position: relative;
-      height: calc(100svh + (var(--n) - 1) * 70svh);
-      padding-top: 0;
-      margin-top: var(--spacing-vertical-xl);
-    }
     .story-grid {
-      position: sticky;
-      top: 0;
-      height: 100svh;
-      overflow: hidden;
       display: grid;
       grid-template-columns: 5fr 7fr;
       column-gap: var(--spacing-gutter);
@@ -144,6 +130,12 @@ const { steps } = Astro.props;
       --u: min(calc(40vw / 801), calc(82svh / 966));
     }
     .story-text-col {
+      display: block;
+    }
+    .story-sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
       display: flex;
       align-items: center;
       padding-right: var(--spacing-gutter);
@@ -163,33 +155,21 @@ const { steps } = Astro.props;
       opacity: 0;
       transform: translateY(14px);
       transition:
-        opacity 450ms ease-out,
-        transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
+        opacity 350ms ease-out,
+        transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
     }
     .story-line.is-active {
       opacity: 1;
       transform: none;
-      transition-delay: 150ms;
     }
-    .story-media-col {
-      position: relative;
-    }
-    /* The strip: right-aligned, positioned by script so the active image
-       sits in the vertical middle of the panel. */
+    /* The strip is exactly as wide as the widest shape and starts at the
+       column's left edge (right beside the text); narrower shapes line up
+       on its right edge, as in the deck. */
     .story-track {
-      position: absolute;
-      top: 0;
-      right: 0;
+      width: calc(var(--u) * 801);
       align-items: flex-end;
       gap: calc(var(--u) * 30);
-      transition: transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
-      will-change: transform;
     }
-    .story-shift {
-      width: auto;
-      margin: 0;
-    }
-    /* The deck's three shapes, cycling: tall, wide, squarer. */
     .story-frame {
       aspect-ratio: auto;
       border-radius: calc(var(--u) * 10);
@@ -209,8 +189,7 @@ const { steps } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .story-line,
-    .story-track {
+    .story-line {
       transition: none;
     }
   }
@@ -223,44 +202,33 @@ const { steps } = Astro.props;
   if (root) {
     const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-story-line]'));
     const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-story-media]'));
-    const track = root.querySelector<HTMLElement>('[data-story-track]');
     const desktop = window.matchMedia('(min-width: 768px)');
-    let active = -1;
+    let active = 0;
 
     // Phones: paragraphs and images scroll-reveal like the rest of the page.
     if (!desktop.matches) {
       initScrollReveal(Array.from(root.querySelectorAll<HTMLElement>('.story-reveal')));
     }
 
-    // Moves the strip so the given image's centre lands on the panel's
-    // vertical centre. Offsets are measured inside the track, so they are
-    // unaffected by the track's own current transform.
-    function place(index: number) {
-      if (!track) return;
-      const frame = frames[index];
-      const trackTop = track.getBoundingClientRect().top;
-      const r = frame.getBoundingClientRect();
-      const centreInTrack = r.top - trackTop + r.height / 2;
-      track.style.transform = `translateY(${window.innerHeight / 2 - centreInTrack}px)`;
-    }
-
-    // How far the pinned section has been scrolled through (0 at its top
-    // reaching the top of the screen, 1 as it is about to unpin) picks the
-    // step, in even slices.
-    function update(force = false) {
-      if (!desktop.matches) {
-        if (track) track.style.transform = '';
-        active = -1;
-        return;
-      }
-      const rect = root!.getBoundingClientRect();
-      const travel = rect.height - window.innerHeight;
-      const progress = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
-      const index = Math.min(frames.length - 1, Math.round(progress * (frames.length - 1)));
-      if (index === active && !force) return;
-      active = index;
-      lines.forEach((line, i) => line.classList.toggle('is-active', i === index));
-      place(index);
+    // The active step is the image whose centre is nearest the middle of
+    // the screen, recomputed per scroll frame, so it works the same in
+    // either direction.
+    function update() {
+      if (!desktop.matches) return;
+      const mid = window.innerHeight / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      frames.forEach((frame, i) => {
+        const r = frame.getBoundingClientRect();
+        const d = Math.abs(r.top + r.height / 2 - mid);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      });
+      if (best === active) return;
+      active = best;
+      lines.forEach((line, i) => line.classList.toggle('is-active', i === active));
     }
 
     let raf = 0;
@@ -272,13 +240,7 @@ const { steps } = Astro.props;
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    // Sizes change with the viewport, so re-centre without waiting for a
-    // step change. The first placement skips the glide.
-    window.addEventListener('resize', () => update(true));
-    if (track) track.style.transition = 'none';
-    update(true);
-    requestAnimationFrame(() => {
-      if (track) track.style.transition = '';
-    });
+    window.addEventListener('resize', onScroll);
+    update();
   }
 </script>
