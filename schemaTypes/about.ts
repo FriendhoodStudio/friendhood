@@ -49,7 +49,7 @@ export default defineType({
             defineField({
               name: 'image',
               title: 'Image',
-              description: 'Shown at 4:5 portrait — set the hotspot to keep the subject in frame. Alt text comes from the asset.',
+              description: 'The first and last steps show at 4:3 landscape, the ones between at 4:5 portrait — set the hotspot to keep the subject in frame. Alt text comes from the asset.',
               type: 'image',
               options: { hotspot: true },
               validation: (rule) => rule.required(),
@@ -57,7 +57,7 @@ export default defineType({
             defineField({
               name: 'video',
               title: 'Video (optional)',
-              description: 'A short muted loop that plays instead of the image (the image shows while it loads). 4:5 portrait works best.',
+              description: 'A short muted loop that plays instead of the image (the image shows while it loads). Match the step shape: 4:3 for the first and last steps, 4:5 for the ones between.',
               type: 'file',
               options: { accept: 'video/*' },
             }),
