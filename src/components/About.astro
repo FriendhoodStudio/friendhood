@@ -1,6 +1,5 @@
 ---
 import { fetchAbout } from '../lib/sanity/queries';
-import ImageCarousel from './ImageCarousel.astro';
 import StoryFlow from './StoryFlow.astro';
 
 const about = await fetchAbout();
@@ -9,7 +8,6 @@ const introLabel = about?.introLabel ?? 'Who we are.';
 const introHeading =
   about?.introHeading ??
   "We're a strategic branding studio built to help you understand now and make what's coming next. Creative expertise and guidance for people looking to build and change things, for good.";
-const introImages = about?.introImages ?? [];
 const story = about?.story ?? [];
 
 const approachLabel = about?.approachLabel ?? 'Our approach';
@@ -27,12 +25,6 @@ const clients = about?.clients ?? [];
     </p>
     <h1 class="reveal-item w-full font-display text-h2 text-front">{introHeading}</h1>
   </div>
-
-  {/* zoomable={false}: this page never mounts a <Lightbox />, unlike the
-      case-study pages that share this same component — without it, the
-      default zoom-in cursor implied a click would open something, when it
-      was actually a dead click. */}
-  <ImageCarousel images={introImages} zoomable={false} />
 </section>
 
 <StoryFlow steps={story} />
@@ -234,85 +226,5 @@ const clients = about?.clients ?? [];
     updateClientHighlight();
     window.addEventListener('scroll', onClientScroll, { passive: true });
     window.addEventListener('resize', onClientScroll);
-  }
-
-  // Intro image carousel controls — only rendered once a third image makes
-  // the row genuinely scrollable (see the markup's conditional). Each click
-  // pages by one image's-width-plus-gutter in that direction; disabled
-  // (rather than hidden) at either end so the row's actual scroll extent is
-  // always visible from the controls' state, not just guessed at.
-  const introRow = document.querySelector<HTMLElement>('[data-intro-carousel]');
-  const prevBtn = document.querySelector<HTMLButtonElement>('[data-intro-carousel-prev]');
-  const nextBtn = document.querySelector<HTMLButtonElement>('[data-intro-carousel-next]');
-
-  if (introRow && prevBtn && nextBtn) {
-    function step() {
-      // The narrow image's own width (first child) plus the row's current
-      // gutter — reads the actual layout rather than a guessed constant, so
-      // it stays correct across every breakpoint's different column/gutter
-      // tokens without needing its own copy of those values.
-      const first = introRow!.firstElementChild as HTMLElement | null;
-      const gap = parseFloat(getComputedStyle(introRow!).columnGap || '0');
-      return (first?.getBoundingClientRect().width ?? introRow!.clientWidth) + gap;
-    }
-
-    function updateDisabled() {
-      if (!introRow) return;
-      const maxScroll = introRow.scrollWidth - introRow.clientWidth;
-      prevBtn!.disabled = introRow.scrollLeft <= 1;
-      nextBtn!.disabled = introRow.scrollLeft >= maxScroll - 1;
-    }
-
-    prevBtn.addEventListener('click', () => {
-      introRow.scrollBy({ left: -step(), behavior: 'smooth' });
-    });
-    nextBtn.addEventListener('click', () => {
-      introRow.scrollBy({ left: step(), behavior: 'smooth' });
-    });
-
-    introRow.addEventListener('scroll', updateDisabled, { passive: true });
-    window.addEventListener('resize', updateDisabled);
-    updateDisabled();
-
-    // Press/release overshoot, same as the nav pill and every other button
-    // on the site — quick firm press-in via the CSS transition on
-    // .is-pressed, then a springy overshoot-past-rest on release driven by
-    // WAAPI so it can go past scale(1) before settling.
-    [prevBtn, nextBtn].forEach((btn) => {
-      let settleAnim: Animation | null = null;
-
-      btn.addEventListener('pointerdown', () => {
-        settleAnim?.cancel();
-        btn.classList.remove('is-settling');
-        btn.classList.add('is-pressed');
-      });
-
-      const releasePress = () => {
-        if (!btn.classList.contains('is-pressed')) return;
-        settleAnim = btn.animate(
-          [
-            { transform: 'scale(0.82)' },
-            { transform: 'scale(1.12)', offset: 0.55 },
-            { transform: 'scale(0.97)', offset: 0.8 },
-            { transform: 'scale(1)' },
-          ],
-          { duration: 380, easing: 'ease-out', fill: 'forwards' }
-        );
-        btn.classList.add('is-settling');
-        btn.classList.remove('is-pressed');
-
-        const anim = settleAnim;
-        anim.finished
-          .then(() => {
-            anim.cancel();
-            btn.classList.remove('is-settling');
-          })
-          .catch(() => {});
-      };
-
-      btn.addEventListener('pointerup', releasePress);
-      btn.addEventListener('pointerleave', releasePress);
-      btn.addEventListener('pointercancel', releasePress);
-    });
   }
 </script>

@@ -21,12 +21,11 @@ export default defineType({
     }),
     defineField({
       name: 'introImages',
-      title: 'Intro images',
+      title: 'Share image',
       description:
-        'Shown as a carousel — drag to reorder, and toggle "Wide" per image for the alternating narrow/wide sizing. Any number of images.',
+        'Not shown on the page (the intro carousel was removed). Only used as the image when the About page is shared on social media, if the SEO section below has none: the first image marked "Wide", otherwise the first image.',
       type: 'array',
       of: [{ type: 'carouselImage' }],
-      validation: (rule) => rule.required().min(1),
     }),
     defineField({
       name: 'story',

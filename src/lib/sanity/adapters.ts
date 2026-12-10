@@ -473,7 +473,7 @@ export interface RawStoryStep {
 export interface RawAbout {
   introLabel: string;
   introHeading: string;
-  introImages: RawCarouselImage[];
+  introImages?: RawCarouselImage[] | null;
   story?: RawStoryStep[] | null;
   servicesLabel: string;
   servicesHeading: string;
@@ -492,7 +492,7 @@ export function toAboutData(raw: RawAbout): AboutData {
     // Same incomplete-mid-edit-draft tolerance as the case-study carousel
     // block below — a freshly-added array entry with no image uploaded yet
     // is dropped rather than crashing the whole site build.
-    introImages: raw.introImages
+    introImages: (raw.introImages ?? [])
       .filter((item) => !!item.image?.asset)
       .map(
         (item): CarouselImageItem => ({
