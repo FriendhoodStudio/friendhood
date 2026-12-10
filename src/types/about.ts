@@ -11,10 +11,8 @@ export interface ApproachCard {
 export interface StoryStep {
   key: string;
   text: string;
-  /** 4:5 crop, for the middle steps. */
+  /** 4:5 crop. */
   imageUrl: string;
-  /** 4:3 crop, for the first and last steps. */
-  landscapeImageUrl: string;
   imageAlt: string;
   videoUrl?: string;
 }

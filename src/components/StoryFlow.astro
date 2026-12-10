@@ -38,18 +38,15 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </div>
 
       <div class="story-media-col">
-        {steps.map((step, i) => {
-          const landscape = i === 0 || i === steps.length - 1;
-          const src = landscape ? step.landscapeImageUrl : step.imageUrl;
-          return (
-          <div class:list={['story-step', { 'is-landscape': landscape }]}>
+        {steps.map((step, i) => (
+          <div class="story-step">
             <p class:list={['story-mobile-text story-reveal text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
             <div class="story-reveal story-shift">
               <div class:list={['story-frame', { 'is-active': i === 0 }]} data-story-media>
                 {step.videoUrl ? (
                   <video
                     src={step.videoUrl}
-                    poster={src}
+                    poster={step.imageUrl}
                     class="h-full w-full object-cover"
                     muted
                     loop
@@ -59,13 +56,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
                     aria-label={step.imageAlt}
                   />
                 ) : (
-                  <img src={src} alt={step.imageAlt} class="h-full w-full object-cover" loading="lazy" />
+                  <img src={step.imageUrl} alt={step.imageAlt} class="h-full w-full object-cover" loading="lazy" />
                 )}
               </div>
             </div>
           </div>
-          );
-        })}
+        ))}
       </div>
     </div>
   </section>
@@ -89,29 +85,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
     flex-direction: column;
     gap: var(--spacing-vertical-s);
   }
-  /* Images sit at different points across the column (fixed positions, no
-     scroll movement), so the run zig-zags rather than stacking in a line.
-     The pattern repeats every four steps. */
-  .story-step:nth-child(4n + 1) .story-shift { margin-left: 22%; }
-  .story-step:nth-child(4n + 2) .story-shift { margin-left: 0; }
-  .story-step:nth-child(4n + 3) .story-shift { margin-left: 12%; }
-  .story-step:nth-child(4n + 4) .story-shift { margin-left: 4%; }
+  /* All images are 4:5 and share one position, set in from the left. */
   .story-shift {
     width: 78%;
   }
-  /* First and last steps are 4:3 landscape and wider; the ones between are
-     4:5 portrait. Declared after the stagger rules so it wins. */
-  .story-step.is-landscape .story-shift {
-    width: 100%;
-    margin-left: 0;
-  }
   .story-frame {
     aspect-ratio: 4 / 5;
-  }
-  .is-landscape .story-frame {
-    aspect-ratio: 4 / 3;
-  }
-  .story-frame {
     overflow: hidden;
     border-radius: var(--radius-card);
     transition: opacity 400ms ease-out;
@@ -134,14 +113,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
     }
     .story-shift {
       width: 56%;
+      margin-left: 6%;
     }
-    .story-step:nth-child(4n + 1) .story-shift { margin-left: 44%; }
-    .story-step:nth-child(4n + 2) .story-shift { margin-left: 6%; }
-    .story-step:nth-child(4n + 3) .story-shift { margin-left: 28%; }
-    .story-step:nth-child(4n + 4) .story-shift { margin-left: 0; }
-    .story-step.is-landscape .story-shift { width: 78%; }
-    .story-step.is-landscape:first-child .story-shift { margin-left: 22%; }
-    .story-step.is-landscape:last-child .story-shift { margin-left: 0; }
     /* Sticky for the whole height of the image column; the panel is one
        viewport tall so the paragraph stays put mid-screen while images
        scroll by. Top padding clears the floating nav. */
