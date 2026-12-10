@@ -97,6 +97,11 @@ const { steps } = Astro.props;
   .is-landscape .story-shift {
     width: 100%;
   }
+  /* The second image slides right so its right edge lines up with the
+     first (landscape) image's right edge. */
+  .story-step:nth-child(2):not(.is-landscape) .story-shift {
+    margin-left: 22%;
+  }
   .story-line,
   .story-mobile-text {
     display: flex;
@@ -134,6 +139,9 @@ const { steps } = Astro.props;
     }
     .is-landscape .story-shift {
       width: 78%;
+    }
+    .story-step:nth-child(2):not(.is-landscape) .story-shift {
+      margin-left: 28%;
     }
     /* Sticky for the whole height of the image column; the panel is one
        viewport tall so the paragraph stays put mid-screen while images
