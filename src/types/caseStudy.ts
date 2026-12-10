@@ -7,6 +7,8 @@ export type CaseStudyMediaItem = { type: 'image'; url: string; alt: string } | {
 export interface CaseStudyMediaBlock {
   type: 'media';
   items: CaseStudyMediaItem[];
+  /** A single item shown at 4:5, half width, on this side (full width on phones). */
+  half?: 'left' | 'right';
 }
 
 export interface CaseStudyParagraphBlock {

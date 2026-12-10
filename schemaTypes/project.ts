@@ -163,6 +163,23 @@ export default defineType({
               ],
               validation: (rule) => rule.required().min(1).max(2),
             }),
+            defineField({
+              name: 'singleLayout',
+              title: 'Single item layout',
+              description:
+                'Only applies when the block has one item. Full width shows it at 16:9; half width shows it at 4:5, the same size as one of a side-by-side pair, on the left or right (full width on phones).',
+              type: 'string',
+              options: {
+                list: [
+                  { title: 'Full width (16:9)', value: 'full' },
+                  { title: 'Half width (4:5), left', value: 'left' },
+                  { title: 'Half width (4:5), right', value: 'right' },
+                ],
+                layout: 'radio',
+              },
+              initialValue: 'full',
+              hidden: ({ parent }) => (parent?.items?.length ?? 0) !== 1,
+            }),
           ],
           preview: {
             select: { media: 'items.0', count: 'items.length' },

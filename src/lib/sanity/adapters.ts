@@ -126,6 +126,7 @@ export interface RawCaseStudyMediaItem {
 export interface RawCaseStudyMediaBlock {
   _type: 'mediaBlock';
   items: RawCaseStudyMediaItem[];
+  singleLayout?: 'full' | 'left' | 'right';
 }
 
 export interface RawCaseStudyParagraphBlock {
@@ -221,7 +222,11 @@ export function toCaseStudyData(raw: RawCaseStudy): CaseStudyData {
                       alt: item.alt || `${raw.title} project image`,
                     }
             );
-          return items.length > 0 ? { type: 'media', items } : null;
+          if (items.length === 0) return null;
+          const half = block.singleLayout;
+          return items.length === 1 && (half === 'left' || half === 'right')
+            ? { type: 'media', items, half }
+            : { type: 'media', items };
         }
         if (block._type === 'carouselBlock') {
           // Same incomplete-mid-edit-draft tolerance as the media block

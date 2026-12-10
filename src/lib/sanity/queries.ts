@@ -87,6 +87,7 @@ const CASE_STUDY_QUERY = `*[_type == "project" && slug.current == $slug][0]{
   "categories": categories[]->{ title, "slug": slug.current },
   body[]{
     _type,
+    singleLayout,
     items[]{
       _type,
       asset,
