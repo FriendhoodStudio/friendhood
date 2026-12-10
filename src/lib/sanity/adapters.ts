@@ -513,6 +513,7 @@ export function toAboutData(raw: RawAbout): AboutData {
           key: step._key,
           text: step.text!,
           imageUrl: urlFor(step.image!).width(IMAGE_WIDTH.md).height(Math.round((IMAGE_WIDTH.md * 5) / 4)).fit('crop').url(),
+          landscapeImageUrl: urlFor(step.image!).width(IMAGE_WIDTH.lg).height(Math.round((IMAGE_WIDTH.lg * 3) / 4)).fit('crop').url(),
           imageAlt: step.image!.asset?.altText || 'Friendhood',
           videoUrl: step.videoUrl || undefined,
         })
