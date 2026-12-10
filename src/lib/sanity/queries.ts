@@ -245,6 +245,12 @@ const ABOUT_QUERY = `*[_type == "about"][0]{
     "image": image{ ..., "asset": asset-> },
     wide
   },
+  story[]{
+    _key,
+    text,
+    "image": image{ ..., "asset": asset-> },
+    "videoUrl": video.asset->url
+  },
   servicesLabel,
   servicesHeading,
   approachLabel,

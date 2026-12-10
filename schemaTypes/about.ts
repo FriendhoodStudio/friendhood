@@ -29,6 +29,47 @@ export default defineType({
       validation: (rule) => rule.required().min(1),
     }),
     defineField({
+      name: 'story',
+      title: 'Story (scrolls under the intro)',
+      description:
+        'Optional. A run of short paragraphs, each with its own image, shown under the intro carousel. On desktop the text sits on the left and changes as each image scrolls past on the right; on phones each paragraph sits above its image. Use it to move copy out of the intro heading so the heading stays short. Leave empty to hide the section.',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          name: 'storyStep',
+          title: 'Story step',
+          fields: [
+            defineField({
+              name: 'text',
+              title: 'Paragraph',
+              type: 'text',
+              rows: 4,
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: 'image',
+              title: 'Image',
+              description: 'Shown at 4:3 — set the hotspot to keep the subject in frame. Alt text comes from the asset.',
+              type: 'image',
+              options: { hotspot: true },
+              validation: (rule) => rule.required(),
+            }),
+            defineField({
+              name: 'video',
+              title: 'Video (optional)',
+              description: 'A short muted loop that plays instead of the image (the image shows while it loads). 4:3 or 16:9 works best.',
+              type: 'file',
+              options: { accept: 'video/*' },
+            }),
+          ],
+          preview: {
+            select: { title: 'text', media: 'image' },
+          },
+        },
+      ],
+    }),
+    defineField({
       name: 'servicesLabel',
       title: 'Services section label',
       type: 'string',

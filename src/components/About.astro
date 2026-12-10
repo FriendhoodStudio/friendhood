@@ -1,6 +1,7 @@
 ---
 import { fetchAbout } from '../lib/sanity/queries';
 import ImageCarousel from './ImageCarousel.astro';
+import StoryFlow from './StoryFlow.astro';
 
 const about = await fetchAbout();
 
@@ -9,6 +10,7 @@ const introHeading =
   about?.introHeading ??
   "We're a strategic branding studio built to help you understand now and make what's coming next. Creative expertise and guidance for people looking to build and change things, for good.";
 const introImages = about?.introImages ?? [];
+const story = about?.story ?? [];
 
 const approachLabel = about?.approachLabel ?? 'Our approach';
 const approachHeading = about?.approachHeading ?? 'Who you are, amplified by strategic craft.';
@@ -32,6 +34,8 @@ const clients = about?.clients ?? [];
       was actually a dead click. */}
   <ImageCarousel images={introImages} zoomable={false} />
 </section>
+
+<StoryFlow steps={story} />
 
 <section class="flex flex-col gap-vertical-l px-[var(--page-margin)] pt-vertical-xl" data-reveal-group="about-approach">
   <div class="flex w-full flex-col items-start gap-vertical-s">

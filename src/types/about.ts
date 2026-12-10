@@ -8,10 +8,19 @@ export interface ApproachCard {
   imageAlt: string;
 }
 
+export interface StoryStep {
+  key: string;
+  text: string;
+  imageUrl: string;
+  imageAlt: string;
+  videoUrl?: string;
+}
+
 export interface AboutData {
   introLabel: string;
   introHeading: string;
   introImages: CarouselImageItem[];
+  story: StoryStep[];
   servicesLabel: string;
   servicesHeading: string;
   approachLabel: string;

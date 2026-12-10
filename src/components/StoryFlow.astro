@@ -1,0 +1,204 @@
+---
+import type { StoryStep } from '../types/about';
+
+interface Props {
+  steps: StoryStep[];
+}
+
+const { steps } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+{/*
+  Story flow under the About intro. From 768px up it's two columns: the
+  paragraphs sit stacked in one spot inside a sticky, viewport-tall panel on
+  the left, and the images scroll past on the right. Whichever image is
+  nearest the middle of the screen is "active": its paragraph shows on the
+  left and the other images dim back. Below 768px there's no sticky panel;
+  each paragraph simply sits above its own image and both scroll-reveal in.
+*/}
+{steps.length > 0 && (
+  <section class="px-[var(--page-margin)] pt-vertical-xl" data-story>
+    <div class="story-grid">
+      <div class="story-text-col" aria-hidden="true">
+        <div class="story-sticky">
+          <p class="story-count font-tag text-detail text-grey-300">
+            <span data-story-count>{pad(1)}</span> / {pad(steps.length)}
+          </p>
+          <div class="story-stack">
+            {steps.map((step, i) => (
+              <p class:list={['story-line font-body text-h3 text-front', { 'is-active': i === 0 }]} data-story-line>
+                {step.text}
+              </p>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="story-media-col">
+        {steps.map((step, i) => (
+          <div class="story-step">
+            <p class="story-mobile-text story-reveal font-body text-body-1 text-front">{step.text}</p>
+            <div class="story-reveal">
+              <div class:list={['story-frame', { 'is-active': i === 0 }]} data-story-media>
+                {step.videoUrl ? (
+                  <video
+                    src={step.videoUrl}
+                    poster={step.imageUrl}
+                    class="h-full w-full object-cover"
+                    muted
+                    loop
+                    playsinline
+                    autoplay
+                    preload="metadata"
+                    aria-label={step.imageAlt}
+                  />
+                ) : (
+                  <img src={step.imageUrl} alt={step.imageAlt} class="h-full w-full object-cover" loading="lazy" />
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .story-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .story-text-col {
+    display: none;
+  }
+  .story-media-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-vertical-l);
+  }
+  .story-step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-vertical-s);
+  }
+  .story-frame {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    transition: opacity 400ms ease-out;
+  }
+
+  @media (min-width: 768px) {
+    .story-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      column-gap: var(--spacing-gutter);
+    }
+    .story-text-col {
+      display: block;
+    }
+    .story-mobile-text {
+      display: none;
+    }
+    .story-media-col {
+      gap: var(--spacing-gutter);
+    }
+    /* Sticky for the whole height of the image column; the panel is one
+       viewport tall so the paragraph stays put mid-screen while images
+       scroll by. Top padding clears the floating nav. */
+    .story-sticky {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--spacing-vertical-m);
+      padding-right: var(--spacing-gutter);
+    }
+    /* All paragraphs share one grid cell, so the stack is as tall as the
+       longest one and nothing shifts when they swap. */
+    .story-stack {
+      display: grid;
+    }
+    .story-line {
+      grid-area: 1 / 1;
+      opacity: 0;
+      transform: translateY(14px);
+      transition:
+        opacity 350ms ease-out,
+        transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+      max-width: 36rem;
+      line-height: 1.12;
+    }
+    .story-line.is-active {
+      opacity: 1;
+      transform: none;
+    }
+    .story-frame:not(.is-active) {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .story-line,
+    .story-frame {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { initScrollReveal } from '../lib/scrollReveal';
+
+  const root = document.querySelector<HTMLElement>('[data-story]');
+  if (root) {
+    const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-story-line]'));
+    const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-story-media]'));
+    const count = root.querySelector<HTMLElement>('[data-story-count]');
+    const desktop = window.matchMedia('(min-width: 768px)');
+    let active = 0;
+
+    // Phones: paragraphs and images scroll-reveal like the rest of the page.
+    if (!desktop.matches) {
+      initScrollReveal(Array.from(root.querySelectorAll<HTMLElement>('.story-reveal')));
+    }
+
+    // The active step is the image whose centre is nearest the middle of
+    // the viewport, recomputed per scroll frame, so it works the same in
+    // either scroll direction.
+    function update() {
+      if (!desktop.matches) return;
+      const mid = window.innerHeight / 2;
+      let best = 0;
+      let bestDist = Infinity;
+      frames.forEach((frame, i) => {
+        const r = frame.getBoundingClientRect();
+        const d = Math.abs(r.top + r.height / 2 - mid);
+        if (d < bestDist) {
+          bestDist = d;
+          best = i;
+        }
+      });
+      if (best === active) return;
+      active = best;
+      lines.forEach((line, i) => line.classList.toggle('is-active', i === active));
+      frames.forEach((frame, i) => frame.classList.toggle('is-active', i === active));
+      if (count) count.textContent = String(active + 1).padStart(2, '0');
+    }
+
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        update();
+        raf = 0;
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+  }
+</script>

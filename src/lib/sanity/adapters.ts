@@ -6,7 +6,7 @@ import type { ServiceItem, ServicesData } from '../../types/services';
 import type { LogoItem, LogoCarouselData } from '../../types/logoCarousel';
 import type { LinkCardItem, LinkCardsData } from '../../types/linkCards';
 import type { CaseStudyBlock, CaseStudyData, CaseStudyMediaItem } from '../../types/caseStudy';
-import type { ApproachCard, AboutData } from '../../types/about';
+import type { ApproachCard, AboutData, StoryStep } from '../../types/about';
 import type { CarouselImageItem } from '../../types/carousel';
 import type { SiteSettingsData } from '../../types/siteSettings';
 import type { SeoData } from '../../types/seo';
@@ -463,10 +463,18 @@ export interface RawCarouselImage {
   videoUrl?: string | null;
 }
 
+export interface RawStoryStep {
+  _key: string;
+  text?: string;
+  image?: SanityImageSource & { asset?: { altText?: string } | null };
+  videoUrl?: string | null;
+}
+
 export interface RawAbout {
   introLabel: string;
   introHeading: string;
   introImages: RawCarouselImage[];
+  story?: RawStoryStep[] | null;
   servicesLabel: string;
   servicesHeading: string;
   approachLabel: string;
@@ -494,6 +502,19 @@ export function toAboutData(raw: RawAbout): AboutData {
             .url(),
           alt: item.image.asset?.altText || 'Friendhood',
           wide: item.wide,
+        })
+      ),
+    // Steps still missing their paragraph or image (mid-edit drafts) are
+    // dropped rather than rendering an empty slot.
+    story: (raw.story ?? [])
+      .filter((step) => !!step.text && !!step.image?.asset)
+      .map(
+        (step): StoryStep => ({
+          key: step._key,
+          text: step.text!,
+          imageUrl: urlFor(step.image!).width(IMAGE_WIDTH.lg).height(Math.round((IMAGE_WIDTH.lg * 3) / 4)).fit('crop').url(),
+          imageAlt: step.image!.asset?.altText || 'Friendhood',
+          videoUrl: step.videoUrl || undefined,
         })
       ),
     servicesLabel: raw.servicesLabel,
