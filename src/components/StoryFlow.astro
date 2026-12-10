@@ -48,7 +48,7 @@ const { steps } = Astro.props;
                 <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
               </div>
               <div class="story-reveal story-shift">
-                <div class="story-frame" data-story-media>
+                <div class:list={['story-frame', { 'is-active': i === 0 }]} data-story-media>
                   {step.videoUrl ? (
                     <video
                       src={step.videoUrl}
@@ -174,6 +174,11 @@ const { steps } = Astro.props;
     .story-frame {
       aspect-ratio: auto;
       border-radius: calc(var(--u) * 10);
+      transition: opacity 400ms ease-out;
+    }
+    /* Images away from the middle of the screen fade back. */
+    .story-frame:not(.is-active) {
+      opacity: 0.35;
     }
     .shape-0 .story-frame {
       width: calc(var(--u) * 617);
@@ -200,7 +205,8 @@ const { steps } = Astro.props;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .story-line {
+    .story-line,
+    .story-frame {
       transition: none;
     }
   }
@@ -240,6 +246,7 @@ const { steps } = Astro.props;
       if (best === active) return;
       active = best;
       lines.forEach((line, i) => line.classList.toggle('is-active', i === active));
+      frames.forEach((frame, i) => frame.classList.toggle('is-active', i === active));
     }
 
     let raf = 0;
