@@ -467,7 +467,7 @@ export interface RawStoryStep {
   _key: string;
   subtitle?: string;
   text?: string;
-  image?: SanityImageSource & { asset?: { altText?: string } | null };
+  image?: SanityImageSource & { asset?: { altText?: string } | null; hotspot?: { x: number; y: number } | null };
   videoUrl?: string | null;
 }
 
@@ -515,6 +515,12 @@ export function toAboutData(raw: RawAbout): AboutData {
           subtitle: step.subtitle?.trim() || undefined,
           text: step.text!,
           imageUrl: urlFor(step.image!).width(IMAGE_WIDTH.lg).height(Math.round((IMAGE_WIDTH.lg * 3) / 4)).fit('crop').url(),
+          // Uncropped, for desktop, where each step's frame has its own shape;
+          // the frame crops it with object-fit, centred on the hotspot.
+          fullImageUrl: urlFor(step.image!).width(IMAGE_WIDTH.lg).fit('max').url(),
+          focus: step.image!.hotspot
+            ? `${Math.round(step.image!.hotspot.x * 100)}% ${Math.round(step.image!.hotspot.y * 100)}%`
+            : '50% 50%',
           imageAlt: step.image!.asset?.altText || 'Friendhood',
           videoUrl: step.videoUrl || undefined,
         })

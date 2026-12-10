@@ -9,77 +9,95 @@ const { steps } = Astro.props;
 ---
 
 {/*
-  Story flow under the About intro. The first step reads as a lead-in, in
-  the condensed heading face (font-heading at H3, as elsewhere on the site);
-  the rest are body copy. From 768px up it's two columns: the
-  paragraphs sit stacked in one spot inside a sticky, viewport-tall panel on
-  the left, and the images scroll past on the right. Whichever image is
-  nearest the middle of the screen is "active": its paragraph shows on the
-  left and the other images dim back. Below 768px there's no sticky panel;
-  each paragraph simply sits above its own image and both scroll-reveal in.
+  Story flow under the About intro, modelled on the studio intro deck
+  (slides 3–6): text held in one place on the left, and a strip of images in
+  mixed shapes on the right, all lined up to the same right edge. Each step
+  glides the whole strip up so the next image settles in the middle, with
+  its neighbours peeking in above and below.
+
+  From 768px up the section is pinned: it is several screens tall, the
+  panel inside it sticks to the viewport, and how far you have scrolled
+  through it picks the active step. The strip then eases to that step
+  (a timed transition, not scrubbed), the same way the slides move on click.
+
+  Below 768px there is no pinning: each paragraph sits above its own image,
+  every image is the same 4:3 size, and both scroll-reveal in.
+
+  The first step reads as a lead-in, in the condensed heading face
+  (font-heading at H3) with no subtitle; the rest are body copy.
 */}
 {steps.length > 0 && (
-  <section class="px-[var(--page-margin)] pt-vertical-xl" data-story>
+  <section class="story-section px-[var(--page-margin)]" style={`--n: ${steps.length}`} data-story>
     <div class="story-grid">
       <div class="story-text-col" aria-hidden="true">
-        <div class="story-sticky">
-          <div class="story-stack">
-            {steps.map((step, i) => (
-              <div class:list={['story-line', { 'is-active': i === 0 }]} data-story-line>
-                {i > 0 && step.subtitle && <p class="font-tag text-detail text-grey-300">{step.subtitle}</p>}
-                <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
-              </div>
-            ))}
-          </div>
+        <div class="story-stack">
+          {steps.map((step, i) => (
+            <div class:list={['story-line', { 'is-active': i === 0 }]} data-story-line>
+              {i > 0 && step.subtitle && <p class="font-tag text-detail text-grey-300">{step.subtitle}</p>}
+              <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
+            </div>
+          ))}
         </div>
       </div>
 
       <div class="story-media-col">
-        {steps.map((step, i) => (
-          <div class="story-step">
-            <div class="story-mobile-text story-reveal">
-              {i > 0 && step.subtitle && <p class="font-tag text-detail text-grey-300">{step.subtitle}</p>}
-              <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
-            </div>
-            <div class="story-reveal story-shift">
-              <div class:list={['story-frame', { 'is-active': i === 0 }]} data-story-media>
-                {step.videoUrl ? (
-                  <video
-                    src={step.videoUrl}
-                    poster={step.imageUrl}
-                    class="h-full w-full object-cover"
-                    muted
-                    loop
-                    playsinline
-                    autoplay
-                    preload="metadata"
-                    aria-label={step.imageAlt}
-                  />
-                ) : (
-                  <img src={step.imageUrl} alt={step.imageAlt} class="h-full w-full object-cover" loading="lazy" />
-                )}
+        <div class="story-track" data-story-track>
+          {steps.map((step, i) => (
+            <div class={`story-step shape-${i % 3}`}>
+              <div class="story-mobile-text story-reveal">
+                {i > 0 && step.subtitle && <p class="font-tag text-detail text-grey-300">{step.subtitle}</p>}
+                <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
+              </div>
+              <div class="story-reveal story-shift">
+                <div class="story-frame" data-story-media>
+                  {step.videoUrl ? (
+                    <video
+                      src={step.videoUrl}
+                      poster={step.imageUrl}
+                      class="h-full w-full object-cover"
+                      style={`object-position: ${step.focus}`}
+                      muted
+                      loop
+                      playsinline
+                      autoplay
+                      preload="metadata"
+                      aria-label={step.imageAlt}
+                    />
+                  ) : (
+                    <picture>
+                      <source media="(min-width: 768px)" srcset={step.fullImageUrl} />
+                      <img
+                        src={step.imageUrl}
+                        alt={step.imageAlt}
+                        class="h-full w-full object-cover"
+                        style={`object-position: ${step.focus}`}
+                        loading="lazy"
+                      />
+                    </picture>
+                  )}
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   </section>
 )}
 
 <style>
-  .story-grid {
-    display: flex;
-    flex-direction: column;
+  /* ---------- Phones: a plain stack, every image 4:3 ---------- */
+  .story-section {
+    padding-top: var(--spacing-vertical-xl);
   }
   .story-text-col {
     display: none;
   }
-  .story-media-col {
+  .story-track {
     display: flex;
     flex-direction: column;
-    /* Phones: a clear break between steps, so each paragraph reads as
-       belonging to the image below it rather than the one above. */
+    /* A clear break between steps, so each paragraph reads as belonging to
+       the image below it rather than the one above. */
     gap: var(--spacing-vertical-xl);
   }
   .story-step {
@@ -97,67 +115,102 @@ const { steps } = Astro.props;
     aspect-ratio: 4 / 3;
     overflow: hidden;
     border-radius: var(--radius-card);
-    transition: opacity 400ms ease-out;
+  }
+  .story-frame picture {
+    display: contents;
   }
 
+  /* ---------- 768px up: pinned panel, gliding image strip ---------- */
   @media (min-width: 768px) {
+    /* One screen for the panel plus about two-thirds of a screen of scroll
+       per extra step. */
+    .story-section {
+      position: relative;
+      height: calc(100svh + (var(--n) - 1) * 70svh);
+      padding-top: 0;
+      margin-top: var(--spacing-vertical-xl);
+    }
     .story-grid {
-      display: grid;
-      grid-template-columns: 5fr 7fr;
-      column-gap: var(--spacing-gutter);
-    }
-    .story-text-col {
-      display: block;
-    }
-    .story-mobile-text {
-      display: none;
-    }
-    .story-media-col {
-      gap: var(--spacing-vertical-l);
-    }
-    .story-shift {
-      width: 78%;
-      margin-left: 6%;
-    }
-    /* Sticky for the whole height of the image column; the panel is one
-       viewport tall so the paragraph stays put mid-screen while images
-       scroll by. Top padding clears the floating nav. */
-    .story-sticky {
       position: sticky;
       top: 0;
       height: 100svh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      column-gap: var(--spacing-gutter);
+      /* One unit of the deck's 1920-wide slide, sized so the widest image
+         takes ~40% of the viewport width and the tallest never exceeds
+         ~82% of its height. Every image size below is in these units. */
+      --u: min(calc(40vw / 801), calc(82svh / 966));
+    }
+    .story-text-col {
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: var(--spacing-vertical-m);
+      align-items: center;
       padding-right: var(--spacing-gutter);
+    }
+    .story-mobile-text {
+      display: none;
     }
     /* All paragraphs share one grid cell, so the stack is as tall as the
        longest one and nothing shifts when they swap. */
     .story-stack {
       display: grid;
+      width: 100%;
     }
     .story-line {
       grid-area: 1 / 1;
+      max-width: 34rem;
       opacity: 0;
       transform: translateY(14px);
       transition:
-        opacity 350ms ease-out,
-        transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
-      max-width: 34rem;
+        opacity 450ms ease-out,
+        transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
     }
     .story-line.is-active {
       opacity: 1;
       transform: none;
+      transition-delay: 150ms;
     }
-    .story-frame:not(.is-active) {
-      opacity: 0.35;
+    .story-media-col {
+      position: relative;
+    }
+    /* The strip: right-aligned, positioned by script so the active image
+       sits in the vertical middle of the panel. */
+    .story-track {
+      position: absolute;
+      top: 0;
+      right: 0;
+      align-items: flex-end;
+      gap: calc(var(--u) * 30);
+      transition: transform 900ms cubic-bezier(0.65, 0, 0.35, 1);
+      will-change: transform;
+    }
+    .story-shift {
+      width: auto;
+      margin: 0;
+    }
+    /* The deck's three shapes, cycling: tall, wide, squarer. */
+    .story-frame {
+      aspect-ratio: auto;
+      border-radius: calc(var(--u) * 10);
+    }
+    .shape-0 .story-frame {
+      width: calc(var(--u) * 617);
+      height: calc(var(--u) * 966);
+    }
+    .shape-1 .story-frame {
+      width: calc(var(--u) * 801);
+      height: calc(var(--u) * 474);
+    }
+    .shape-2 .story-frame {
+      width: calc(var(--u) * 617);
+      height: calc(var(--u) * 589);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .story-line,
-    .story-frame {
+    .story-track {
       transition: none;
     }
   }
@@ -170,34 +223,44 @@ const { steps } = Astro.props;
   if (root) {
     const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-story-line]'));
     const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-story-media]'));
+    const track = root.querySelector<HTMLElement>('[data-story-track]');
     const desktop = window.matchMedia('(min-width: 768px)');
-    let active = 0;
+    let active = -1;
 
     // Phones: paragraphs and images scroll-reveal like the rest of the page.
     if (!desktop.matches) {
       initScrollReveal(Array.from(root.querySelectorAll<HTMLElement>('.story-reveal')));
     }
 
-    // The active step is the image whose centre is nearest the middle of
-    // the viewport, recomputed per scroll frame, so it works the same in
-    // either scroll direction.
-    function update() {
-      if (!desktop.matches) return;
-      const mid = window.innerHeight / 2;
-      let best = 0;
-      let bestDist = Infinity;
-      frames.forEach((frame, i) => {
-        const r = frame.getBoundingClientRect();
-        const d = Math.abs(r.top + r.height / 2 - mid);
-        if (d < bestDist) {
-          bestDist = d;
-          best = i;
-        }
-      });
-      if (best === active) return;
-      active = best;
-      lines.forEach((line, i) => line.classList.toggle('is-active', i === active));
-      frames.forEach((frame, i) => frame.classList.toggle('is-active', i === active));
+    // Moves the strip so the given image's centre lands on the panel's
+    // vertical centre. Offsets are measured inside the track, so they are
+    // unaffected by the track's own current transform.
+    function place(index: number) {
+      if (!track) return;
+      const frame = frames[index];
+      const trackTop = track.getBoundingClientRect().top;
+      const r = frame.getBoundingClientRect();
+      const centreInTrack = r.top - trackTop + r.height / 2;
+      track.style.transform = `translateY(${window.innerHeight / 2 - centreInTrack}px)`;
+    }
+
+    // How far the pinned section has been scrolled through (0 at its top
+    // reaching the top of the screen, 1 as it is about to unpin) picks the
+    // step, in even slices.
+    function update(force = false) {
+      if (!desktop.matches) {
+        if (track) track.style.transform = '';
+        active = -1;
+        return;
+      }
+      const rect = root!.getBoundingClientRect();
+      const travel = rect.height - window.innerHeight;
+      const progress = travel > 0 ? Math.min(1, Math.max(0, -rect.top / travel)) : 0;
+      const index = Math.min(frames.length - 1, Math.round(progress * (frames.length - 1)));
+      if (index === active && !force) return;
+      active = index;
+      lines.forEach((line, i) => line.classList.toggle('is-active', i === index));
+      place(index);
     }
 
     let raf = 0;
@@ -209,7 +272,13 @@ const { steps } = Astro.props;
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    update();
+    // Sizes change with the viewport, so re-centre without waiting for a
+    // step change. The first placement skips the glide.
+    window.addEventListener('resize', () => update(true));
+    if (track) track.style.transition = 'none';
+    update(true);
+    requestAnimationFrame(() => {
+      if (track) track.style.transition = '';
+    });
   }
 </script>
