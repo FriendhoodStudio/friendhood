@@ -121,6 +121,13 @@ const { steps } = Astro.props;
 
   /* ---------- 768px up: sticky text, naturally scrolling image strip ---------- */
   @media (min-width: 768px) {
+    /* The room under the last image (see .story-track) is only there so the
+       ending can line up; the next section is allowed to ride up into it, so
+       the gap below reads like any other gap between sections. */
+    .story-section {
+      margin-bottom: calc(-1 * max(0px, calc(50svh - var(--u) * 308.5)));
+      --u: min(calc(40vw / 801), calc(82svh / 966));
+    }
     .story-grid {
       display: grid;
       grid-template-columns: 5fr 7fr;
