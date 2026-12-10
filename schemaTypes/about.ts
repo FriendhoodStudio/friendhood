@@ -42,7 +42,7 @@ export default defineType({
             defineField({
               name: 'subtitle',
               title: 'Subtitle',
-              description: 'Optional. A short label shown small above the paragraph, e.g. "Since 2020".',
+              description: 'Optional. A short label shown small above the paragraph, e.g. "Since 2020". Not shown on the first step, which reads as the lead-in.',
               type: 'string',
             }),
             defineField({
