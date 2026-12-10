@@ -13,8 +13,9 @@ const { steps } = Astro.props;
   (slides 3–6). From 768px up: the paragraph sits in a sticky, screen-tall
   panel on the left and swaps as each image reaches the middle of the
   screen; the images scroll naturally with the page on the right, in the
-  deck's mixed shapes (tall, wide, squarer), tightly spaced and lined up on
-  one right edge, with the widest starting right beside the text.
+  deck's mixed shapes (tall, wide, squarer; the last always square), tightly
+  spaced, the tall ones centred in the strip and the rest lined up on one
+  right edge, with the widest starting right beside the text.
 
   Below 768px each paragraph sits above its own image, every image is the
   same 4:3 size, and both scroll-reveal in.
@@ -41,7 +42,7 @@ const { steps } = Astro.props;
       <div class="story-media-col">
         <div class="story-track">
           {steps.map((step, i) => (
-            <div class={`story-step shape-${i % 3}`}>
+            <div class={`story-step ${i > 0 && i === steps.length - 1 ? 'shape-square' : `shape-${i % 3}`}`}>
               <div class="story-mobile-text story-reveal">
                 {i > 0 && step.subtitle && <p class="font-tag text-detail text-grey-300">{step.subtitle}</p>}
                 <p class:list={['text-front', i === 0 ? 'font-heading text-h3' : 'font-body text-body-1']}>{step.text}</p>
@@ -185,6 +186,16 @@ const { steps } = Astro.props;
     .shape-2 .story-frame {
       width: calc(var(--u) * 617);
       height: calc(var(--u) * 589);
+    }
+    /* The last image is always a true square. */
+    .shape-square .story-frame {
+      width: calc(var(--u) * 617);
+      height: calc(var(--u) * 617);
+    }
+    /* Tall images sit centred in the strip, as in the deck; the others
+       line up on its right edge. */
+    .story-step.shape-0 {
+      align-self: center;
     }
   }
 
