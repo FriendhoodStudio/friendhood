@@ -55,9 +55,9 @@ export default defineType({
     }),
     defineField({
       name: 'heroImage',
-      title: 'Case study hero image',
+      title: 'Case study hero image (images only — for a video, use "Case study hero video" below)',
       description:
-        'Always shown directly under the opening statement — not part of the modular body below, since Figma marks this placement as fixed for every case study. (Distinct from the Card image below, which is the thumbnail shown on the Home/Work grids.)',
+        'Images only. Want a video hero? Upload it to "Case study hero video" directly below this field, and keep an image here: it shows while the video loads and is used for link previews. Always shown directly under the opening statement. (Distinct from the Card image below, which is the thumbnail shown on the Home/Work grids.)',
       type: 'image',
       options: { hotspot: true },
       fields: [
@@ -73,9 +73,9 @@ export default defineType({
     }),
     defineField({
       name: 'heroVideo',
-      title: 'Case study hero video',
+      title: 'Case study hero video (upload hero videos here)',
       description:
-        'Optional. A short looping clip shown in place of the hero image (muted, autoplaying, no controls). The hero image above is still required: it shows while the video loads and is used for link previews.',
+        'Optional. Upload a video file (MP4 is best, ideally 1080p and under ~10 MB). A short looping clip shown in place of the hero image (muted, autoplaying, no controls). The hero image above is still required: it shows while the video loads and is used for link previews.',
       type: 'file',
       options: { accept: 'video/*' },
     }),
