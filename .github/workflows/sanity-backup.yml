@@ -45,7 +45,7 @@ jobs:
           gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" \
             --symmetric --cipher-algo AES256 -o sanity-backup.tar.gz.gpg backup.tar.gz
           rm backup.tar.gz
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: sanity-backup-${{ github.run_number }}
           path: sanity-backup.tar.gz.gpg
