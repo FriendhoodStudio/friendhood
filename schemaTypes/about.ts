@@ -57,7 +57,7 @@ export default defineType({
             defineField({
               name: 'video',
               title: 'Video (optional)',
-              description: 'A short muted loop that plays instead of the image (the image shows while it loads). match the step's shape (4:3 first and last, 4:5 between).',
+              description: 'A short muted loop that plays instead of the image (the image shows while it loads). Match the step\u2019s shape: 4:3 for the first and last steps, 4:5 for the ones between.',
               type: 'file',
               options: { accept: 'video/*' },
             }),
