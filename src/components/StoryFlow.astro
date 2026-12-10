@@ -170,6 +170,14 @@ const { steps } = Astro.props;
       width: calc(var(--u) * 801);
       align-items: flex-end;
       gap: calc(var(--u) * 30);
+      /* Room above the first image and below the last, so each can reach
+         the middle of the screen while the text is still pinned: the
+         section opens with image 1 level with paragraph 1 and ends with
+         the last image level with the last paragraph, both leaving the
+         screen together. Half a screen minus half of the first image
+         (always tall, 966) and of the last (always square, 617). */
+      padding-top: max(0px, calc(50svh - var(--u) * 483));
+      padding-bottom: max(0px, calc(50svh - var(--u) * 308.5));
     }
     .story-frame {
       aspect-ratio: auto;
