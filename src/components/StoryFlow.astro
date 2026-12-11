@@ -131,7 +131,8 @@ const { steps } = Astro.props;
       --u: min(calc(40vw / 801), calc(82svh / 966), calc((50vw - var(--page-margin) - var(--spacing-gutter) / 2 - 10px) / 801));
     }
     /* The page's 12 columns: the text sits one column in from the margin
-       (columns 2–5), the images in the right half (7–12). */
+       and runs five wide (columns 2–6); the images sit against the right
+       margin, within the right half (7–12). */
     .story-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -144,7 +145,7 @@ const { steps } = Astro.props;
     }
     .story-text-col {
       display: block;
-      grid-column: 2 / span 4;
+      grid-column: 2 / span 5;
     }
     .story-media-col {
       grid-column: 7 / span 6;
@@ -184,6 +185,7 @@ const { steps } = Astro.props;
        on its right edge, as in the deck. */
     .story-track {
       width: calc(var(--u) * 801);
+      margin-left: auto;
       align-items: flex-end;
       gap: calc(var(--u) * 30);
       /* Room above the first image and below the last, so each can reach
