@@ -24,7 +24,7 @@ const { steps } = Astro.props;
   (font-heading at H3) with no subtitle; the rest are body copy.
 */}
 {steps.length > 0 && (
-  <section class="story-section px-[var(--page-margin)]" data-story>
+  <section id="story" class="story-section scroll-mt-0 px-[var(--page-margin)]" data-story>
     <div class="story-grid">
       <div class="story-text-col">
         <div class="story-sticky">
@@ -86,8 +86,10 @@ const { steps } = Astro.props;
 
 <style>
   /* ---------- Phones: a plain stack, every image 4:3 ---------- */
+  /* Twice the usual section space, so the opening
+     statement above has room to itself before the story starts. */
   .story-section {
-    padding-top: var(--spacing-vertical-xl);
+    padding-top: calc(var(--spacing-vertical-xl) * 2);
   }
   .story-text-col {
     display: none;
@@ -242,6 +244,7 @@ const { steps } = Astro.props;
   import { initScrollReveal } from '../lib/scrollReveal';
 
   const root = document.querySelector<HTMLElement>('[data-story]');
+
   if (root) {
     const lines = Array.from(root.querySelectorAll<HTMLElement>('[data-story-line]'));
     const frames = Array.from(root.querySelectorAll<HTMLElement>('[data-story-media]'));

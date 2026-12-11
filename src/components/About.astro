@@ -18,7 +18,15 @@ const clientsLabel = about?.clientsLabel ?? 'Client experience';
 const clients = about?.clients ?? [];
 ---
 
-<section class="flex flex-col gap-vertical-l px-[var(--page-margin)] pt-vertical-xl" data-reveal-group="about-intro">
+<section class="relative flex flex-col gap-vertical-l px-[var(--page-margin)] pt-[calc(var(--spacing-vertical-xl)*2)]" data-reveal-group="about-intro">
+  {/* A down arrow at the bottom left of the first screen, a cue that the
+      story follows; it scrolls away with the page. Desktop only: on phones
+      the story's first paragraph already reaches the bottom of the screen. */}
+  <a href="#story" class="about-scroll-cue absolute hidden md:block left-[var(--page-margin)] top-[calc(100svh-28px)] -translate-y-full text-front" aria-label="Scroll to our story">
+    <svg class="about-scroll-arrow block h-[clamp(64px,7vw,104px)] w-auto" viewBox="0 0 28 104" fill="none" aria-hidden="true">
+      <path d="M14 2V100M14 100L2 86M14 100L26 86" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+    </svg>
+  </a>
   <div class="flex w-full flex-col items-start gap-vertical-s">
     <p class="reveal-item font-tag text-detail text-grey-300">
       {introLabel}
@@ -53,6 +61,32 @@ const clients = about?.clients ?? [];
 <slot name="services" />
 
 <style>
+  /* The arrow dips gently, like the home page's scroll cue. */
+  @keyframes about-scroll-arrow {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 8px;
+    }
+  }
+  .about-scroll-arrow {
+    animation: about-scroll-arrow 2.6s ease-in-out infinite;
+  }
+  .about-scroll-cue {
+    transition: color 200ms ease;
+  }
+  .about-scroll-cue:hover,
+  .about-scroll-cue:focus-visible {
+    color: var(--color-accent-yellow);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about-scroll-arrow {
+      animation: none;
+    }
+  }
+
   /*
    * Below desktop, the cards become a swipeable horizontal carousel
    * (scroll-snap, no JS needed) — each card gets a fixed column width so it
@@ -227,4 +261,20 @@ const clients = about?.clients ?? [];
     window.addEventListener('scroll', onClientScroll, { passive: true });
     window.addEventListener('resize', onClientScroll);
   }
+</script>
+
+<script>
+  // The arrow scrolls to where the story's first image and paragraph line
+  // up (the image centred on the screen), not just the section's top.
+  document.querySelector<HTMLAnchorElement>('.about-scroll-cue')?.addEventListener('click', (e) => {
+    const frame = document.querySelector<HTMLElement>('[data-story-media]');
+    if (!frame) return;
+    e.preventDefault();
+    const r = frame.getBoundingClientRect();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({
+      top: window.scrollY + r.top + r.height / 2 - window.innerHeight / 2,
+      behavior: reduce ? 'auto' : 'smooth',
+    });
+  });
 </script>
