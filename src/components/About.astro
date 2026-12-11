@@ -319,26 +319,27 @@ const clients = about?.clients ?? [];
     phone.addEventListener('change', place);
     place();
 
-    // From the top, a click lands where the story's first image and
-    // paragraph line up (on phones, the first paragraph under the header);
-    // further down, it moves on a screen.
+    // Each click moves on to the next step of the story: on desktop, the
+    // next image comes to the middle of the screen, level with its
+    // paragraph; on phones (each paragraph stacked above its image), the
+    // next paragraph lands just under the header. Past the story, it moves
+    // on a screen.
     cue.addEventListener('click', (e) => {
       e.preventDefault();
       const behavior = reduce ? 'auto' : 'smooth';
-      // Phones stack each paragraph above its image, so the first
-      // paragraph lands just under the header instead.
-      const text = phone.matches ? document.querySelector<HTMLElement>('.story-mobile-text') : null;
-      const frame = text ?? document.querySelector<HTMLElement>('[data-story-media]');
-      if (frame) {
-        const r = frame.getBoundingClientRect();
-        const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
-        const target = text
-          ? window.scrollY + r.top - header - 32
-          : window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
-        if (target > window.scrollY + 10) {
-          window.scrollTo({ top: target, behavior });
-          return;
-        }
+      const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+      const targets = phone.matches
+        ? Array.from(document.querySelectorAll<HTMLElement>('.story-mobile-text')).map(
+            (el) => window.scrollY + el.getBoundingClientRect().top - header - 32,
+          )
+        : Array.from(document.querySelectorAll<HTMLElement>('[data-story-media]')).map((el) => {
+            const r = el.getBoundingClientRect();
+            return window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+          });
+      const next = targets.find((top) => top > window.scrollY + 10);
+      if (next !== undefined) {
+        window.scrollTo({ top: next, behavior });
+        return;
       }
       window.scrollBy({ top: window.innerHeight * 0.8, behavior });
     });
