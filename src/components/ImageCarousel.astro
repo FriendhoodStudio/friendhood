@@ -29,11 +29,11 @@ const { images, zoomable = true } = Astro.props;
               poster={item.url || undefined}
               aria-label={item.alt}
               class="h-full w-full object-cover"
-              autoplay
+              data-autoplay
               muted
               loop
               playsinline
-              preload="metadata"
+              preload="none"
             />
           ) : (
             <img

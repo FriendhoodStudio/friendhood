@@ -45,7 +45,8 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
               poster={caseStudy.heroImageUrl}
               aria-label={caseStudy.heroImageAlt}
               class="h-full w-full object-cover"
-              autoplay
+              data-autoplay
+              preload="none"
               muted
               loop
               playsinline
@@ -99,7 +100,7 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
               >
                 {item.type === 'video' ? (
                   <Fragment>
-                    <video src={item.url} class="h-full w-full object-cover" autoplay muted loop playsinline />
+                    <video src={item.url} class="h-full w-full object-cover" data-autoplay preload="none" muted loop playsinline />
                     {item.sound && (
                       <SoundToggle />
                     )}

@@ -511,3 +511,19 @@
   padding-inline: 12px;
   font-size: var(--text-detail);
 }
+
+/* Looping videos (data-autoplay, see src/lib/inViewVideos.ts): hide
+   Safari's own play button, which iOS shows whenever it refuses to
+   autoplay (Low Power Mode). The poster or first frame shows instead, and
+   the first tap on the page starts them. Separate rules on purpose: a
+   browser that doesn't know one of these would otherwise drop them all. */
+video[data-autoplay]::-webkit-media-controls {
+  display: none !important;
+}
+video[data-autoplay]::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+video[data-autoplay]::-webkit-media-controls-overlay-play-button {
+  display: none !important;
+}
