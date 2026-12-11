@@ -18,15 +18,9 @@ const clientsLabel = about?.clientsLabel ?? 'Client experience';
 const clients = about?.clients ?? [];
 ---
 
-<section class="relative flex flex-col gap-vertical-l px-[var(--page-margin)] pt-[calc(var(--spacing-vertical-xl)*2)]" data-reveal-group="about-intro">
-  {/* A down arrow at the bottom left of the first screen, a cue that the
-      story follows; it scrolls away with the page. Desktop only: on phones
-      the story's first paragraph already reaches the bottom of the screen. */}
-  <a href="#story" class="about-scroll-cue absolute hidden md:block left-[var(--page-margin)] top-[calc(100svh-28px)] -translate-y-full text-front" aria-label="Scroll to our story">
-    <svg class="about-scroll-arrow block h-[clamp(64px,7vw,104px)] w-auto" viewBox="0 0 28 104" fill="none" aria-hidden="true">
-      <path d="M14 2V100M14 100L2 86M14 100L26 86" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
-    </svg>
-  </a>
+{/* The opening statement fills the first screen on its own, centred
+    between the nav and the scroll badge. */}
+<section class="flex min-h-[100svh] flex-col justify-center gap-vertical-l px-[var(--page-margin)] py-[clamp(110px,14svh,170px)]" data-reveal-group="about-intro">
   <div class="flex w-full flex-col items-start gap-vertical-s">
     <p class="reveal-item font-tag text-detail text-grey-300">
       {introLabel}
@@ -34,6 +28,23 @@ const clients = about?.clients ?? [];
     <h1 class="reveal-item w-full font-display text-h2 text-front">{introHeading}</h1>
   </div>
 </section>
+
+  {/* Scroll badge: an outlined scalloped round shape with a down arrow inside,
+      pinned to the bottom left of the screen. The shape turns as the page
+      scrolls (the arrow keeps pointing down). On desktop it stays until the
+      end of the story section; on phones, where it would sit over the text, it
+      steps aside once you've scrolled past the opening statement. The scallops are drawn
+      as ten arcs round a circle. */}
+  <a href="#story" class="about-scroll-cue fixed bottom-[28px] left-[var(--page-margin)] z-30 block text-front" aria-label="Scroll down" data-scroll-cue>
+    <span class="relative block size-[clamp(48px,3.8vw,68px)]">
+      <svg class="about-scroll-shape absolute inset-0 size-full" viewBox="0 0 100 100" fill="none" aria-hidden="true" data-scroll-shape>
+        <path d="M50.00 13.00A11.43 11.43 0 0 1 71.75 20.07A11.43 11.43 0 0 1 85.19 38.57A11.43 11.43 0 0 1 85.19 61.43A11.43 11.43 0 0 1 71.75 79.93A11.43 11.43 0 0 1 50.00 87.00A11.43 11.43 0 0 1 28.25 79.93A11.43 11.43 0 0 1 14.81 61.43A11.43 11.43 0 0 1 14.81 38.57A11.43 11.43 0 0 1 28.25 20.07A11.43 11.43 0 0 1 50.00 13.00Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      </svg>
+      <svg class="about-scroll-arrow absolute left-1/2 top-1/2 h-[36%] w-auto -translate-x-1/2 -translate-y-1/2" viewBox="0 0 30 40" fill="none" aria-hidden="true">
+        <path d="M15 2V37M15 37L2 25M15 37L28 25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+      </svg>
+    </span>
+  </a>
 
 <StoryFlow steps={story} />
 
@@ -61,30 +72,23 @@ const clients = about?.clients ?? [];
 <slot name="services" />
 
 <style>
-  /* The arrow dips gently, like the home page's scroll cue. */
-  @keyframes about-scroll-arrow {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 8px;
-    }
-  }
-  .about-scroll-arrow {
-    animation: about-scroll-arrow 2.6s ease-in-out infinite;
+  .about-scroll-shape {
+    will-change: transform;
   }
   .about-scroll-cue {
-    transition: color 200ms ease;
+    transition:
+      color 200ms ease,
+      opacity 300ms ease,
+      translate 300ms ease;
   }
   .about-scroll-cue:hover,
   .about-scroll-cue:focus-visible {
     color: var(--color-accent-yellow);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .about-scroll-arrow {
-      animation: none;
-    }
+  .about-scroll-cue.is-away {
+    opacity: 0;
+    translate: 0 12px;
+    pointer-events: none;
   }
 
   /*
@@ -264,17 +268,55 @@ const clients = about?.clients ?? [];
 </script>
 
 <script>
-  // The arrow scrolls to where the story's first image and paragraph line
-  // up (the image centred on the screen), not just the section's top.
-  document.querySelector<HTMLAnchorElement>('.about-scroll-cue')?.addEventListener('click', (e) => {
-    const frame = document.querySelector<HTMLElement>('[data-story-media]');
-    if (!frame) return;
-    e.preventDefault();
-    const r = frame.getBoundingClientRect();
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top: window.scrollY + r.top + r.height / 2 - window.innerHeight / 2,
-      behavior: reduce ? 'auto' : 'smooth',
+  const cue = document.querySelector<HTMLAnchorElement>('[data-scroll-cue]');
+  const shape = document.querySelector<SVGElement>('[data-scroll-shape]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (cue && shape) {
+    // The shape turns with the scroll: a full turn every 1600px.
+    let queued = false;
+    const update = () => {
+      queued = false;
+      if (!reduce) shape.style.transform = `rotate(${(window.scrollY / 1600) * 360}deg)`;
+    };
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true }
+    );
+    update();
+
+    // Gone once the story section ends (its bottom edge rises past the
+    // badge), or on phones once past the opening statement.
+    const phone = window.matchMedia('(max-width: 767px)');
+    const story = document.querySelector<HTMLElement>('[data-story]');
+    const place = () => {
+      const storyDone = story ? story.getBoundingClientRect().bottom < cue.getBoundingClientRect().top : false;
+      cue.classList.toggle('is-away', storyDone || (phone.matches && window.scrollY > window.innerHeight * 0.4));
+    };
+    window.addEventListener('scroll', place, { passive: true });
+    phone.addEventListener('change', place);
+    place();
+
+    // From the top, a click lands where the story's first image and
+    // paragraph line up; further down, it moves on a screen.
+    cue.addEventListener('click', (e) => {
+      e.preventDefault();
+      const frame = document.querySelector<HTMLElement>('[data-story-media]');
+      const behavior = reduce ? 'auto' : 'smooth';
+      if (frame) {
+        const r = frame.getBoundingClientRect();
+        const target = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+        if (target > window.scrollY + 10) {
+          window.scrollTo({ top: target, behavior });
+          return;
+        }
+      }
+      window.scrollBy({ top: window.innerHeight * 0.8, behavior });
     });
-  });
+  }
 </script>

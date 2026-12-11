@@ -86,10 +86,8 @@ const { steps } = Astro.props;
 
 <style>
   /* ---------- Phones: a plain stack, every image 4:3 ---------- */
-  /* Twice the usual section space, so the opening
-     statement above has room to itself before the story starts. */
   .story-section {
-    padding-top: calc(var(--spacing-vertical-xl) * 2);
+    padding-top: var(--spacing-vertical-xl);
   }
   .story-text-col {
     display: none;
