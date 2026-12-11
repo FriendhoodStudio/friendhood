@@ -31,7 +31,7 @@ const clients = about?.clients ?? [];
 
   {/* Scroll badge: an outlined scalloped round shape with a down arrow inside,
       pinned to the bottom left of the screen. The shape turns as the page
-      scrolls (the arrow keeps pointing down). On desktop it stays until the
+      scrolls, a turn every 800px (the arrow keeps pointing down). On desktop it stays until the
       end of the story section; on phones, where it would sit over the text, it
       steps aside once you've scrolled past the opening statement. The scallops are drawn
       as ten arcs round a circle. */}
@@ -277,15 +277,31 @@ const clients = about?.clients ?? [];
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (cue && shape) {
-    // The shape turns with the scroll: a full turn every 1600px. Set right
-    // in the scroll handler (not a frame later), so it keeps step with a
-    // phone's momentum scroll.
-    const turn = () => {
-      shape.style.transform = `rotate(${(window.scrollY / 1600) * 360}deg)`;
+    // The shape turns with the scroll, a full turn every 800px. Phones
+    // report the scroll position in uneven steps during a flick, so rather
+    // than jumping to each one, the shape eases towards it every frame,
+    // which keeps the turn fluid whatever the scroll reports. The loop only
+    // runs while the shape is catching up.
+    const DEG_PER_PX = 360 / 800;
+    let angle = window.scrollY * DEG_PER_PX;
+    let running = false;
+    const frame = () => {
+      const target = window.scrollY * DEG_PER_PX;
+      angle += (target - angle) * 0.18;
+      if (Math.abs(target - angle) < 0.05) angle = target;
+      shape.style.transform = `rotate(${angle}deg)`;
+      if (angle !== target) requestAnimationFrame(frame);
+      else running = false;
+    };
+    const kick = () => {
+      if (running) return;
+      running = true;
+      requestAnimationFrame(frame);
     };
     if (!reduce) {
-      window.addEventListener('scroll', turn, { passive: true });
-      turn();
+      shape.style.transform = `rotate(${angle}deg)`;
+      window.addEventListener('scroll', kick, { passive: true });
+      window.addEventListener('touchmove', kick, { passive: true });
     }
 
     // Gone once the story section ends (its bottom edge rises past the
