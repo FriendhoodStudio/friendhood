@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity';
+import { HoverImagesInput } from './HoverImagesInput';
 
 export default defineType({
   name: 'services',
@@ -63,9 +64,11 @@ export default defineType({
               name: 'hoverImages',
               title: 'Hover images',
               description:
-                'Up to three pictures that fan out beside the service name when it is hovered on the home page. The first is dealt out first. Until three are set, the service image and case study pictures fill in after them.',
+                'Up to three pictures that fan out beside the service name when it is hovered on the home page. The first is dealt out first; drag to reorder. Pick several at once with Upload images, or drop files onto the list. Until three are set, the service image and case study pictures fill in after them.',
               type: 'array',
               of: [{ type: 'image', options: { hotspot: true } }],
+              options: { layout: 'grid' },
+              components: { input: HoverImagesInput },
               validation: (rule) => rule.max(3),
             }),
             defineField({
