@@ -55,9 +55,11 @@ const items = await fetchLatest();
 )}
 
 <style>
+  /* The same tight gap, both ways, as between case-study images and across
+     the project grid. */
   .latest-grid {
     display: grid;
-    gap: var(--spacing-gutter);
+    gap: var(--spacing-horizontal-m);
   }
   @media (min-width: 768px) {
     .latest-grid {
