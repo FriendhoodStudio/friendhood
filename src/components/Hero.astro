@@ -1071,6 +1071,11 @@ const logoAspect = `${logoW} / ${logoH}`;
     ].filter((el): el is HTMLElement => !!el);
     const [bigLogo, bigLogoSolid] = bigLogos;
     const navLogo = document.querySelector<HTMLElement>('[data-nav-logo] img');
+    // The nav logo (its link and the pill around it): kept from taking taps
+    // while the logo is hidden, or on phones it sits invisibly over the
+    // case study ticker (both at the top left) and a tap on the ticker
+    // goes home instead.
+    const navLogoLink = document.querySelector<HTMLElement>('[data-nav-pill]');
     const sticky = document.querySelector<HTMLElement>('.hero-stage-sticky');
     const headlineArea = document.querySelector<HTMLElement>('[data-hero-headline-area]');
     const introPx = () => Math.round(window.innerHeight * INTRO_SHARE);
@@ -1091,12 +1096,14 @@ const logoAspect = `${logoW} / ${logoH}`;
           el.style.visibility = gone >= 1 ? 'hidden' : '';
         }
         navLogo.style.opacity = t >= 1 ? '' : String(clamp(t * 2 - 1, 0, 1));
+        if (navLogoLink) navLogoLink.style.pointerEvents = t >= 0.75 ? '' : 'none';
         return;
       }
       if (!bigLogo || !navLogo || !sticky) return;
       const landed = t >= 1;
       for (const el of bigLogos) el.style.visibility = landed ? 'hidden' : '';
       navLogo.style.opacity = landed ? '' : '0';
+      if (navLogoLink) navLogoLink.style.pointerEvents = landed ? '' : 'none';
       if (landed) return;
       // Blended with the videos at rest; solid white once it's moving.
       const solid = clamp(t / 0.12, 0, 1);
