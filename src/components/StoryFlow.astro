@@ -256,7 +256,9 @@ const { steps } = Astro.props;
 
     // The active step is the image whose centre is nearest the middle of
     // the screen, recomputed per scroll frame, so it works the same in
-    // either direction.
+    // either direction. Before the first image's top has reached the
+    // middle, nothing is active yet, so the first step fades and slides in
+    // just like the ones after it.
     function update() {
       if (!desktop.matches) return;
       const mid = window.innerHeight / 2;
@@ -270,6 +272,7 @@ const { steps } = Astro.props;
           best = i;
         }
       });
+      if (frames[0] && frames[0].getBoundingClientRect().top > mid) best = -1;
       if (best === active) return;
       active = best;
       lines.forEach((line, i) => line.classList.toggle('is-active', i === active));
@@ -286,6 +289,9 @@ const { steps } = Astro.props;
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    // The markup starts on step one (so it reads without the script); hand
+    // over to the scroll position straight away.
+    active = Number.NaN;
     update();
   }
 </script>
