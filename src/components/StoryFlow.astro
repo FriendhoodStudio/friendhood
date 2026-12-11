@@ -128,25 +128,26 @@ const { steps } = Astro.props;
     .story-section {
       margin-top: calc(-1 * max(0px, calc(50svh - var(--u) * 483)));
       margin-bottom: calc(-1 * max(0px, calc(50svh - var(--u) * 308.5)));
-      --u: min(calc(40vw / 801), calc(82svh / 966));
+      --u: min(calc(40vw / 801), calc(82svh / 966), calc((50vw - var(--page-margin) - var(--spacing-gutter) / 2 - 10px) / 801));
     }
     /* The page's 12 columns: the text sits one column in from the margin
-       (columns 2–5), the images take the rest (6–12). */
+       (columns 2–5), the images in the right half (7–12). */
     .story-grid {
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--spacing-gutter);
       /* One unit of the deck's 1920-wide slide, sized so the widest image
-         takes ~40% of the viewport width and the tallest never exceeds
+         takes ~40% of the viewport width (never more than its six columns,
+         less 10px for a scrollbar) and the tallest never exceeds
          ~82% of its height. Every image size below is in these units. */
-      --u: min(calc(40vw / 801), calc(82svh / 966));
+      --u: min(calc(40vw / 801), calc(82svh / 966), calc((50vw - var(--page-margin) - var(--spacing-gutter) / 2 - 10px) / 801));
     }
     .story-text-col {
       display: block;
       grid-column: 2 / span 4;
     }
     .story-media-col {
-      grid-column: 6 / span 7;
+      grid-column: 7 / span 6;
     }
     .story-sticky {
       position: sticky;
