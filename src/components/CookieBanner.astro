@@ -243,13 +243,25 @@ const gaId = import.meta.env.PUBLIC_GA_MEASUREMENT_ID ?? '';
       const hero = document.querySelector<HTMLElement>('.hero-stage');
       const past = () =>
         hero ? hero.getBoundingClientRect().bottom <= window.innerHeight + 1 : window.scrollY > window.innerHeight * 0.3;
-      const check = () => {
-        if (!past()) return;
+      let asked = false;
+      const ask = () => {
+        if (asked) return;
+        asked = true;
         window.removeEventListener('scroll', check);
         show();
       };
+      const check = () => {
+        if (past()) ask();
+      };
       window.addEventListener('scroll', check, { passive: true });
       check();
+      // A page too short to scroll that far still asks, after a moment.
+      if (!hero) {
+        window.setTimeout(() => {
+          const room = document.documentElement.scrollHeight - window.innerHeight;
+          if (room < window.innerHeight * 0.3) ask();
+        }, 4000);
+      }
     }
   }
 </script>

@@ -248,8 +248,10 @@ const categories = [...categoryCounts.values()].sort((a, b) => a.category.title.
       });
     });
 
+    // Only a category that has a filter button; an old or mistyped link
+    // shows everything rather than an empty grid.
     const initialCategory = new URLSearchParams(window.location.search).get('category');
-    if (initialCategory) {
+    if (initialCategory && Array.from(buttons).some((b) => b.dataset.categorySlug === initialCategory)) {
       activeSlug = initialCategory;
       applyFilter(activeSlug);
     }

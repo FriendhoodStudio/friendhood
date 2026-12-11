@@ -124,8 +124,11 @@ const structuredData = {
       <BackSoon />
     ) : (
       <Fragment>
+        <a href="#main" class="skip-link">Skip to content</a>
         <NavBar />
-        <slot />
+        <main id="main" tabindex="-1" data-page-main>
+          <slot />
+        </main>
         <Footer />
         <CookieBanner />
       </Fragment>

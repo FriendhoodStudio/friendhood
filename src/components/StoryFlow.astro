@@ -26,7 +26,7 @@ const { steps } = Astro.props;
 {steps.length > 0 && (
   <section class="story-section px-[var(--page-margin)]" data-story>
     <div class="story-grid">
-      <div class="story-text-col" aria-hidden="true">
+      <div class="story-text-col">
         <div class="story-sticky">
         <div class="story-stack">
           {steps.map((step, i) => (

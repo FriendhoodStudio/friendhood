@@ -159,6 +159,9 @@
     nextBtn.hidden = !multiple;
 
     let currentIndex = 0;
+    // A committed swipe's slide is still finishing: run this to land it now.
+    let pendingSwipeSettle: (() => void) | null = null;
+    let swipeSettleTimer = 0;
     const SLIDE_MS = 400;
     const SLIDE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
@@ -176,6 +179,7 @@
     // so a keyboard press and a swipe animate identically.
     let settleAnim: Animation[] = [];
     function goTo(index: number, direction: 1 | -1) {
+      pendingSwipeSettle?.();
       settleAnim.forEach((a) => a.cancel());
       const upcoming = srcFor(index);
       if (!upcoming) return;
@@ -301,6 +305,7 @@
     });
 
     function open(index: number) {
+      if (overlay!.dataset.open === 'true') return;
       currentIndex = index;
       const source = srcFor(index);
       if (source) {
@@ -317,15 +322,19 @@
       // Covers opening the lightbox while the phone is already lying
       // landscape, not just tilting into landscape after the fact.
       handleLightboxOrientationChange();
+      // Two frames on, once the overlay's visibility transition lets it take focus.
+      requestAnimationFrame(() => requestAnimationFrame(() => closeBtn!.focus({ preventScroll: true })));
     }
 
     function close() {
+      if (overlay!.dataset.open !== 'true') return;
       overlay!.dataset.open = 'false';
       overlay!.setAttribute('inert', '');
       unlockBodyScroll();
       if (document.fullscreenElement === overlay) document.exitFullscreen().catch(() => {});
       updateFullscreenButtonVisibility();
       showChrome();
+      lastTrigger?.focus({ preventScroll: true });
     }
 
     function next() {
@@ -336,8 +345,23 @@
       goTo((currentIndex - 1 + sources.length) % sources.length, -1);
     }
 
+    // Images open on click; for keyboard users each one is also a focusable
+    // button that opens on Enter or Space.
+    let lastTrigger: HTMLElement | null = null;
     sources.forEach((source, index) => {
-      source.addEventListener('click', () => open(index));
+      source.tabIndex = 0;
+      source.setAttribute('role', 'button');
+      source.setAttribute('aria-label', `Enlarge image${source.alt ? `: ${source.alt}` : ''}`);
+      source.addEventListener('click', () => {
+        lastTrigger = source;
+        open(index);
+      });
+      source.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        lastTrigger = source;
+        open(index);
+      });
     });
 
     closeBtn.addEventListener('click', close);
@@ -453,6 +477,7 @@
       // Nothing for this pointer to do: no second image to swipe between,
       // and not eligible for swipe-to-close either.
       if (!multiple && !canSwipeToClose(e)) return;
+      pendingSwipeSettle?.();
       swipePointerId = e.pointerId;
       swipeStartX = e.clientX;
       swipeStartY = e.clientY;
@@ -545,12 +570,13 @@
       if (Math.abs(dx) >= SWIPE_COMMIT_THRESHOLD_PX) {
         currentEl!.style.translate = `${-direction * 100}% 0`;
         incomingEl!.style.translate = '0 0';
-        const nextIndex = (currentIndex + direction + sources.length) % sources.length;
-        window.setTimeout(() => {
+        currentIndex = (currentIndex + direction + sources.length) % sources.length;
+        const settled = srcFor(currentIndex);
+        pendingSwipeSettle = () => {
+          pendingSwipeSettle = null;
+          window.clearTimeout(swipeSettleTimer);
           currentEl!.style.transition = 'none';
           incomingEl!.style.transition = 'none';
-          currentIndex = nextIndex;
-          const settled = srcFor(currentIndex);
           if (settled) {
             currentEl!.src = settled.src;
             currentEl!.alt = settled.alt;
@@ -558,7 +584,8 @@
           currentEl!.style.translate = '0 0';
           incomingEl!.style.opacity = '0';
           incomingEl!.style.translate = '0 0';
-        }, SLIDE_MS);
+        };
+        swipeSettleTimer = window.setTimeout(() => pendingSwipeSettle?.(), SLIDE_MS);
       } else {
         currentEl!.style.translate = '0 0';
         incomingEl!.style.translate = `${direction * 100}% 0`;

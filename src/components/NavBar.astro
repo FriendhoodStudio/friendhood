@@ -184,13 +184,32 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   const track = document.querySelector<HTMLElement>('[data-nav-toggle-track]');
   const logo = document.querySelector<HTMLAnchorElement>('[data-nav-logo]');
 
-  toggle?.addEventListener('click', () => {
-    const isOpen = bar?.dataset.open === 'true';
-    const next = !isOpen;
+  const main = document.querySelector<HTMLElement>('[data-page-main]');
+  const footer = document.querySelector<HTMLElement>('footer');
+
+  const setMenuOpen = (next: boolean) => {
+    if ((bar?.dataset.open === 'true') === next) return;
     bar?.setAttribute('data-open', String(next));
     toggle?.setAttribute('aria-expanded', String(next));
-
     track?.classList.toggle('-translate-y-1/2', next);
+    // The page behind can't be tabbed into or read out while the menu's up.
+    main?.toggleAttribute('inert', next);
+    footer?.toggleAttribute('inert', next);
+  };
+
+  toggle?.addEventListener('click', () => setMenuOpen(bar?.dataset.open !== 'true'));
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && bar?.dataset.open === 'true') {
+      setMenuOpen(false);
+      toggle?.focus();
+    }
+  });
+
+  // Back from a page opened via the menu restores this one from the
+  // browser's cache exactly as it was — menu open, page locked. Close it.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) setMenuOpen(false);
   });
 
   // Pressing tips the bar away from where it's touched: Menu (on the

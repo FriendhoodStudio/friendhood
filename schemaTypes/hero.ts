@@ -42,6 +42,9 @@ export default defineType({
         'The large line the showreel zooms into as you scroll down, e.g. "Get your brand in the hands and hearts of the people that matter most".',
       type: 'text',
       rows: 2,
+      // Not shown on the site any more (the headline plays over the
+      // showreel instead); hidden so editors don't change it to no effect.
+      hidden: true,
     }),
     defineField({
       name: 'loopVideos',

@@ -125,9 +125,11 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
         </div>
 
         {/* Bots fill this in; people never see it. */}
+        {/* Named so browser and password-manager autofill leave it alone —
+            a filled-in trap silently drops the enquiry. */}
         <label class="contact-trap" aria-hidden="true">
-          Website
-          <input name="website" type="text" tabindex="-1" autocomplete="off" />
+          Leave this empty
+          <input name="fh_trap" type="text" tabindex="-1" autocomplete="off" data-1p-ignore data-lpignore="true" />
         </label>
 
         <button type="submit" class="contact-next" data-contact-next>
@@ -570,7 +572,7 @@ const copyLine = linkify(copy.copyEmailText, 'click here', '');
         budget: String(data.get('budget') ?? ''),
         timeline: String(data.get('timeline') ?? ''),
         message: String(data.get('message') ?? ''),
-        website: String(data.get('website') ?? ''),
+        fh_trap: String(data.get('fh_trap') ?? ''),
       };
 
       submit.disabled = true;

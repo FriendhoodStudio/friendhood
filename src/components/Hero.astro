@@ -8,7 +8,6 @@ const headline = hero?.headline ?? 'For people thinking about tomorrow.';
 const headlineSwapWord = hero?.headlineSwapWord ?? 'people';
 const headlineHoverWords = hero?.headlineHoverWords ?? ['places', 'brands', 'orgs'];
 const tagline = hero?.tagline ?? 'Create your neighbourhood';
-const statement = hero?.statement || 'Get your brand in the hands and hearts of the people that matter most';
 const media = hero?.media;
 // Optional purpose-shot 4:5 portrait crop of `media`'s video — see the
 // heroVideoMobile field description in the Sanity schema. Undefined falls
@@ -195,11 +194,10 @@ const logoAspect = `${logoW} / ${logoH}`;
   ))}
 
   <div class="hero-headline-area pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-[var(--page-margin)]" data-hero-headline-area>
-    {/* Project images, filled in by the script below: by default a stream
-        of soft bubbles rising behind the headline (initHeroStream, which
-        sets the layer's own stacking and size), or with ?hero=field the
-        earlier floating field that rolls up around it as the word changes
-        (initHeroPopups). Decorative, so hidden from screen readers. */}
+    {/* Project images, filled in by the script below: a stream of soft
+        bubbles rising behind the headline (initHeroStream, which sets the
+        layer's own stacking and size). Decorative, so hidden from screen
+        readers. */}
     {popUpImages.length > 1 && (
       <Fragment>
         <div class="hero-popup-layer pointer-events-none absolute inset-y-0 z-30" aria-hidden="true" data-hero-popups></div>
@@ -340,13 +338,6 @@ const logoAspect = `${logoW} / ${logoH}`;
 
       </div>
     )}
-
-    {/* The statement the showreel zooms into at the end of the stage
-        (Figma "HeroTitle", node 7552:8892) — starts hidden, zoomed in by
-        the stage script. */}
-    <div class="pointer-events-none absolute inset-0 z-30 flex items-center justify-center px-[var(--page-margin)]" data-hero-statement>
-      <h3 class="max-w-[var(--col-8)] text-balance text-center font-display text-h3 text-front">{statement}</h3>
-    </div>
 
     {/* The showreel's play box, on the statement screen: the reel plays
         softly behind the statement, and a click or tap anywhere on that
@@ -833,10 +824,6 @@ const logoAspect = `${logoW} / ${logoH}`;
   /* The showreel's landing size: filling the screen below the nav, inside
      the page margins. It starts hidden, small and blurred in the middle,
      and the stage script zooms it up into this. */
-  [data-hero-statement] {
-    opacity: 0;
-  }
-
   .hero-stage-reel {
     left: var(--page-margin);
     right: var(--page-margin);
@@ -930,83 +917,10 @@ const logoAspect = `${logoW} / ${logoH}`;
   .reel-close-btn.is-settling {
     transition: none;
   }
-
-  /* Floating project images — created by initHeroPopups, so :global (Astro's
-     scoping only reaches elements in this file's own markup). The outer
-     .hero-float drifts on a slow loop (direction, distance and speed set per
-     image by the script); the inner .hero-popup card is what fades and
-     pops, starting hidden until the script fades it in. */
-  :global(.hero-float) {
-    position: absolute;
-    animation: hero-float-drift var(--drift-duration, 10s) ease-in-out infinite;
-  }
-  /* Images can be picked up and dragged about: hovered and clicked with a
-     mouse, or pressed and held with a finger. No text selection, native
-     image drag or iOS long-press menu getting in the way, and the cursor
-     says it's grabbable. Touch scrolling is left on: a quick swipe over an
-     image still scrolls the page, and the script stops it only once an
-     image has been picked up. */
-  :global(.hero-float),
-  :global(.hero-float img) {
-    cursor: grab;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-  }
-  :global(.hero-popup-layer.is-zooming .hero-float) {
-    pointer-events: none !important;
-  }
-  :global(.hero-float.is-dragging) {
-    cursor: grabbing;
-  }
-  /* No overflow: hidden on the card: the soft copy's blur feathers out past
-     the card's edges, and clipping it left crisp-edged boxes of fuzz. The
-     rounded corners live on the sharp image instead. */
-  :global(.hero-popup) {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-  }
-  /* The soft copy (blurred by the image service, with transparent padding
-     the blur feathers into — sized and placed by the script) and the sharp
-     image on top of it, faded in as the image comes into focus. */
-  :global(.hero-popup img) {
-    position: absolute;
-    display: block;
-    max-width: none;
-  }
-  :global(.hero-popup .hero-popup-sharp) {
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: var(--radius-card);
-    opacity: 0;
-  }
-  /* A loose loop rather than a straight back-and-forth: out along one axis,
-     across, back along the other, with a slight sway — so it reads as
-     floating rather than oscillating. */
-  @keyframes hero-float-drift {
-    0%,
-    100% {
-      transform: translate(0, 0) rotate(0deg);
-    }
-    25% {
-      transform: translate(var(--drift-x), calc(var(--drift-y) * -0.4)) rotate(var(--drift-rotate));
-    }
-    50% {
-      transform: translate(calc(var(--drift-x) * 0.3), var(--drift-y)) rotate(0deg);
-    }
-    75% {
-      transform: translate(calc(var(--drift-x) * -0.6), calc(var(--drift-y) * 0.3)) rotate(calc(var(--drift-rotate) * -1));
-    }
-  }
 </style>
 
 <script>
   import { lockBodyScroll, unlockBodyScroll } from '../lib/scrollLock';
-  import { initHeroPopups } from '../lib/heroPopups';
   import { initHeroStream } from '../lib/heroStream';
   import { initHeroLoops } from '../lib/heroLoops';
   import type { HeroPopUpImage } from '../types/hero';
@@ -1141,7 +1055,6 @@ const logoAspect = `${logoW} / ${logoH}`;
       }
       if (!logoRaf) logoRaf = requestAnimationFrame(stepLogo);
     }
-    const statement = document.querySelector<HTMLElement>('[data-hero-statement]');
     const glow = document.querySelector<HTMLElement>('.hero-gradient');
     const overlay = document.querySelector<HTMLElement>('[data-hero-invert-overlay]');
     const loopLink = document.querySelector<HTMLAnchorElement>('[data-hero-loop-link]');
@@ -1256,10 +1169,6 @@ const logoAspect = `${logoW} / ${logoH}`;
       popups?.zoomPast(reduceMotion ? 0 : intro);
       if (reduceMotion && popupLayer) popupLayer.style.opacity = String(1 - intro);
     }
-
-    // The statement isn't part of this version: the headline takes its
-    // place on the showreel.
-    if (statement) statement.style.display = 'none';
 
     if (stage) {
       let rafId = 0;
@@ -1636,24 +1545,9 @@ const logoAspect = `${logoW} / ${logoH}`;
     const popupLayer = document.querySelector<HTMLElement>('[data-hero-popups]');
     const popupData = document.querySelector<HTMLScriptElement>('[data-hero-popup-images]');
     const popupHeadline = document.querySelector<HTMLElement>('.hero-headline-shadow');
-    // Project images rise behind the headline as soft bubbles (see
-    // heroStream.ts). The earlier floating field (heroPopups.ts) can still
-    // be seen with ?hero=field.
-    const useStream = new URLSearchParams(window.location.search).get('hero') !== 'field';
+    // Project images rise behind the headline as soft bubbles (see heroStream.ts).
     const popupImages = popupData ? (JSON.parse(popupData.textContent || '[]') as HeroPopUpImage[]) : [];
-    popups =
-      popupLayer && popupData && popupHeadline
-        ? useStream
-          ? initHeroStream(popupLayer, popupImages)
-          : initHeroPopups(
-              popupLayer,
-              popupHeadline,
-              popupImages,
-              // The track's last frame is a duplicate of the first (for the
-              // seamless loop), so it isn't a word of its own.
-              track.children.length - 1
-            )
-        : null;
+    popups = popupLayer && popupData && popupHeadline ? initHeroStream(popupLayer, popupImages) : null;
     const frameCount = track.children.length;
     let index = 0;
 

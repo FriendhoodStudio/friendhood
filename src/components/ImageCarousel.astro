@@ -195,6 +195,8 @@ const { images, zoomable = true } = Astro.props;
     row.addEventListener(
       'wheel',
       (e) => {
+        // A trackpad pinch arrives as ctrl + wheel: leave it to the browser's zoom.
+        if (e.ctrlKey) return;
         if (wheelAxis === null) {
           wheelAxis = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? 'y' : 'x';
         }

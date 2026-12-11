@@ -527,3 +527,23 @@ video[data-autoplay]::-webkit-media-controls-start-playback-button {
 video[data-autoplay]::-webkit-media-controls-overlay-play-button {
   display: none !important;
 }
+
+/* Keyboard users' first Tab: jump past the nav. Hidden until focused. */
+.skip-link {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--color-front, #fff);
+  color: var(--color-back, #000);
+  font-size: 15px;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible {
+  transform: none;
+}
+#main:focus {
+  outline: none;
+}
