@@ -30,6 +30,13 @@ export default defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'publishedAt',
+      title: 'Published',
+      description: 'The date shown on the home page\'s Latest section, which lists the newest projects first. Left empty, the date the project was created here is used.',
+      type: 'date',
+      options: { dateFormat: 'DD.MM.YYYY' },
+    }),
+    defineField({
       name: 'comingSoon',
       title: 'Coming soon',
       description:

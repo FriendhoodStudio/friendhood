@@ -9,6 +9,7 @@ import services from './services';
 import featuredWork from './featuredWork';
 import logoCarousel from './logoCarousel';
 import linkCards from './linkCards';
+import latest from './latest';
 import carouselImage from './carouselImage';
 import siteSettings from './siteSettings';
 import seo from './seo';
@@ -27,6 +28,7 @@ export const schemaTypes = [
   featuredWork,
   logoCarousel,
   linkCards,
+  latest,
   carouselImage,
   siteSettings,
   seo,

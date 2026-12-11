@@ -5,6 +5,7 @@ import type { HeroData, HeroPopUpImage } from '../../types/hero';
 import type { ServiceItem, ServicesData } from '../../types/services';
 import type { LogoItem, LogoCarouselData } from '../../types/logoCarousel';
 import type { LinkCardItem, LinkCardsData } from '../../types/linkCards';
+import type { LatestItem } from '../../types/latest';
 import type { CaseStudyBlock, CaseStudyData, CaseStudyMediaItem } from '../../types/caseStudy';
 import type { ApproachCard, AboutData, StoryStep } from '../../types/about';
 import type { CarouselImageItem } from '../../types/carousel';
@@ -426,6 +427,32 @@ export interface RawLinkCardItem {
   label: string;
   image: SanityImageSource;
   href: string;
+}
+
+export interface RawLatestItem {
+  category: string;
+  title: string;
+  description?: string;
+  date: string;
+  href: string;
+  image?: SanityImageSource & { alt?: string };
+}
+
+export function toLatestItem(raw: RawLatestItem): LatestItem {
+  const d = new Date(raw.date);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return {
+    category: raw.category,
+    date: `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`,
+    dateTime: d.toISOString().slice(0, 10),
+    client: raw.title,
+    description: raw.description ?? '',
+    href: raw.href,
+    external: /^https?:\/\//.test(raw.href),
+    // Square thumbnail, at twice its largest shown size for sharp screens.
+    imageUrl: raw.image ? urlFor(raw.image).width(320).height(320).fit('crop').auto('format').url() : undefined,
+    imageAlt: raw.image?.alt ?? '',
+  };
 }
 
 export interface RawLinkCards {

@@ -6,6 +6,7 @@ import { schemaTypes } from './schemaTypes';
 
 const SINGLETON_TYPES = new Set([
   'footer',
+  'latest',
   'navMenu',
   'hero',
   'services',
@@ -53,6 +54,10 @@ export default defineConfig({
               .title('Featured Work')
               .id('featuredWork')
               .child(S.document().schemaType('featuredWork').documentId('featuredWork')),
+            S.listItem()
+              .title('Latest')
+              .id('latest')
+              .child(S.document().schemaType('latest').documentId('latest')),
             S.listItem()
               .title('About')
               .id('about')

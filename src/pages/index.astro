@@ -5,7 +5,7 @@ import Services from '../components/Services.astro';
 import SectionFeature from '../components/SectionFeature.astro';
 import ProjectGallery from '../components/ProjectGallery.astro';
 import LogoCarousel from '../components/LogoCarousel.astro';
-import LinkCards from '../components/LinkCards.astro';
+import LatestSection from '../components/LatestSection.astro';
 import type { ProjectCardData } from '../types/project';
 import { fetchFeaturedProjects, fetchSiteSettings } from '../lib/sanity/queries';
 
@@ -26,7 +26,7 @@ const description =
   <SectionFeature />
   <ProjectGallery projects={projects} />
   <LogoCarousel />
-  <LinkCards />
+  <LatestSection />
 </Layout>
 
 <style is:global>

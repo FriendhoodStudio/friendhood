@@ -1,0 +1,100 @@
+---
+// Figma: "Latest Block" (node 7952:756) — the home page's newest work as a
+// list of cards: a dot, category and date, then the client and a line
+// about the project, with a square thumbnail on the right. Two across from
+// tablet up, stacked on phones. What's shown is chosen in Studio's Latest
+// (projects, pages or links); with nothing chosen, the newest projects.
+//
+// The text is held to set lines — title one, description two, cut off with
+// "…" past that — and the thumbnail is a fixed square exactly that tall, so
+// a card is the same height at every width and nothing spills out of it.
+import { fetchLatest } from '../lib/sanity/queries';
+import DividerSmall from './DividerSmall.astro';
+import dot from '../assets/latest-dot.svg';
+
+const items = await fetchLatest();
+---
+
+{items.length > 0 && (
+  <section class="flex flex-col items-start gap-vertical-s px-[var(--page-margin)]">
+    <DividerSmall label="Latest" />
+    <ul data-reveal-group="latest" class="latest-grid w-full">
+      {items.map((item) => (
+        <li class="reveal-item">
+          <a
+            href={item.href}
+            class="latest-card group flex h-full rounded-[10px] bg-[#29282d] p-[20px]"
+            {...(item.external ? { target: '_blank', rel: 'noopener' } : {})}
+          >
+            <div class="flex min-w-0 flex-1 flex-col items-start gap-[11px]">
+              <p class="latest-meta flex max-w-full items-center gap-[15px] whitespace-nowrap font-tag text-detail text-front">
+                <img src={dot.src} width={dot.width} height={dot.height} alt="" class="shrink-0" />
+                <span class="shrink-0 opacity-85">{item.category}</span>
+                <time datetime={item.dateTime} class="min-w-0 truncate opacity-35">{item.date}</time>
+              </p>
+              <h3 class="latest-body w-full truncate font-body text-body-2 text-[#848484]">{item.client}</h3>
+              <p class="latest-body latest-clamp font-body text-body-2 text-grey-200 transition-colors duration-300 ease-out group-hover:text-accent-yellow">
+                {item.description}
+              </p>
+            </div>
+            {item.imageUrl && (
+              <div class="latest-thumb relative shrink-0 overflow-hidden rounded-[5px]">
+                <img
+                  src={item.imageUrl}
+                  alt={item.imageAlt}
+                  class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                  loading="lazy"
+                />
+              </div>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  .latest-grid {
+    display: grid;
+    gap: var(--spacing-gutter);
+  }
+  @media (min-width: 768px) {
+    .latest-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  /* Line heights as in the design, set here so the thumbnail size below
+     can be worked out from them. */
+  .latest-meta {
+    line-height: 1.05;
+  }
+  .latest-body {
+    line-height: 1.15;
+  }
+  .latest-clamp {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  /* A square exactly as tall as the text at its fullest: the meta line,
+     the title and two description lines, with the 11px gaps between. */
+  .latest-thumb {
+    --thumb: calc(var(--text-detail) * 1.05 + var(--text-body-2) * 1.15 * 3 + 22px);
+    width: var(--thumb);
+    height: var(--thumb);
+  }
+  /* 50px beside the image as designed on wide cards, closing up on
+     narrower ones so the text keeps its room. */
+  .latest-card {
+    gap: clamp(var(--spacing-gutter), 3.5vw, 50px);
+  }
+</style>
+
+<script>
+  import { initScrollRevealGroup } from '../lib/scrollReveal';
+
+  initScrollRevealGroup('latest');
+</script>

@@ -6,6 +6,8 @@ import {
   toServicesData,
   toLogoCarouselData,
   toLinkCardsData,
+  toLatestItem,
+  type RawLatestItem,
   toCaseStudyData,
   toAboutData,
   type RawProject,
@@ -26,6 +28,7 @@ import type { ServicesData } from '../../types/services';
 import type { FeaturedWorkData } from '../../types/featuredWork';
 import type { LogoCarouselData } from '../../types/logoCarousel';
 import type { LinkCardsData } from '../../types/linkCards';
+import type { LatestItem } from '../../types/latest';
 import type { CaseStudyData } from '../../types/caseStudy';
 import type { AboutData } from '../../types/about';
 import type { SiteSettingsData } from '../../types/siteSettings';
@@ -229,6 +232,42 @@ const LOGO_CAROUSEL_QUERY = `*[_type == "logoCarousel"][0]{ logos[]{ name, logo 
 export async function fetchLogoCarousel(): Promise<LogoCarouselData | null> {
   const raw = await sanityClient.fetch<RawLogoCarousel | null>(LOGO_CAROUSEL_QUERY);
   return raw ? toLogoCarouselData(raw) : null;
+}
+
+// The cards chosen in Studio's Latest first, then the newest finished
+// projects (by their Published date or, until one's set, when they were
+// created in Sanity) to fill the rest — so there are always LATEST_COUNT,
+// with no project shown twice.
+const LATEST_COUNT = 4;
+const LATEST_QUERY = `{
+  "chosen": *[_type == "latest"][0].items[]{
+    _type == "latestProject" && project->comingSoon != true => {
+      "category": "Projects",
+      "title": project->title,
+      "description": coalesce(description, project->detail),
+      "date": coalesce(date, project->publishedAt, project->_createdAt),
+      "image": coalesce(project->cardImage, project->heroImage),
+      "href": "/work/" + project->slug.current
+    },
+    _type == "latestLink" => { category, title, description, date, image, href }
+  }[defined(href)],
+  "newest": *[_type == "project" && comingSoon != true && defined(slug.current)]{
+    "category": "Projects",
+    title,
+    "description": detail,
+    "date": coalesce(publishedAt, _createdAt),
+    "image": coalesce(cardImage, heroImage),
+    "href": "/work/" + slug.current
+  } | order(date desc) [0...${LATEST_COUNT * 2}]
+}`;
+
+export async function fetchLatest(): Promise<LatestItem[]> {
+  const raw = await previewClient.fetch<{ chosen: RawLatestItem[] | null; newest: RawLatestItem[] }>(LATEST_QUERY);
+  const chosen = raw.chosen ?? [];
+  const taken = new Set(chosen.map((item) => item.href));
+  const fill = raw.newest.filter((item) => !taken.has(item.href));
+  // Six chosen are shown as six; otherwise topped up to four.
+  return [...chosen, ...fill].slice(0, Math.max(LATEST_COUNT, chosen.length)).map(toLatestItem);
 }
 
 const LINK_CARDS_QUERY = `*[_type == "linkCards"][0]{ cards[]{ label, image, href } }`;
