@@ -72,8 +72,26 @@ const clients = about?.clients ?? [];
 <slot name="services" />
 
 <style>
-  .about-scroll-shape {
-    will-change: transform;
+  /* The shape turns with the scroll, a full turn every 1600px. Where the
+     browser can, it's tied to the scroll directly (it runs alongside the
+     scrolling itself, so it stays smooth through a phone's momentum
+     scroll); elsewhere the script below turns it. */
+  @keyframes about-scroll-turn {
+    to {
+      rotate: 3600deg;
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    .about-scroll-shape {
+      animation: about-scroll-turn linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 16000px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .about-scroll-shape {
+      animation: none;
+    }
   }
   .about-scroll-cue {
     transition:
@@ -274,10 +292,12 @@ const clients = about?.clients ?? [];
 
   if (cue && shape) {
     // The shape turns with the scroll: a full turn every 1600px.
+    // Browsers without scroll-driven animations: turn it from the script.
+    const scriptTurn = !reduce && !CSS.supports('animation-timeline: scroll()');
     let queued = false;
     const update = () => {
       queued = false;
-      if (!reduce) shape.style.transform = `rotate(${(window.scrollY / 1600) * 360}deg)`;
+      if (scriptTurn) shape.style.rotate = `${(window.scrollY / 1600) * 360}deg`;
     };
     window.addEventListener(
       'scroll',
