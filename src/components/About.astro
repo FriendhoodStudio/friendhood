@@ -37,9 +37,11 @@ const clients = about?.clients ?? [];
       as ten arcs round a circle. */}
   <a href="#story" class="about-scroll-cue fixed bottom-[28px] left-[var(--page-margin)] z-30 block text-front" aria-label="Scroll down" data-scroll-cue>
     <span class="relative block size-[clamp(48px,3.8vw,68px)]">
-      <svg class="about-scroll-shape absolute inset-0 size-full" viewBox="0 0 100 100" fill="none" aria-hidden="true" data-scroll-shape>
+      <span class="about-scroll-shape absolute inset-0 block" data-scroll-shape>
+      <svg class="block size-full" viewBox="0 0 100 100" fill="none" aria-hidden="true">
         <path d="M50.00 13.00A11.43 11.43 0 0 1 71.75 20.07A11.43 11.43 0 0 1 85.19 38.57A11.43 11.43 0 0 1 85.19 61.43A11.43 11.43 0 0 1 71.75 79.93A11.43 11.43 0 0 1 50.00 87.00A11.43 11.43 0 0 1 28.25 79.93A11.43 11.43 0 0 1 14.81 61.43A11.43 11.43 0 0 1 14.81 38.57A11.43 11.43 0 0 1 28.25 20.07A11.43 11.43 0 0 1 50.00 13.00Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
       </svg>
+      </span>
       <svg class="about-scroll-arrow absolute left-1/2 top-1/2 h-[36%] w-auto -translate-x-1/2 -translate-y-1/2" viewBox="0 0 30 40" fill="none" aria-hidden="true">
         <path d="M15 2V37M15 37L2 25M15 37L28 25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
       </svg>
@@ -72,26 +74,10 @@ const clients = about?.clients ?? [];
 <slot name="services" />
 
 <style>
-  /* The shape turns with the scroll, a full turn every 1600px. Where the
-     browser can, it's tied to the scroll directly (it runs alongside the
-     scrolling itself, so it stays smooth through a phone's momentum
-     scroll); elsewhere the script below turns it. */
-  @keyframes about-scroll-turn {
-    to {
-      rotate: 3600deg;
-    }
-  }
-  @supports (animation-timeline: scroll()) {
-    .about-scroll-shape {
-      animation: about-scroll-turn linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px 16000px;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .about-scroll-shape {
-      animation: none;
-    }
+  /* Turned by the script below as the page scrolls; its own layer, so
+     turning it doesn't redraw anything else. */
+  .about-scroll-shape {
+    will-change: transform;
   }
   .about-scroll-cue {
     transition:
@@ -287,28 +273,20 @@ const clients = about?.clients ?? [];
 
 <script>
   const cue = document.querySelector<HTMLAnchorElement>('[data-scroll-cue]');
-  const shape = document.querySelector<SVGElement>('[data-scroll-shape]');
+  const shape = document.querySelector<HTMLElement>('[data-scroll-shape]');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (cue && shape) {
-    // The shape turns with the scroll: a full turn every 1600px.
-    // Browsers without scroll-driven animations: turn it from the script.
-    const scriptTurn = !reduce && !CSS.supports('animation-timeline: scroll()');
-    let queued = false;
-    const update = () => {
-      queued = false;
-      if (scriptTurn) shape.style.rotate = `${(window.scrollY / 1600) * 360}deg`;
+    // The shape turns with the scroll: a full turn every 1600px. Set right
+    // in the scroll handler (not a frame later), so it keeps step with a
+    // phone's momentum scroll.
+    const turn = () => {
+      shape.style.transform = `rotate(${(window.scrollY / 1600) * 360}deg)`;
     };
-    window.addEventListener(
-      'scroll',
-      () => {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(update);
-      },
-      { passive: true }
-    );
-    update();
+    if (!reduce) {
+      window.addEventListener('scroll', turn, { passive: true });
+      turn();
+    }
 
     // Gone once the story section ends (its bottom edge rises past the
     // badge), or on phones once past the opening statement.
