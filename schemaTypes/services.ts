@@ -63,7 +63,7 @@ export default defineType({
               name: 'hoverImages',
               title: 'Hover images',
               description:
-                'Up to three pictures that fan out beside the service name when it is hovered on the home page. Until three are set, the service image and case study pictures fill in.',
+                'Up to three pictures that fan out beside the service name when it is hovered on the home page. The first is dealt out first. Until three are set, the service image and case study pictures fill in after them.',
               type: 'array',
               of: [{ type: 'image', options: { hotspot: true } }],
               validation: (rule) => rule.max(3),

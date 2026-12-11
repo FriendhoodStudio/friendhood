@@ -366,13 +366,13 @@ export function serviceSlug(name: string): string {
 }
 
 /**
- * A service's three hover pictures: its own hover images, else its image
- * first, filled out with case study pictures (a different pair for each
- * service).
+ * A service's three hover pictures: its own hover images first (in their
+ * Studio order), then its image, filled out with case study pictures (a
+ * different pair for each service).
  */
 function hoverImages(item: RawServiceItem, i: number, pool: SanityImageSource[]): string[] {
   const own = (item.hoverImages ?? []).filter(Boolean);
-  const picks = own.length >= 3 ? own : [item.image, ...own];
+  const picks = own.length >= 3 ? own : [...own, item.image];
   for (let k = 0; picks.length < 3 && k < pool.length; k++) picks.push(pool[(i * 2 + k) % pool.length]);
   return picks.slice(0, 3).map((img) => urlFor(img).width(IMAGE_WIDTH.sm).height(Math.round(IMAGE_WIDTH.sm * 1.25)).fit('crop').url());
 }
