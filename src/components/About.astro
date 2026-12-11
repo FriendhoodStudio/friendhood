@@ -320,14 +320,21 @@ const clients = about?.clients ?? [];
     place();
 
     // From the top, a click lands where the story's first image and
-    // paragraph line up; further down, it moves on a screen.
+    // paragraph line up (on phones, the first paragraph under the header);
+    // further down, it moves on a screen.
     cue.addEventListener('click', (e) => {
       e.preventDefault();
-      const frame = document.querySelector<HTMLElement>('[data-story-media]');
       const behavior = reduce ? 'auto' : 'smooth';
+      // Phones stack each paragraph above its image, so the first
+      // paragraph lands just under the header instead.
+      const text = phone.matches ? document.querySelector<HTMLElement>('.story-mobile-text') : null;
+      const frame = text ?? document.querySelector<HTMLElement>('[data-story-media]');
       if (frame) {
         const r = frame.getBoundingClientRect();
-        const target = window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
+        const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0;
+        const target = text
+          ? window.scrollY + r.top - header - 32
+          : window.scrollY + r.top + r.height / 2 - window.innerHeight / 2;
         if (target > window.scrollY + 10) {
           window.scrollTo({ top: target, behavior });
           return;
