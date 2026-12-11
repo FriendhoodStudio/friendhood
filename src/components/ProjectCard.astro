@@ -46,6 +46,9 @@ const { project, showCaption = true, layout = 'scroll', index = 0 } = Astro.prop
 // ratio — position never affects Work sizing, so every card there lines up
 // in a clean grid. (Previously exact Figma pixel ratios — 523/700 and
 // 523/610 — rounded to clean 4:5/7:8 fractions instead.)
+// Only the first row loads straight away; the rest load as they near the
+// screen, so a page of cards doesn't fetch every image up front.
+const imgLoading = index < 3 ? 'eager' : 'lazy';
 const heightRatio = showCaption ? 5 / 4 : index % 2 === 1 ? 8 / 7 : 5 / 4;
 const mediaStyle = layout === 'grid' ? `aspect-ratio:${1 / heightRatio}` : `height:calc(var(--col-4) * ${heightRatio})`;
 // 'scroll' (Home) cards get the 3D tilt instead (see ProjectGallery.astro's
@@ -80,7 +83,7 @@ const mediaClass =
               playsinline
             />
           ) : (
-            project.media && <img src={project.media.url} alt={project.media.alt} class="h-full w-full object-cover" loading="eager" />
+            project.media && <img src={project.media.url} alt={project.media.alt} class="h-full w-full object-cover" loading={imgLoading} />
           )}
           <div class="absolute inset-0 flex items-center justify-center bg-[#29282d]/70">
             <p class="font-body text-body-2 text-front">Coming soon</p>
@@ -109,7 +112,7 @@ const mediaClass =
               playsinline
             />
           ) : (
-            project.media && <img src={project.media.url} alt={project.media.alt} class={mediaClass} loading="eager" />
+            project.media && <img src={project.media.url} alt={project.media.alt} class={mediaClass} loading={imgLoading} />
           )}
         </div>
 

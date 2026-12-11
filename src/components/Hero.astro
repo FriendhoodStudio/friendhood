@@ -384,7 +384,7 @@ const logoAspect = `${logoW} / ${logoH}`;
     data-reel-overlay
     data-open="false"
     inert
-    class="pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-back/95 px-0 py-[14px] invisible opacity-0 backdrop-blur-[10px] transition-[opacity,visibility] duration-400 ease-in-out data-[open=true]:pointer-events-auto data-[open=true]:visible data-[open=true]:opacity-100 sm:p-[24px]"
+    class="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-back/95 px-0 py-[14px] invisible opacity-0 backdrop-blur-[10px] transition-[opacity,visibility] duration-400 ease-in-out data-[open=true]:pointer-events-auto data-[open=true]:visible data-[open=true]:opacity-100 sm:p-[24px]"
   >
     <button
       type="button"
@@ -2010,6 +2010,10 @@ const logoAspect = `${logoW} / ${logoH}`;
 
   if (reelTrigger && reelOverlay && reelClose && reelVideo) {
     function openReel() {
+      // Already open: Space/Enter on the still-focused trigger would
+      // otherwise reopen it and take a second scroll lock, leaving the page
+      // unscrollable after close.
+      if (reelOverlay!.dataset.open === 'true') return;
       reelOverlay!.dataset.open = 'true';
       reelOverlay!.removeAttribute('inert');
       reelVideo!.muted = false;
@@ -2020,13 +2024,18 @@ const logoAspect = `${logoW} / ${logoH}`;
       // Covers opening the reel while the phone is already lying landscape
       // (not just tilting into landscape after the fact).
       handleReelOrientationChange();
+      // Focus into the overlay, so keyboard users land on its controls —
+      // two frames on, once its visibility transition has made it focusable.
+      requestAnimationFrame(() => requestAnimationFrame(() => reelClose!.focus({ preventScroll: true })));
     }
 
     function closeReel() {
+      if (reelOverlay!.dataset.open !== 'true') return;
       reelOverlay!.dataset.open = 'false';
       reelOverlay!.setAttribute('inert', '');
       reelVideo!.pause();
       unlockBodyScroll();
+      reelTrigger!.focus({ preventScroll: true });
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       const anyVideo = reelVideo as HTMLVideoElement & {
         webkitExitFullscreen?: () => void;

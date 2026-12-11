@@ -4,11 +4,184 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        }
       ]
+    },
+    {
+      "source": "/studio/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/studio",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:path(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.friendhood.co.uk"
+        }
+      ],
+      "destination": "https://friendhood.co.uk/:path",
+      "permanent": true
+    },
+    {
+      "source": "/info(/?)",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/journal(/?)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/well-told-story(/?)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/feed(/?)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/work/changeup(/?)",
+      "destination": "/work/change-up",
+      "permanent": true
+    },
+    {
+      "source": "/work/childrens-society-ecommerce(/?)",
+      "destination": "/work/the-childrens-society",
+      "permanent": true
+    },
+    {
+      "source": "/work/gosangatsu(/?)",
+      "destination": "/work/go-sangatsu",
+      "permanent": true
+    },
+    {
+      "source": "/work/hilleyecare(/?)",
+      "destination": "/work/hill-eyecare",
+      "permanent": true
+    },
+    {
+      "source": "/work/insightfutures(/?)",
+      "destination": "/work/insight-futures",
+      "permanent": true
+    },
+    {
+      "source": "/work/tenfaces(/?)",
+      "destination": "/work/wevolution-ten-faces",
+      "permanent": true
+    },
+    {
+      "source": "/work/uistbeo(/?)",
+      "destination": "/work/uist-beo",
+      "permanent": true
+    },
+    {
+      "source": "/work/ueco(/?)",
+      "destination": "/work/innovate-uk",
+      "permanent": true
+    },
+    {
+      "source": "/work/primary-care-conversations(/?)",
+      "destination": "/work/nhs-scotland-university-st-andrews",
+      "permanent": true
+    },
+    {
+      "source": "/work/storynation(/?)",
+      "destination": "/work/edinburgh-book-festival",
+      "permanent": true
+    },
+    {
+      "source": "/work/hardedges(/?)",
+      "destination": "/work/lankelly-chase",
+      "permanent": true
+    },
+    {
+      "source": "/work/dogs-of-sydney(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/items-of-note(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/local-heroes(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/local-heroes-duplicate(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/nonya(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/pressuredrop(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/sis-architects(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/uistforestretreat(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/work/urbanforesight(/?)",
+      "destination": "/work",
+      "permanent": true
+    },
+    {
+      "source": "/tag/:path*",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/category/:path*",
+      "destination": "/",
+      "permanent": true
     }
   ]
 }

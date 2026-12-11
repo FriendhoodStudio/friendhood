@@ -66,7 +66,9 @@ export async function fetchProjects(): Promise<ProjectCardData[]> {
   return toProjectCardDataList(raw);
 }
 
-const PROJECT_SLUGS_QUERY = `*[_type == "project"]{ "slug": slug.current }`;
+// Coming-soon projects get no page of their own (their cards aren't links),
+// so they also stay out of the sitemap and search results.
+const PROJECT_SLUGS_QUERY = `*[_type == "project" && comingSoon != true]{ "slug": slug.current }`;
 
 export async function fetchProjectSlugs(): Promise<string[]> {
   // previewClient here too — a case study that only exists as a draft (not
@@ -167,7 +169,7 @@ const HERO_QUERY = `*[_type == "hero"][0]{
   videoPoster,
   "heroVideoMobileUrl": heroVideoMobile.asset->url,
   "reelVideoUrl": reelVideo.asset->url,
-  "loopVideos": loopVideos[defined(video.asset)]{ "url": video.asset->url, "mobileUrl": mobileVideo.asset->url, "webmUrl": webm.asset->url, "mobileWebmUrl": mobileWebm.asset->url, "project": project->{ title, "slug": slug.current } },
+  "loopVideos": loopVideos[defined(video.asset)]{ "url": video.asset->url, "mobileUrl": mobileVideo.asset->url, "webmUrl": webm.asset->url, "mobileWebmUrl": mobileWebm.asset->url, "project": project->{ title, "slug": select(comingSoon != true => slug.current) } },
   popUpImagesEnabled,
   "popUpImages": popUpImages[]{ asset, alt, "aspectRatio": asset->metadata.dimensions.aspectRatio },
   "projectPopUpImages": *[_type == "project" && comingSoon != true && defined(slug.current)]{
