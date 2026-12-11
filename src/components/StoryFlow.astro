@@ -86,9 +86,9 @@ const { steps } = Astro.props;
 
 <style>
   /* ---------- Phones: a plain stack, every image 4:3 ---------- */
-  .story-section {
-    padding-top: var(--spacing-vertical-xl);
-  }
+  /* No padding on top: the opening statement already fills the first
+     screen, so the story starts right at its bottom edge, out of sight on
+     load and arriving with the first bit of scroll. */
   .story-text-col {
     display: none;
   }
