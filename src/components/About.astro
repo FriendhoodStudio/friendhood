@@ -125,9 +125,12 @@ const clients = about?.clients ?? [];
     align-items: flex-start;
     scroll-snap-type: x mandatory;
   }
+  /* Cards keep their column width and scroll when they don't all fit; when
+     all three do (e.g. a landscape iPad, just under the desktop grid), they
+     share the row's full width instead of leaving a gap on the right. */
   .approach-card {
     flex-shrink: 0;
-    width: var(--col-4);
+    width: max(var(--col-4), calc((100% - 2 * var(--spacing-horizontal-m)) / 3));
     scroll-snap-align: start;
   }
   @media (min-width: 1200px) {
