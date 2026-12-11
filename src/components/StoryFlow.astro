@@ -177,10 +177,6 @@ const { steps } = Astro.props;
        on its right edge, as in the deck. */
     .story-track {
       width: calc(var(--u) * 801);
-      /* Centred in its half: on wide, short screens the strip is narrower
-         than the column (it's sized to fit the screen's height), and the
-         spare room splits evenly rather than piling up on the right. */
-      margin-inline: auto;
       align-items: flex-end;
       gap: calc(var(--u) * 30);
       /* Room above the first image and below the last, so each can reach
