@@ -14,8 +14,11 @@
 //   counts that as permission. The play button itself is hidden in
 //   global.css, so until then the poster (or first frame) shows instead.
 
-const GESTURES = ['touchend', 'click', 'keydown'] as const;
+// Safari counts the end of a tap (touchend / pointerup / click) or a key as
+// permission to play.
+const GESTURES = ['touchend', 'pointerup', 'click', 'keydown'] as const;
 const NEAR = '300px 0px';
+const MAX_RETRIES = 6;
 
 export function initInViewVideos(root: ParentNode = document) {
   const videos = Array.from(root.querySelectorAll<HTMLVideoElement>('video[data-autoplay]')).filter(
@@ -24,6 +27,7 @@ export function initInViewVideos(root: ParentNode = document) {
   if (videos.length === 0) return;
 
   const inView = new Set<HTMLVideoElement>();
+  const retries = new WeakMap<HTMLVideoElement, number>();
   let waitingForGesture = false;
 
   const onGesture = () => {
@@ -32,14 +36,34 @@ export function initInViewVideos(root: ParentNode = document) {
     inView.forEach(play);
   };
 
+  // A play can fail for no lasting reason: Safari especially drops one
+  // while the video is still fetching, or when it's paused again straight
+  // after (a quick scroll past). Those are simply tried again, once it can
+  // play and again shortly after, rather than left waiting for a tap. Only
+  // a real "not allowed" (Low Power Mode and the like) waits for one.
+  function retry(video: HTMLVideoElement) {
+    const n = retries.get(video) ?? 0;
+    if (n >= MAX_RETRIES) return;
+    retries.set(video, n + 1);
+    video.addEventListener('canplay', () => play(video), { once: true });
+    window.setTimeout(() => play(video), 300 * (n + 1));
+  }
+
   function play(video: HTMLVideoElement) {
-    if (!video.paused || document.visibilityState !== 'visible') return;
+    if (!inView.has(video) || !video.paused || document.visibilityState !== 'visible') return;
     if (video.preload === 'none') video.preload = 'auto';
-    video.play().catch(() => {
-      if (waitingForGesture) return;
-      waitingForGesture = true;
-      GESTURES.forEach((t) => window.addEventListener(t, onGesture, { capture: true, passive: true }));
-    });
+    video.play().then(
+      () => retries.delete(video),
+      (err: unknown) => {
+        if (err instanceof DOMException && err.name === 'NotAllowedError') {
+          if (waitingForGesture) return;
+          waitingForGesture = true;
+          GESTURES.forEach((t) => window.addEventListener(t, onGesture, { capture: true, passive: true }));
+        } else {
+          retry(video);
+        }
+      },
+    );
   }
 
   const io = new IntersectionObserver(
@@ -51,6 +75,7 @@ export function initInViewVideos(root: ParentNode = document) {
           play(video);
         } else {
           inView.delete(video);
+          retries.delete(video);
           if (!video.paused) video.pause();
         }
       }
