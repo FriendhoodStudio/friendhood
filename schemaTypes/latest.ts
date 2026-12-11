@@ -21,14 +21,14 @@ const date = defineField({
 
 export default defineType({
   name: 'latest',
-  title: 'Latest',
+  title: 'Updates',
   type: 'document',
   fields: [
     defineField({
       name: 'items',
       title: 'Items',
       description:
-        'The cards in the home page\'s Latest section, in this order. Fewer than four are topped up with the newest projects; leave empty to show just those.',
+        'The cards in the home page\'s Updates section, in this order. Fewer than four are topped up with the newest projects; leave empty to show just those.',
       type: 'array',
       of: [
         defineArrayMember({
@@ -101,6 +101,6 @@ export default defineType({
     }),
   ],
   preview: {
-    prepare: () => ({ title: 'Latest' }),
+    prepare: () => ({ title: 'Updates' }),
   },
 });

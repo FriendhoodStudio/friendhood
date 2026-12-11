@@ -17,7 +17,7 @@ const items = await fetchLatest();
 
 {items.length > 0 && (
   <section class="flex flex-col items-start gap-vertical-s px-[var(--page-margin)]">
-    <DividerSmall label="Latest" />
+    <DividerSmall label="Updates" />
     <ul data-reveal-group="latest" class="latest-grid w-full">
       {items.map((item) => (
         <li class="reveal-item">

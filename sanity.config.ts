@@ -55,7 +55,7 @@ export default defineConfig({
               .id('featuredWork')
               .child(S.document().schemaType('featuredWork').documentId('featuredWork')),
             S.listItem()
-              .title('Latest')
+              .title('Updates')
               .id('latest')
               .child(S.document().schemaType('latest').documentId('latest')),
             S.listItem()

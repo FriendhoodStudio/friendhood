@@ -32,7 +32,7 @@ export default defineType({
     defineField({
       name: 'publishedAt',
       title: 'Published',
-      description: 'The date shown on the home page\'s Latest section, which lists the newest projects first. Left empty, the date the project was created here is used.',
+      description: 'The date shown on the home page\'s Updates section, which lists the newest projects first. Left empty, the date the project was created here is used.',
       type: 'date',
       options: { dateFormat: 'DD.MM.YYYY' },
     }),
