@@ -354,7 +354,7 @@
 
     --text-h1: 3.375rem; /* 54px */
     --text-h2: 2.625rem; /* 42px */
-    --text-h3: 2rem; /* 32px (was 36px, which ran bigger than desktop) */
+    --text-h3: 1.75rem; /* 28px (was 36px, then 32px: read too big on iPad) */
     /* Tablet body sizes sit just under desktop's (they were above it, and
        read as too big). */
     --text-body-1: 1.25rem; /* 20px (was 25px, then 23px) */
