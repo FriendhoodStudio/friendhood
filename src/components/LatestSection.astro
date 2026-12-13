@@ -74,12 +74,25 @@ const items = await fetchLatest();
   .latest-body {
     line-height: 1.15;
   }
+  /* The client name is cut to one line, which clips descenders the same
+     way (see .latest-clamp). */
+  h3.latest-body {
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
+  }
   .latest-clamp {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     overflow: hidden;
+    /* At this tight line height the font's descenders (g, y, p) hang just
+       below the last line, so the clamp clipped them. A sliver of padding
+       shows them (a hidden third line's letters start lower than this, so
+       none of it peeks through), and the matching negative margin keeps
+       the layout exactly as it was. */
+    padding-bottom: 0.1em;
+    margin-bottom: -0.1em;
   }
   /* A square exactly as tall as the text at its fullest: the meta line,
      the title and two description lines, with the 11px gaps between. */
