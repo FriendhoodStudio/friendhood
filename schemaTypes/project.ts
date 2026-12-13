@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity';
 import { orderRankField, orderRankOrdering } from '@sanity/orderable-document-list';
+import { DetailLengthInput } from './DetailLengthInput';
 
 export default defineType({
   name: 'project',
@@ -24,10 +25,22 @@ export default defineType({
     defineField({
       name: 'detail',
       title: 'Detail',
-      description: 'Short subtitle shown under the project title on the card.',
+      description:
+        'Shown under the project title on its card. Aim for 55–75 characters: a line and a bit on desktop, so every card sits at about the same length. Say what we did and who for, e.g. "Brand identity and website for a climate charity growing across Scotland".',
       type: 'text',
       rows: 2,
-      validation: (rule) => rule.required(),
+      components: { input: DetailLengthInput },
+      validation: (rule) => [
+        rule.required(),
+        rule.max(90).error('Over 90 characters can spill onto a third line. Trim it to 55–75.'),
+        rule.custom((value?: string) => {
+          const n = (value ?? '').trim().length;
+          if (!n) return true;
+          if (n < 50) return 'A little short: aim for 55–75 characters so the card matches the others.';
+          if (n > 80) return 'A little long: aim for 55–75 characters so it doesn\'t fill both lines.';
+          return true;
+        }).warning(),
+      ],
     }),
     defineField({
       name: 'publishedAt',
