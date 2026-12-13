@@ -1834,6 +1834,31 @@ const logoAspect = `${logoW} / ${logoH}`;
         track.style.setProperty('--tip-copy', `${copyWidth}px`);
         track.style.setProperty('--tip-duration', `${Math.max(1, copyWidth / TICKER_PX_S)}s`);
       };
+      const fade = tip.querySelector<HTMLElement>('.hero-loop-tip-fade');
+      const ROLL = { duration: 550, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' };
+      let leaving: HTMLElement | null = null;
+      const rollTo = (name: string) => {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        // A copy of the old name, laid over the new one and picking up
+        // its ticker exactly where it was.
+        leaving?.remove();
+        const old = fade!.cloneNode(true) as HTMLElement;
+        old.setAttribute('aria-hidden', 'true');
+        Object.assign(old.style, { position: 'absolute', inset: '5px' });
+        tip.append(old);
+        const at = track.getAnimations()[0]?.currentTime;
+        const oldTicker = old.querySelector<HTMLElement>('[data-hero-loop-tip-track]')?.getAnimations()[0];
+        if (oldTicker && at != null) oldTicker.currentTime = at;
+        leaving = old;
+        setTicker(name);
+        const out = reduce ? [{ opacity: 1 }, { opacity: 0 }] : [{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-110%)', opacity: 0 }];
+        const inn = reduce ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: 'translateY(110%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }];
+        old.animate(out, { ...ROLL, fill: 'forwards' }).finished.then(() => {
+          old.remove();
+          if (leaving === old) leaving = null;
+        }, () => {});
+        fade!.animate(inn, ROLL);
+      };
       const show = (i: number) => {
         const p = projects[i];
         link.classList.toggle('is-live', !!p);
@@ -1844,11 +1869,11 @@ const logoAspect = `${logoW} / ${logoH}`;
         link.href = p.href;
         const name = p.project || 'View project';
         link.setAttribute('aria-label', p.project ? `View the ${p.project} case study` : 'View the case study');
-        // The name swaps while it's faded down for a moment.
-        if (track.dataset.name && track.dataset.name !== name) {
-          tip.animate([{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: 500, easing: 'ease-in-out' });
-          window.setTimeout(() => setTicker(name), 200);
-        } else setTicker(name);
+        // The box stays put and the name rolls over inside it: the old one
+        // slides up and out (still ticking along) as the new one comes up
+        // from below, so it never blinks off.
+        if (track.dataset.name && track.dataset.name !== name && fade) rollTo(name);
+        else setTicker(name);
         track.dataset.name = name;
       };
       show(loops.index);
