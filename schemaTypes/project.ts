@@ -428,7 +428,7 @@ export default defineType({
     defineField({
       name: 'relatedProjects',
       title: 'Discover more',
-      description: 'Up to 3 other projects shown in a "Discover more" grid at the end of this case study.',
+      description: 'Optional. The end of every case study shows three other projects under "Discover more". Pick up to 3 here to choose them; any left empty are filled with the projects that come next on the Work page.',
       type: 'array',
       of: [
         {

@@ -6,7 +6,7 @@ import DividerSmall from '../../components/DividerSmall.astro';
 import ProjectGallery from '../../components/ProjectGallery.astro';
 import ImageCarousel from '../../components/ImageCarousel.astro';
 import Lightbox from '../../components/Lightbox.astro';
-import { fetchProjectSlugs, fetchCaseStudy } from '../../lib/sanity/queries';
+import { fetchProjectSlugs, fetchCaseStudy, fetchProjects } from '../../lib/sanity/queries';
 
 export async function getStaticPaths() {
   const slugs = await fetchProjectSlugs();
@@ -22,6 +22,19 @@ if (!caseStudy) {
 
 const { footer } = caseStudy;
 const showImpact = footer.showImpact && footer.impactStats.length > 0;
+// Discover more: always three other projects. Any picked by hand in Studio
+// come first; the rest are the projects that follow this one on the Work
+// page, wrapping round to the start. Coming-soon projects have no page to
+// go to, so they're skipped.
+const allProjects = await fetchProjects();
+const linkable = (p: { slug: string; comingSoon?: boolean }) => !p.comingSoon && p.slug !== caseStudy.slug;
+const here = allProjects.findIndex((p) => p.slug === caseStudy.slug);
+const following = [...allProjects.slice(here + 1), ...allProjects.slice(0, Math.max(here, 0))];
+const discoverMore = [...caseStudy.relatedProjects, ...following]
+  .filter(linkable)
+  .filter((p, i, list) => list.findIndex((q) => q.slug === p.slug) === i)
+  .slice(0, 3);
+
 const showMore = (footer.showCollaborators && footer.collaborators.length > 0) || (footer.showQuote && footer.quote);
 ---
 
@@ -176,12 +189,12 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
     )}
   </div>
 
-  {caseStudy.relatedProjects.length > 0 && (
+  {discoverMore.length > 0 && (
     <div class="flex flex-col gap-vertical-s pt-vertical-xl">
       <div class="px-[var(--page-margin)]">
         <DividerSmall label="Discover more" />
       </div>
-      <ProjectGallery projects={caseStudy.relatedProjects} showCaption={true} layout="grid" />
+      <ProjectGallery projects={discoverMore} showCaption={true} layout="grid" />
     </div>
   )}
 
