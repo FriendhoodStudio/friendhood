@@ -112,27 +112,30 @@ export default defineType({
       name: 'overview',
       title: 'Overview',
       description:
-        'Large, full-width statement shown directly under the hero image, right before the Services/category tags — a fixed part of every case study, not part of the modular body below. Figma: "CaseStudy-Overview".',
+        'Large statement shown directly under the hero image, labelled "Overview" on every case study. Required on every project that has a page.',
       type: 'object',
+      validation: (rule) =>
+        rule.custom((value: { text?: string } | undefined, context) => {
+          const doc = context.document as { comingSoon?: boolean } | undefined;
+          if (doc?.comingSoon) return true;
+          return value?.text?.trim() ? true : 'Every case study needs an Overview.';
+        }),
       fields: [
+        // The label is always "Overview" on the site now; kept (hidden) only
+        // so older documents that still store it don't show an unknown field.
         defineField({
           name: 'label',
           title: 'Label',
           type: 'string',
-          initialValue: 'Overview',
-          validation: (rule) => rule.required(),
+          hidden: true,
         }),
         defineField({
           name: 'text',
           title: 'Text',
           type: 'text',
           rows: 4,
-          validation: (rule) => rule.required(),
         }),
       ],
-      preview: {
-        select: { title: 'label', subtitle: 'text' },
-      },
     }),
     defineField({
       name: 'body',

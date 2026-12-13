@@ -79,11 +79,11 @@ const showMore = (footer.showCollaborators && footer.collaborators.length > 0) |
         )}
       </div>
 
-      {caseStudy.overview && (
+      {caseStudy.overview?.text && (
         <div class="reveal-item flex w-full flex-col items-start gap-[14px]">
           <div class="h-px w-full bg-front/20"></div>
           <div class="flex w-full flex-wrap items-start gap-gutter">
-            <h2 class="w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">{caseStudy.overview.label}</h2>
+            <h2 class="w-[var(--label-width)] shrink-0 font-tag text-detail text-grey-300">Overview</h2>
             <p class="min-w-0 flex-1 font-display text-h2 text-front">{caseStudy.overview.text}</p>
           </div>
         </div>
