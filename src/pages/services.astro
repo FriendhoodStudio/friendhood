@@ -31,9 +31,11 @@ const tabNames: Record<string, string> = {
   image={services[0]?.largeImageUrl}
 >
   <div class="flex flex-col px-[var(--page-margin)] pt-vertical-xl pb-vertical-xl">
-    <header class="flex w-full flex-col gap-[21px] pb-vertical-l" data-reveal-group="services-intro" data-services-intro>
-      <h1 class="reveal-item font-tag text-detail text-grey-300">Services</h1>
-      <p class="reveal-item w-full max-w-[32ch] font-display text-h2 text-front">{intro}</p>
+    {/* The page opens straight on the row of services; the heading is for
+       screen readers, and the intro paragraph (still in Studio) is only the
+       page's description for search and sharing. */}
+    <header data-services-intro>
+      <h1 class="sr-only">Services</h1>
     </header>
 
     <nav class="services-tabs sticky z-30" aria-label="Services" data-services-tabs>
@@ -205,7 +207,6 @@ const tabNames: Record<string, string> = {
   import Lenis from 'lenis';
   import 'lenis/dist/lenis.css';
 
-  initScrollRevealGroup('services-intro');
 
   // Smooth scrolling on desktop (mouse or trackpad); touch screens keep
   // native scrolling.
