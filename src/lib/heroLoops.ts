@@ -111,7 +111,7 @@ export function initHeroLoops(root: HTMLElement, reduceMotion: boolean) {
     video
       .play()
       .then(() => {
-        if (video !== videos[index] && !pushing) {
+        if (video.style.visibility === 'hidden') {
           video.pause();
           video.currentTime = 0;
         }
@@ -138,9 +138,15 @@ export function initHeroLoops(root: HTMLElement, reduceMotion: boolean) {
       queued = true;
       return;
     }
+    // Only ever push to a video that has a picture to show: one still loading
+    // would slide in black. Its turn goes to the next one that's ready, or,
+    // when none is, the one showing carries on looping until the next word.
+    const upcoming = videos.map((_, i) => (index + 1 + i) % videos.length).slice(0, -1);
+    const nextIndex = upcoming.find((i) => videos[i].readyState >= HTMLMediaElement.HAVE_CURRENT_DATA);
+    if (nextIndex !== upcoming[0]) upcoming.slice(0, 2).forEach((i) => warm(videos[i]));
+    if (nextIndex === undefined) return;
     pushing = true;
     const current = videos[index];
-    const nextIndex = (index + 1) % videos.length;
     const next = videos[nextIndex];
     listeners.forEach((fn) => fn(nextIndex));
     // The outgoing video plays out its last moments as it slides away and

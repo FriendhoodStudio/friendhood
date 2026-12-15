@@ -101,6 +101,7 @@ const logoAspect = `${logoW} / ${logoH}`;
             disablepictureinpicture
             preload={i === 0 ? 'auto' : 'none'}
             autoplay={i === 0}
+            poster={i === 0 ? loop.posterUrl : undefined}
           >
             {/* Lightest first: each browser plays the first it can. The
                 WebMs are AV1, which a browser only claims to play where it

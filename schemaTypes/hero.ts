@@ -50,7 +50,7 @@ export default defineType({
       name: 'loopVideos',
       title: 'Background videos',
       description:
-        'Fill the first screen behind the headline, one at a time, in this order (drag to reorder): each loops until the headline changes word, then the next pushes it sideways. Muted 16:9 clips work best — around 5–10MB each. Leave empty to show the floating project images instead.',
+        'Fill the first screen behind the headline, one at a time, in this order (drag to reorder): each loops until the headline changes word, then the next pushes it sideways. Muted 16:9 clips work best — under 2MB each (a heavy one may not load in time, and is then skipped). Leave empty to show the floating project images instead.',
       type: 'array',
       of: [
         {
@@ -87,6 +87,13 @@ export default defineType({
               description: 'Optional. The same for the mobile video.',
               type: 'file',
               options: { accept: 'video/webm' },
+            }),
+            defineField({
+              name: 'poster',
+              title: 'Still image',
+              description:
+                'Shown while the video loads, when this is the first video in the list. Use its opening frame.',
+              type: 'image',
             }),
             defineField({
               name: 'project',

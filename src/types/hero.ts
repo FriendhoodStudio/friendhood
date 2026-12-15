@@ -41,6 +41,8 @@ export interface HeroLoopVideo {
   /** Optional smaller AV1 WebM copies, for browsers that can play them. */
   webmUrl?: string;
   mobileWebmUrl?: string;
+  /** Optional still shown while it loads, when it's the first video. */
+  posterUrl?: string;
   /** The case study the clip links to, shown in a tooltip over the hero. */
   href?: string;
   project?: string;

@@ -280,6 +280,7 @@ export interface RawHero extends RawMedia {
     mobileUrl?: string | null;
     webmUrl?: string | null;
     mobileWebmUrl?: string | null;
+    poster?: SanityImageSource | null;
     project?: { title?: string; slug?: string } | null;
   }[] | null;
   popUpImagesEnabled?: boolean;
@@ -332,6 +333,7 @@ export function toHeroData(raw: RawHero): HeroData {
         ...(v.mobileUrl ? { mobileUrl: v.mobileUrl } : {}),
         ...(v.webmUrl ? { webmUrl: v.webmUrl } : {}),
         ...(v.mobileWebmUrl ? { mobileWebmUrl: v.mobileWebmUrl } : {}),
+        ...(v.poster ? { posterUrl: urlFor(v.poster).width(IMAGE_WIDTH.lg).fit('max').quality(60).url() } : {}),
         ...(v.project?.slug ? { href: `/work/${v.project.slug}`, project: v.project.title } : {}),
       })),
     popUpImages: toPopUpImages(raw),
