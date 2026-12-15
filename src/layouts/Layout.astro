@@ -25,7 +25,10 @@ const resolvedDescription =
   description ??
   siteSettings?.description ??
   'Friendhood — a creative consultancy for people thinking about tomorrow.';
-const resolvedImage = image ?? siteSettings?.ogImageUrl;
+// Last resort is a static logo card in /public, so every page has a preview
+// image: without one Safari's Suggestions, iMessage, WhatsApp etc. show a
+// blank tile with just the favicon.
+const resolvedImage = image ?? siteSettings?.ogImageUrl ?? '/og-image.jpg';
 // Static file fallback so the site still has a working favicon before an
 // editor has ever filled in Site Settings (a brand-new Sanity dataset, or
 // this document just not existing yet) — same "?? default" pattern as
@@ -98,6 +101,9 @@ const structuredData = {
     ) : (
       <link rel="icon" type="image/svg+xml" href={faviconUrl} />
     )}
+    {/* iOS Home Screen / Safari favourites tile: full-bleed, as iOS rounds the corners itself. */}
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#121319" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{resolvedTitle}</title>
