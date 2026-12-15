@@ -92,7 +92,7 @@ const logoAspect = `${logoW} / ${logoH}`;
         time, the next pushing it off sideways. Only the first loads up
         front. Muted and decorative. */}
     {hasLoops && (
-      <div class="absolute inset-0 overflow-hidden bg-back" data-hero-loops>
+      <div class="absolute inset-0 overflow-hidden bg-back" data-hero-loops aria-hidden="true">
         {loopVideos.map((loop, i) => (
           <video
             class="absolute inset-0 h-full w-full object-cover"
@@ -314,6 +314,7 @@ const logoAspect = `${logoW} / ${logoH}`;
         {media.type === 'video' ? (
           <video
             poster={media.posterUrl}
+            aria-label="Friendhood showreel"
             class="h-full w-full object-cover"
             autoplay
             muted
@@ -399,6 +400,7 @@ const logoAspect = `${logoW} / ${logoH}`;
     <video
       data-reel-video
       src={reelVideoUrl}
+      aria-label="Friendhood showreel"
       class="h-auto w-full sm:h-auto sm:max-h-full sm:w-auto sm:max-w-full sm:rounded-card"
       controls
       playsinline

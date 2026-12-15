@@ -31,6 +31,13 @@ export default defineType({
       options: { accept: 'video/*' },
     }),
     defineField({
+      name: 'alt',
+      title: 'Alt text (optional)',
+      description:
+        "Describes this slide for screen readers. Leave empty to use the image's own alt text; fill it in for a video slide, or to describe this slide differently here.",
+      type: 'string',
+    }),
+    defineField({
       name: 'wide',
       title: 'Wide',
       description: 'On, this image takes the wider of the carousel\'s two sizes; off, the narrow (regular) size.',

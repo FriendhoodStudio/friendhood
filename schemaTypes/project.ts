@@ -174,6 +174,12 @@ export default defineType({
                   options: { accept: 'video/*' },
                   fields: [
                     defineField({
+                      name: 'alt',
+                      title: 'Alt text',
+                      description: 'Describes what the video shows, for screen readers and search engines.',
+                      type: 'string',
+                    }),
+                    defineField({
                       name: 'sound',
                       title: 'Sound toggle',
                       description:

@@ -75,6 +75,7 @@ const mediaClass =
             <video
               src={project.media.url}
               poster={project.media.posterUrl}
+              aria-label={project.media.alt}
               class="h-full w-full object-cover"
               data-autoplay
               preload="none"
@@ -104,6 +105,7 @@ const mediaClass =
             <video
               src={project.media.url}
               poster={project.media.posterUrl}
+              aria-label={project.media.alt}
               class={mediaClass}
               data-autoplay
               preload="none"

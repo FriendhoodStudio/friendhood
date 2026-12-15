@@ -216,7 +216,7 @@ export function toCaseStudyData(raw: RawCaseStudy): CaseStudyData {
             .map(
               (item): CaseStudyMediaItem =>
                 item._type === 'file'
-                  ? { type: 'video', url: item.videoUrl!, sound: !!item.sound }
+                  ? { type: 'video', url: item.videoUrl!, alt: item.alt, sound: !!item.sound }
                   : {
                       type: 'image',
                       url: urlFor(item.asset!).width(IMAGE_WIDTH.lg).fit('max').url(),
@@ -245,7 +245,7 @@ export function toCaseStudyData(raw: RawCaseStudy): CaseStudyData {
                       .fit('max')
                       .url()
                   : '',
-                alt: item.image?.asset?.altText || `${raw.title} project image`,
+                alt: item.alt || item.image?.asset?.altText || `${raw.title} project image`,
                 wide: item.wide,
                 ...(item.videoUrl ? { videoUrl: item.videoUrl } : {}),
               })
@@ -483,7 +483,9 @@ export interface RawCarouselImage {
   // once on the asset itself, e.g. in the Media Library, or wherever this
   // same image was first uploaded elsewhere on the site — comes along with
   // it, rather than needing its own per-usage alt field.
-  image: SanityImageSource & { asset?: { altText?: string } };
+  image: SanityImageSource & { alt?: string; asset?: { altText?: string } };
+  /** Per-slide override, mainly so a video slide can be described. */
+  alt?: string;
   wide: boolean;
   videoUrl?: string | null;
 }
@@ -492,7 +494,7 @@ export interface RawStoryStep {
   _key: string;
   subtitle?: string;
   text?: string;
-  image?: SanityImageSource & { asset?: { altText?: string } | null; hotspot?: { x: number; y: number } | null };
+  image?: SanityImageSource & { alt?: string; asset?: { altText?: string } | null; hotspot?: { x: number; y: number } | null };
   videoUrl?: string | null;
 }
 
@@ -526,7 +528,7 @@ export function toAboutData(raw: RawAbout): AboutData {
             .width(item.wide ? IMAGE_WIDTH.xl : IMAGE_WIDTH.md)
             .fit('max')
             .url(),
-          alt: item.image.asset?.altText || 'Friendhood',
+          alt: item.alt || item.image.alt || item.image.asset?.altText || 'Friendhood',
           wide: item.wide,
         })
       ),
@@ -546,7 +548,7 @@ export function toAboutData(raw: RawAbout): AboutData {
           focus: step.image!.hotspot
             ? `${Math.round(step.image!.hotspot.x * 100)}% ${Math.round(step.image!.hotspot.y * 100)}%`
             : '50% 50%',
-          imageAlt: step.image!.asset?.altText || 'Friendhood',
+          imageAlt: step.image!.alt || step.image!.asset?.altText || 'Friendhood',
           videoUrl: step.videoUrl || undefined,
         })
       ),
