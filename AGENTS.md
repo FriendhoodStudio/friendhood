@@ -16,7 +16,9 @@ This matters here specifically because a Sanity webhook triggers a Vercel produc
 
 **Deployment is fully automatic on push to `main`** (Vercel's native Git integration, confirmed working 2026-09-21) — never run `vercel --prod` manually, it's redundant and will just double-deploy.
 
-**`preview` branch is deliberately NOT kept in lockstep with `main`.** It exists so the business partner has one stable link (`friendhood-git-preview-friendhood.vercel.app`) that always shows a real, working state of the site — not so every single commit is instantly visible there. Verify changes locally (dev server + browser) before ever touching git; only fast-forward `preview` to `main` (`git push origin main:preview`) in meaningful batches — end of a work session, or when explicitly asked to update what the partner sees — not after each individual commit.
+**The site is live: `main` is the public site at friendhood.co.uk** (launched 2026-12-15). Every push and every Studio publish goes straight to real visitors, so verify changes locally (dev server + browser) before committing — never push something unchecked to see how it looks.
+
+**The `preview` branch is retired.** It was the business partner's stable link before launch; they now use friendhood.co.uk. Don't push to `preview` or offer to update it. Content-only Sanity changes need no redeploy either — the Studio publish webhook rebuilds production.
 
 ## Documentation
 
