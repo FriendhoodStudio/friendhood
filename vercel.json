@@ -54,6 +54,11 @@
       "permanent": true
     },
     {
+      "source": "/home(/?)",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/info(/?)",
       "destination": "/about",
       "permanent": true
@@ -71,6 +76,11 @@
     {
       "source": "/feed(/?)",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/work/Jura(/?)",
+      "destination": "/work/jura",
       "permanent": true
     },
     {

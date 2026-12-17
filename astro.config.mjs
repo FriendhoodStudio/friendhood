@@ -24,6 +24,10 @@ export default defineConfig({
   // production domain ends up different from the current live site.
   site: 'https://friendhood.co.uk',
 
+  // One address per page: /about, never /about/. The Vercel adapter turns
+  // this into a redirect, and canonical tags and the sitemap follow it.
+  trailingSlash: 'never',
+
   vite: {
     plugins: [tailwindcss()]
   },
